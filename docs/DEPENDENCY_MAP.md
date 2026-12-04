@@ -1,0 +1,212 @@
+# Remindo — Dependency Map
+
+**Status:** Initial dependency map; Phase 1 verification required  
+**Repository:** manvithm771-sketch/Remindo-Native-Android-  
+**Branch audited:** native-architecture-foundation  
+**Audited commit:** 766b13e90a26abd0a459bea0fd0f132448b47066
+
+> This document separates confirmed architectural relationships from relationships that still require call-site tracing. It is not a complete compiler-generated dependency graph. Do not use an unverified edge as permission to move or delete code.
+
+## 1. System-level architecture
+
+Current hybrid architecture:
+
+1. React components render the visible UI.
+2. src/App.tsx composes screens, owns cross-feature state and calls stores/bridge functions.
+3. Frontend hooks and services coordinate scheduling, storage, speech and weather.
+4. MainActivity hosts the built frontend in WebView and exposes native methods through a JavaScript interface.
+5. Kotlin stores and Android platform components persist data, schedule alarms, manage Telecom, notifications and speech.
+6. Android alarm receivers trigger the native delivery path.
+7. The Telecom service manages call lifecycle and answer-time speech.
+
+The high-level flow is:
+
+React UI -> App.tsx -> hooks/services -> window.RemindoNative bridge -> MainActivity -> Kotlin stores/platform APIs -> Android receivers/Telecom/TTS.
+
+This is a system overview. Exact method-level call edges and callback paths must be verified in Phase 1.
+
+## 2. Confirmed frontend dependency relationships
+
+### Application composition root
+
+src/App.tsx imports and composes:
+- src/hooks/useCallScheduler.ts
+- BottomNav
+- Reminder home, list, detail, editor and calendar components
+- Automation overview, editor and item editor components
+- Weather report and add-weather components
+- To-do list, editor, calendar and progress components
+- Incoming-call overlay
+- Account onboarding and permissions onboarding
+- Types from src/types/reminder.ts
+- Store APIs from src/services/storage.ts
+
+App.tsx owns substantial cross-feature screen and state coordination today. It is a high-risk migration boundary, not a simple screen.
+
+### Confirmed hook/service edges
+
+| Source | Direct dependency | Reason |
+|---|---|---|
+| src/hooks/useCallScheduler.ts | src/services/storage.ts | Uses reminder occurrence advancement and works with reminder/automation state |
+| src/hooks/useCallScheduler.ts | src/services/weather.ts | Builds weather report content for scheduled weather automation |
+| src/services/storage.ts | src/types/reminder.ts | Persists and normalises application entity types |
+| src/services/speech.ts | window.RemindoNative when available | Delegates speech to native Android bridge; Web Speech API is fallback |
+| src/services/speech.ts | Web Speech API and Web Audio API | Browser fallback speech and ringtone/audio playback |
+| src/services/weather.ts | External geocoding and forecast HTTP endpoints | Retrieves weather data and calculates summaries |
+| src/App.tsx | window.RemindoNative | Requests incoming calls and synchronises native reminder state |
+
+### Component dependency groups
+
+| Component group | Dependencies to verify/map |
+|---|---|
+| Reminder screens/editors | Reminder models, reminder store methods, shared time picker, swipe controls and sound effects |
+| Automation screens/editors | Automation models/store, day-label formatting, weather functions, time and water-quantity inputs, swipe controls |
+| Weather screens | Weather settings, forecast/report functions, automation store and city-edit interactions |
+| To-do screens | To-do models/store, calendar/date helpers, task-card and progress components |
+| Onboarding screens | Account model/store, permission status/store and Android permission bridge |
+| Incoming-call overlay | Call payload model, speech text builder, speech playback and call/answer/decline bridge |
+| Shared navigation and visual components | Tab/navigation types, sound effects and reusable presentation primitives |
+
+These are ownership groups, not a claim that every component imports every listed service. Phase 1 must record exact imports per file.
+
+## 3. Native Android dependency boundaries
+
+### Android entry and bridge
+
+MainActivity.kt currently acts as WebView host and native bridge. Source inspection found methods for:
+- WebView and WebViewAssetLoader initialisation.
+- JavaScript calls for reminders, automations, to-do, weather and account data.
+- Reminder call requests.
+- Calling-account setup/settings.
+- Permission status and permission requests.
+- City/location detection.
+- Native speech engine configuration, speech playback and stop operations.
+- Dispatching native events back to JavaScript.
+
+This creates a central dependency hub. Reduce its responsibilities without changing the public bridge contract until the frontend is migrated.
+
+### Kotlin component relationship inventory
+
+| Current class/file | Depends on / coordinates with | Category | Verification required |
+|---|---|---|---|
+| MainActivity | WebView, JavaScript interface, WebViewAssetLoader, Telecom, TextToSpeech, location APIs, stores and permission APIs | Entry/bridge/platform | Trace every JS interface method and Activity lifecycle callback |
+| ReminderStore | Android Context, AlarmManager, PendingIntent, ReminderAlarmReceiver and JSON persistence | Reminder storage/scheduling | Confirm DurableJsonStore use, alarm intent contract and callers |
+| ReminderAlarmReceiver | ReminderStore and reminder-call/notification path | Alarm delivery | Verify receiver-to-call path and boot/reschedule behaviour |
+| ReminderConnectionService | Android Telecom, call extras and TTS lifecycle | Telecom/voice platform | Trace connection lifecycle, answer/disconnect and speech cleanup |
+| ReminderTtsPreloader | Android TextToSpeech and voice configuration | TTS platform | Verify singleton/lifecycle ownership and call sites |
+| ReminderNotification | Android notification/channel APIs | Notification platform | Verify receiver/store callers |
+| AutomationStore | Android Context, AlarmManager, PendingIntent, AutomationAlarmReceiver and JSON persistence | Automation storage/scheduling | Verify shared alarm semantics and weather subtype behaviour |
+| AutomationAlarmReceiver | AutomationStore and reminder/Telecom call path | Automation alarm delivery | Trace subtype dispatch and call payload |
+| WeatherAlarmReceiver | AlarmManager/PendingIntent, HTTP APIs, weather JSON, Telecom call path | Weather schedule/data/report/call | Split and test each responsibility before movement |
+| TodoStore | Android Context and JSON persistence | To-do data/state | Verify storage key/schema and bridge callers |
+| DurableJsonStore | Android file APIs/Context | Shared persistence primitive | Identify every store using it |
+| InstallIdentity | Android preferences/identity storage | Installation identity | Verify callers and identity stability |
+| MotivationQuotes | Kotlin standard library/data | Quote data/helper | Compare TypeScript source and find consumers |
+
+This table records dependency areas from source declarations and responsibility inspection. Exact call graph must be completed from full source before package moves.
+
+## 4. Android manifest dependency map
+
+The current manifest declares permission families for:
+- Internet.
+- Boot-completed receiver support.
+- Exact alarms.
+- Notifications.
+- Phone state.
+- Coarse location.
+- Audio settings.
+
+It also declares an Activity, a service and three receivers. Phase 1 must record exact fully-qualified class names, exported flags, intent filters and permission requirements.
+
+Critical rule: moving/renaming a manifest component requires updating manifest declarations, PendingIntent/component references and intent action/extra contracts. Kotlin compilation alone does not prove Android can instantiate the component at runtime.
+
+## 5. Persistence and data-flow map
+
+| Entity/capability | Frontend owner | Native owner | Compatibility concern |
+|---|---|---|---|
+| Normal reminders | ReminderItem in src/types/reminder.ts; ReminderStore in storage.ts | ReminderItem/ReminderStore.kt | JSON keys, repeat semantics, enabled state, hidden/completed occurrences and alarm identity |
+| Automations | AutomationItem and AutomationStore | AutomationItem/AutomationStore.kt | Type values, day/time fields, start/created timestamps and subtype configuration |
+| To-do tasks | TodoItem and TodoStore | TodoItem/TodoStore.kt | IDs, due dates, completion/missed states and legacy localStorage migration |
+| Weather settings | WeatherSettings and WeatherSettingsStore | Native weather preferences | City, language, enabled state and schedule |
+| Account | UserAccount and UserAccountStore | Native account bridge/storage | Registration state, fields and one-time onboarding semantics |
+| Install identity | InstallIdentityStore | InstallIdentity.kt | Must remain stable across app updates/migration |
+
+Migration must preserve existing keys, JSON formats and defaults unless a versioned migration is deliberately designed and tested.
+
+## 6. Scheduling and call execution flow
+
+Critical scheduling/call chain:
+
+1. Reminder/automation is saved through UI and storage abstraction.
+2. Native bridge may persist data in Kotlin.
+3. Native stores schedule Android alarms.
+4. Android invokes the matching BroadcastReceiver.
+5. Receiver validates/loads the scheduled item.
+6. Receiver initiates reminder call or automation delivery.
+7. Telecom manages the call connection.
+8. Answer-time speech is coordinated with TTS.
+
+The frontend also contains useCallScheduler.ts, a timer-based scheduler. Phase 1 must determine when it is active, how duplicate native calls are prevented, and which platform is authoritative in production. Do not remove either scheduler until duplicate-trigger behaviour and fallback requirements are understood.
+
+## 7. Build dependency graph
+
+Build sequence:
+1. GitHub Actions checks out repository.
+2. npm ci installs frontend dependencies.
+3. npm run build generates dist/.
+4. Gradle copies frontend output into app/src/main/assets/www/.
+5. Gradle assembles Android application.
+6. Workflow uploads debug APK artifact.
+
+Current build characteristics:
+- JDK 17 and Gradle 8.9 in GitHub Actions.
+- Android SDK platform 35 and build-tools 35.0.0.
+- Workflow invokes gradle --no-daemon --stacktrace assembleDebug.
+- APK artifact name: Remindo-debug-apk.
+- No Gradle wrapper files were present in the tracked tree at the audited commit.
+
+A successful build verifies compile/package only; it does not verify alarms, calls, permissions, persistence or TTS on a device.
+
+## 8. High-risk dependency hubs
+
+| Hub | Why high risk | Safe approach |
+|---|---|---|
+| MainActivity.kt | Central bridge and platform entry point | Extract one integration at a time; preserve bridge methods until callers migrate |
+| src/App.tsx | Coordinates screens and application state | Map state ownership and transitions before splitting |
+| src/services/storage.ts | Multiple entity stores and hybrid persistence | Split by entity and adapter after recording schemas/callers |
+| ReminderStore.kt and AutomationStore.kt | Persistence and alarm scheduling coupled | Separate storage from scheduling with contract tests and unchanged alarm identity |
+| WeatherAlarmReceiver.kt | Scheduling, network, report and call responsibilities | Extract weather provider/report logic while preserving receiver contract |
+| ReminderConnectionService.kt | Telecom lifecycle and speech | Keep Telecom lifecycle isolated; depend on voice abstraction |
+| src/services/speech.ts | Message construction, browser/native playback and ringtone | Separate message policy, playback adapter and audio feedback |
+| Generated assets/www | Runtime entry depends on correct Vite output and relative paths | Make output deterministic; never edit hashed bundles manually |
+
+## 9. Phase 1 dependency-audit tasks
+
+- [ ] Capture imports for every TypeScript source file.
+- [ ] Capture Kotlin imports, constructors, method calls and receiver intent contracts.
+- [ ] Record all window.RemindoNative interface methods and Kotlin implementations.
+- [ ] Record every @JavascriptInterface method and frontend bridge call.
+- [ ] Record manifest Activity, service and receiver declarations, exported flags and intent filters.
+- [ ] Trace alarm scheduling, cancellation, rescheduling and boot recovery.
+- [ ] Trace Telecom call creation, answer, disconnect and speech lifecycle.
+- [ ] Trace persistence keys, JSON fields, defaults and migration fallbacks.
+- [ ] Trace public asset URLs/imports and native resource references.
+- [ ] Trace Vite output into Android assets and identify stale generated files.
+- [ ] Identify cycles and excessive cross-feature dependencies.
+- [ ] Mark each edge as source-confirmed, inferred or unknown.
+
+## 10. Target dependency rules
+
+Desired direction:
+
+- Feature UI -> feature state holder/ViewModel -> use cases -> domain contracts.
+- Data implementations -> domain repository contracts.
+- Platform adapters implement platform-facing interfaces and are called through application operations.
+- Core contains shared, feature-independent utilities and design system.
+- Domain must not depend on Android UI, Compose, WebView or Android framework classes.
+- Compose UI must not call AlarmManager, Telecom, file persistence or TTS directly.
+- Feature A must not reach into Feature B's private implementation; shared behaviour belongs in shared contracts/components.
+- Data implementations must not own screen navigation.
+- Platform receivers should be thin entry points that delegate to application operations.
+- Voice text generation must be separate from speech-engine lifecycle and playback.
+- No feature should create a competing reminder scheduler.
