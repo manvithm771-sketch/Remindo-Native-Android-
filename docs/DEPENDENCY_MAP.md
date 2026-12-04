@@ -226,16 +226,16 @@ A successful build verifies compile/package only; it does not verify alarms, cal
 
 ## 9. Phase 1 dependency-audit tasks
 
-- [ ] Capture imports for every TypeScript source file.
+- [x] Capture imports for all 33 TypeScript/TSX source files (plus the frontend CSS entry).
 - [ ] Capture Kotlin imports, constructors, method calls and receiver intent contracts.
 - [x] Record all 23 @JavascriptInterface methods and identify the missing TypeScript declaration for requestCityLocation.
 - [ ] Record every @JavascriptInterface method and frontend bridge call.
 - [x] Record manifest Activity, service and receiver declarations, exported flags and intent filters (five registered components).
 - [ ] Trace alarm scheduling, cancellation, rescheduling and boot recovery.
 - [ ] Trace Telecom call creation, answer, disconnect and speech lifecycle.
-- [ ] Trace persistence keys, JSON fields, defaults and migration fallbacks.
+- [x] Trace core persistence keys, JSON fields, defaults and legacy migration fallbacks; startAt/missed mismatches remain open compatibility decisions.
 - [ ] Trace public asset URLs/imports and native resource references.
-- [ ] Trace Vite output into Android assets and identify stale generated files.
+- [x] Trace Vite dist output into Android assets; identify stale hashed bundles and the Create_account.png source/bundle discrepancy for clean-build verification.
 - [ ] Identify cycles and excessive cross-feature dependencies.
 - [ ] Mark each edge as source-confirmed, inferred or unknown.
 
