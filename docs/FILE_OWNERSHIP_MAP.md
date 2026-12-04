@@ -5,7 +5,7 @@
 **Branch audited:** native-architecture-foundation  
 **Audited source baseline:** 018323ab88aca60bf0b6b02842a0d1afa3697813  
 **Audit branch HEAD before this documentation update:** 36caf322226303f7b987b35790bb3ff002e34b80  
-**Inventory:** 183 tracked files across 40 directories; recursive Git tree was not truncated.
+**Inventory:** 183 tracked files across 40 directories; recursive Git tree was not truncated. Frontend source comprises 33 TypeScript/TSX files plus `src/index.css` (34 files total).
 
 > This map describes the current repository and proposes ownership for the eventual native architecture. Proposed folders are not claimed to exist. Destinations remain provisional until Phase 1 confirms imports, callers, data formats, manifest registration and runtime behaviour.
 
@@ -138,6 +138,21 @@ All files under public/ are frontend source assets unless reference analysis pro
 | public/remindo-wordmark.png | Wordmark | Shared brand asset |
 
 Do not assume similarly named assets in public/, Android drawable resources and generated WebView assets are safe duplicates. Confirm exact references, visual equality and runtime loading path.
+
+## 6A. Confirmed frontend asset references
+
+The 33 TypeScript/TSX files were checked for imports. The principal asset URL references found in feature components are:
+
+| Source file | Referenced asset path | Source-of-truth location |
+|---|---|---|
+| src/components/OnboardingAccountView.tsx | ./assets/aistudio/Create_account.png | public/assets/aistudio/Create_account.png |
+| src/components/AutomationView.tsx | ./automation-assets/weather-sun-cloud.png | public/automation-assets/weather-sun-cloud.png |
+| src/components/AutomationView.tsx | ./automation-assets/tablets-only.png | public/automation-assets/tablets-only.png |
+| src/components/AutomationView.tsx | ./automation-assets/auto-reminder-gear.png | public/automation-assets/auto-reminder-gear.png |
+| src/components/AutomationView.tsx | ./automation-assets/hydration-drop.png | public/automation-assets/hydration-drop.png |
+| src/components/WeatherReportView.tsx | ./automation-assets/weather-sun-cloud.png | public/automation-assets/weather-sun-cloud.png |
+
+The tracked WebView bundle snapshot does not include Create_account.png, although the source references it. The Vite build should copy public assets into dist; the Gradle copy step then packages dist. Verify the freshly built dist and APK contents before treating the tracked snapshot as runtime truth. Other public images may be used through CSS or generated/runtime paths; the table above is the set of direct component URL references found in the source scan, not proof that every other image is unused.
 
 ## 7. Generated Android WebView bundle inventory
 
