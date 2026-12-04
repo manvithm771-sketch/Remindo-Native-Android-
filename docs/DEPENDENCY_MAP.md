@@ -254,7 +254,7 @@ A successful build verifies compile/package only; it does not verify alarms, cal
 - [x] Trace reminder, automation and weather alarm scheduling/cancellation identities, rescheduling and boot/time-change recovery.
 - [x] Trace Telecom call creation, answer, reject/disconnect and speech lifecycle.
 - [x] Trace core persistence keys, JSON fields, defaults and legacy migration fallbacks; startAt/missed mismatches remain open compatibility decisions.
-- [ ] Complete all public asset URL/import and Android drawable/raw resource reference tracing (direct TSX URL references are inventoried; native resource callers and CSS/runtime references still need confirmation).
+- [x] Trace direct TSX asset URLs, dynamic brush/circle paths, CSS url() references, manifest/theme/splash resource references and direct native resource usage; unreferenced assets are explicitly flagged for retention review.
 - [x] Trace Vite dist output into Android assets; identify stale hashed bundles and the Create_account.png source/bundle discrepancy for clean-build verification.
 - [ ] Identify cycles and excessive cross-feature dependencies after the complete call graph is recorded.
 - [ ] Mark each edge as source-confirmed, inferred or unknown across the complete graph.
