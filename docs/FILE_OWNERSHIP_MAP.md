@@ -3,8 +3,9 @@
 **Status:** Baseline audit document; Phase 1 input, not an implementation change.  
 **Repository:** manvithm771-sketch/Remindo-Native-Android-  
 **Branch audited:** native-architecture-foundation  
-**Audited commit:** 766b13e90a26abd0a459bea0fd0f132448b47066  
-**Inventory:** 180 tracked files across 40 directories; recursive Git tree was not truncated.
+**Audited source baseline:** 018323ab88aca60bf0b6b02842a0d1afa3697813  
+**Audit branch HEAD before this documentation update:** 36caf322226303f7b987b35790bb3ff002e34b80  
+**Inventory:** 183 tracked files across 40 directories; recursive Git tree was not truncated.
 
 > This map describes the current repository and proposes ownership for the eventual native architecture. Proposed folders are not claimed to exist. Destinations remain provisional until Phase 1 confirms imports, callers, data formats, manifest registration and runtime behaviour.
 
@@ -112,7 +113,7 @@ All Kotlin files currently use the root package com.pixel.callreminderprototype.
 
 | Current path | Current role | Ownership rule |
 |---|---|---|
-| app/src/main/AndroidManifest.xml | Declares permissions, Activity, Telecom service and alarm receivers | Android application/platform integration; update declarations when classes move |
+| app/src/main/AndroidManifest.xml | Declares permissions, one Activity, one Telecom service and three broadcast receivers (five registered components total) | Android application/platform integration; update declarations when classes move |
 | app/src/main/res/values/strings.xml | Android string resources | Android resources; native UI strings belong here when migrated |
 | app/src/main/res/values/styles.xml | Base Android styles | Android theme/window configuration |
 | app/src/main/res/values-v31/styles.xml | API 31+ styles | Android theme/window configuration |
@@ -152,7 +153,7 @@ app/src/main/assets/www/ is the generated copy of frontend build output, not pri
 | app/src/main/assets/www/brush-strokes/* | Copied brush/circle images | Generated copies of public assets |
 | app/src/main/assets/www/remindo-wordmark.png | Copied wordmark | Generated copy of public asset |
 
-Audit finding: this directory has 38 tracked files, including several hashed JS/CSS bundles. The workflow runs npm run build before Gradle. Inspect the Gradle copy task and asset references, then make generated output deterministic. Do not delete these files manually as a first step.
+Audit finding: this directory has 38 tracked files, including three hashed JS bundles and three hashed CSS bundles. The workflow runs npm run build before Gradle, but the Gradle Copy task does not explicitly clean the destination. The current tracked bundle does not contain public/assets/aistudio/Create_account.png even though OnboardingAccountView.tsx references it; it also contains an aistudio file not present in public/. Treat this as a likely stale/incomplete generated bundle and verify the clean build output before changing runtime assets. Do not delete these files manually as a first step.
 
 ## 8. Build and tooling ownership
 
@@ -194,7 +195,17 @@ Audit finding: this directory has 38 tracked files, including several hashed JS/
 | platform | AlarmManager, Telecom, TTS, notifications, permissions, location and background Android APIs |
 | di | Dependency construction/wiring |
 
-## 10. Open ownership decisions for Phase 1
+## 10. Phase 1 verified compatibility notes
+
+- The Kotlin MainActivity exposes 23 methods annotated with @JavascriptInterface. The TypeScript Window.RemindoNative declaration describes 22 methods (including two optional account methods) and omits requestCityLocation(). OnboardingAccountView.tsx calls requestCityLocation() through a separate narrow cast. Keep this contract explicit until the TypeScript interface is corrected in an approved change.
+- The manifest has five registered Android components: MainActivity, ReminderConnectionService, ReminderAlarmReceiver, AutomationAlarmReceiver and WeatherAlarmReceiver. Preserve class names/component registration and PendingIntent identity when reorganising packages.
+- Reminder and automation frontend models include optional startAt metadata, but native JSON read/write paths do not include startAt. TodoItem has optional missed in TypeScript, while native TodoItem serialization has no missed field. These are confirmed model/serialization mismatches; determine whether the fields are required before defining canonical native models.
+- AutomationStore intentionally ignores legacy weekday restrictions and treats the four automation templates as daily. Preserve this current behaviour unless the user explicitly approves a behaviour change.
+- Public source assets: 35 files (11 under public/assets/aistudio, 6 under public/automation-assets, 16 under public/brush-strokes, plus automation-nodes-icon.png and remindo-wordmark.png). Android drawable/raw resources are a separate 29-file inventory and must not be assumed interchangeable.
+- The 38-file generated WebView bundle includes historical hashed JS/CSS outputs. It does not currently mirror all public assets; source asset references must be checked against a fresh Vite build and clean copy before any asset cleanup.
+- Repository hygiene: 14 tracked .gradle cache files; no tracked .gitignore was found. Verify reproducible clean CI build before removing caches and adding ignore rules.
+
+## 10. Open ownership decisions for Remaining Phase 1
 
 - Is calendar a shared core capability or embedded in reminder/to-do features?
 - Is automation one feature with subtypes or several independently owned features?
