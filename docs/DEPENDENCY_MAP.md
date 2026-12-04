@@ -3,7 +3,8 @@
 **Status:** Initial dependency map; Phase 1 verification required  
 **Repository:** manvithm771-sketch/Remindo-Native-Android-  
 **Branch audited:** native-architecture-foundation  
-**Audited commit:** 766b13e90a26abd0a459bea0fd0f132448b47066
+**Audited source baseline:** 018323ab88aca60bf0b6b02842a0d1afa3697813  
+**Audit branch HEAD before this documentation update:** 36caf322226303f7b987b35790bb3ff002e34b80
 
 > This document separates confirmed architectural relationships from relationships that still require call-site tracing. It is not a complete compiler-generated dependency graph. Do not use an unverified edge as permission to move or delete code.
 
@@ -148,6 +149,49 @@ Critical scheduling/call chain:
 
 The frontend also contains useCallScheduler.ts, a timer-based scheduler. Phase 1 must determine when it is active, how duplicate native calls are prevented, and which platform is authoritative in production. Do not remove either scheduler until duplicate-trigger behaviour and fallback requirements are understood.
 
+## 6A. Verified JavaScript bridge and data contracts
+
+### JavaScript bridge
+
+MainActivity has 23 @JavascriptInterface methods:
+
+- requestCityLocation
+- setStatusBarBackground
+- getRequiredPermissionStatus
+- requestNotificationPermission
+- requestPhoneStatePermission
+- openExactAlarmPermissionSettings
+- openCallingAccountSetup
+- getInstallIdentity
+- getReminders / replaceReminders
+- getTodos / replaceTodos
+- getAutomations / replaceAutomations
+- getWeatherSettings / saveWeatherSettings
+- isCallingAccountEnabled
+- speakText / stopSpeech
+- requestIncomingCall
+- testWeatherCall
+- getUserAccount / saveUserAccount
+
+The TypeScript Window.RemindoNative declaration contains 22 methods and omits requestCityLocation. OnboardingAccountView.tsx calls that method through a separate narrow type cast. This is a confirmed contract drift. Do not rename or remove the Kotlin method during organisation.
+
+### Persistence and model compatibility
+
+- Reminder JSON fields: id, title, timeMillis, language, repeat, enabled, description, optional completedOccurrenceAt, hiddenFromHome. Frontend also normalises optional startAt, but native bridge/store serialization omits it.
+- Automation JSON fields: id, type, title, city, hour, minute, language, enabled, category, subtitle, mealTiming, days. Frontend also uses optional startAt; native serialization omits it. AutomationStore deliberately returns empty days, enforcing daily scheduling.
+- To-do JSON fields: id, title, completed, createdAt, optional dueAt. Frontend type also declares optional missed; native TodoItem and bridge serialization omit missed.
+- Weather settings are stored natively in SharedPreferences (city, language, enabled); browser fallback uses localStorage key call_reminder_weather_prefs.
+- Browser fallback keys: pixel_call_reminders_items, pixel_daily_automations_items, pixel_call_todo_items, call_reminder_weather_prefs and remindo_user_account.
+- Native legacy migrations exist for reminder, automation and to-do SharedPreferences stores, plus user account migration from call_reminder_user_account. To-do also imports legacy browser localStorage once and removes the old key.
+- Installation identity is persisted separately using an AtomicFile-backed JSON record. Preserve installationId and firstInstalledAt.
+- DurableJsonStore is a shared atomic JSON file helper; reminder, automation, to-do, user-account and installation-identity data use distinct file names/paths.
+
+Confirmed mismatches (startAt and missed) need an explicit compatibility decision before canonical domain models are finalised. Do not silently discard or invent values.
+
+### Android component and alarm contracts
+
+The manifest registers five components: MainActivity, ReminderConnectionService and three BroadcastReceivers. Telecom extras shared by call delivery include extra_reminder_title, extra_caller_name, extra_speech_language, extra_spoken_message, extra_reminder_id and extra_occurrence_time. ReminderAlarmReceiver also reads reminder intent fields id, title, language, repeat, description and occurrenceTimeMillis. AutomationAlarmReceiver uses automation_id to look up the persisted automation. Preserve these names, receiver class references, PendingIntent request codes/actions and scheduling/cancellation identities during package moves.
+
 ## 7. Build dependency graph
 
 Build sequence:
@@ -184,9 +228,9 @@ A successful build verifies compile/package only; it does not verify alarms, cal
 
 - [ ] Capture imports for every TypeScript source file.
 - [ ] Capture Kotlin imports, constructors, method calls and receiver intent contracts.
-- [ ] Record all window.RemindoNative interface methods and Kotlin implementations.
+- [x] Record all 23 @JavascriptInterface methods and identify the missing TypeScript declaration for requestCityLocation.
 - [ ] Record every @JavascriptInterface method and frontend bridge call.
-- [ ] Record manifest Activity, service and receiver declarations, exported flags and intent filters.
+- [x] Record manifest Activity, service and receiver declarations, exported flags and intent filters (five registered components).
 - [ ] Trace alarm scheduling, cancellation, rescheduling and boot recovery.
 - [ ] Trace Telecom call creation, answer, disconnect and speech lifecycle.
 - [ ] Trace persistence keys, JSON fields, defaults and migration fallbacks.
