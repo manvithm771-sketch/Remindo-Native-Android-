@@ -175,6 +175,15 @@ MainActivity has 23 @JavascriptInterface methods:
 
 The TypeScript Window.RemindoNative declaration contains 22 methods and omits requestCityLocation. OnboardingAccountView.tsx calls that method through a separate narrow type cast. This is a confirmed contract drift. Do not rename or remove the Kotlin method during organisation.
 
+### Frontend bridge caller map
+
+- `src/App.tsx`: calls `setStatusBarBackground()` and `requestIncomingCall()`.
+- `src/services/storage.ts`: owns the shared TypeScript bridge declaration and calls the reminder, automation, to-do, weather-settings, permission-status, permission-request, calling-account, installation-identity and account persistence methods.
+- `src/components/OnboardingAccountView.tsx`: calls `requestCityLocation()` through a local narrow type cast because the shared bridge declaration omits it.
+- `src/services/speech.ts`: calls `speakText()` and `stopSpeech()`; `IncomingCallOverlay.tsx` uses this service.
+- `src/hooks/useCallScheduler.ts`: disables browser timer scheduling when the native bridge exists, preventing the browser scheduler from competing with Android alarms.
+- `testWeatherCall()` is declared in the bridge type and implemented in Kotlin; no direct caller was found in the 33 TypeScript/TSX files during this audit. Treat it as a potentially unused test hook, not as permission to remove it without checking runtime/debug usage.
+
 ### Persistence and model compatibility
 
 - Reminder JSON fields: id, title, timeMillis, language, repeat, enabled, description, optional completedOccurrenceAt, hiddenFromHome. Frontend also normalises optional startAt, but native bridge/store serialization omits it.
@@ -240,7 +249,7 @@ A successful build verifies compile/package only; it does not verify alarms, cal
 - [x] Capture imports for all 33 TypeScript/TSX source files (plus the frontend CSS entry).
 - [x] Capture imports and top-level declarations for all 13 Kotlin source files; detailed cross-class call graph and intent-contract verification remains in progress.
 - [x] Record all 23 @JavascriptInterface methods and identify the missing TypeScript declaration for requestCityLocation.
-- [ ] Record every @JavascriptInterface method and frontend bridge call.
+- [x] Map all bridge methods to their direct frontend call sites; testWeatherCall has no direct TS/TSX caller found and remains flagged for runtime/debug-use review.
 - [x] Record manifest Activity, service and receiver declarations, exported flags and intent filters (five registered components).
 - [x] Trace reminder, automation and weather alarm scheduling/cancellation identities, rescheduling and boot/time-change recovery.
 - [x] Trace Telecom call creation, answer, reject/disconnect and speech lifecycle.
