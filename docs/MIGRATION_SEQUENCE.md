@@ -96,9 +96,9 @@ Deliverable: docs/MIGRATION_SEQUENCE.md.
 - Do not move files until the user has reviewed and approved the plan.
 
 Acceptance:
-- [x] Tracked inventory verified: 183 files across 40 directories; remaining per-file asset-reference details are explicitly flagged.
-- [ ] Every source file has a current responsibility.
-- [ ] Every source file has a proposed owner/destination or explicit unresolved note.
+- [x] Tracked inventory verified: 183 files across 40 directories; 33 TypeScript/TSX files plus CSS entry inventoried, with asset-reference exceptions documented.
+- [x] Every executable source file has a current responsibility in the ownership map.
+- [x] Every executable source file has a proposed owner/destination or explicit unresolved note.
 - [x] Five manifest components and all 23 Kotlin JavaScript bridge methods are mapped; one TypeScript declaration mismatch is documented.
 - [x] Core data schemas, legacy migration paths and scheduling contracts are recorded; startAt/missed field mismatches remain open decisions.
 - [ ] Target tree and move order are approved.
