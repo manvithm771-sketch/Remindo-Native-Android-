@@ -188,6 +188,17 @@ The TypeScript Window.RemindoNative declaration contains 22 methods and omits re
 
 Confirmed mismatches (startAt and missed) need an explicit compatibility decision before canonical domain models are finalised. Do not silently discard or invent values.
 
+### Exact alarm identities and delivery lifecycle
+
+- Normal reminders use ReminderAlarmReceiver with action `com.pixel.callreminderprototype.REMINDER_<id>`, request code `id.hashCode()`, and `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`. The scheduled intent carries `id`, `title`, `language`, `repeat`, `description` and `occurrenceTimeMillis`. Cancellation reconstructs the same action and request code; both must remain stable.
+- Daily automations use AutomationAlarmReceiver with action `com.pixel.callreminderprototype.AUTOMATION_<id>`, the same id-hash request-code pattern and immutable/update-current flags. The receiver extra is `automation_id`. It schedules the next daily occurrence before dispatching the current item.
+- Weather uses WeatherAlarmReceiver action `com.pixel.callreminderprototype.WEATHER_CALL` and fixed request code `8021`. It schedules at 08:00 local device time, reschedules the next occurrence before fetching, and stores city/language/enabled in SharedPreferences. The receiver also rebuilds its schedule after boot.
+- Reminder schedules are rebuilt at device boot and from MainActivity.onResume(). Automation schedules are rebuilt at boot, time change, time-zone change and package replacement, and also from MainActivity.onResume().
+- ReminderAlarmReceiver keeps the broadcast alive with goAsync(), waits for ReminderTtsPreloader (with an eight-second fallback), then posts a notification and calls TelecomManager.addNewIncomingCall(). A one-time reminder is hidden from the home list after Android accepts the call; recurring reminders are rescheduled.
+- AutomationAlarmReceiver dispatches REMINDER items to its spoken-message builder and WEATHER items to WeatherAlarmReceiver.fetchAndCall(). Both delivery paths reuse ReminderConnectionService.
+- ReminderConnectionService reads the shared Telecom extras. It initializes TTS before/around ringing, starts speech one second after answer once TTS is ready, marks the reminder occurrence complete on reject or on disconnect after answer, and releases speech/audio resources when the connection ends.
+- These intent action strings, extras, request codes, flags, boot/time-change triggers and receiver identities are persisted OS integration contracts. Treat them as migration-critical, not internal names.
+
 ### Android component and alarm contracts
 
 The manifest registers five components: MainActivity, ReminderConnectionService and three BroadcastReceivers. Telecom extras shared by call delivery include extra_reminder_title, extra_caller_name, extra_speech_language, extra_spoken_message, extra_reminder_id and extra_occurrence_time. ReminderAlarmReceiver also reads reminder intent fields id, title, language, repeat, description and occurrenceTimeMillis. AutomationAlarmReceiver uses automation_id to look up the persisted automation. Preserve these names, receiver class references, PendingIntent request codes/actions and scheduling/cancellation identities during package moves.
@@ -231,8 +242,8 @@ A successful build verifies compile/package only; it does not verify alarms, cal
 - [x] Record all 23 @JavascriptInterface methods and identify the missing TypeScript declaration for requestCityLocation.
 - [ ] Record every @JavascriptInterface method and frontend bridge call.
 - [x] Record manifest Activity, service and receiver declarations, exported flags and intent filters (five registered components).
-- [ ] Trace alarm scheduling, cancellation, rescheduling and boot recovery.
-- [ ] Trace Telecom call creation, answer, disconnect and speech lifecycle.
+- [x] Trace reminder, automation and weather alarm scheduling/cancellation identities, rescheduling and boot/time-change recovery.
+- [x] Trace Telecom call creation, answer, reject/disconnect and speech lifecycle.
 - [x] Trace core persistence keys, JSON fields, defaults and legacy migration fallbacks; startAt/missed mismatches remain open compatibility decisions.
 - [ ] Complete all public asset URL/import and Android drawable/raw resource reference tracing (direct TSX URL references are inventoried; native resource callers and CSS/runtime references still need confirmation).
 - [x] Trace Vite dist output into Android assets; identify stale hashed bundles and the Create_account.png source/bundle discrepancy for clean-build verification.
