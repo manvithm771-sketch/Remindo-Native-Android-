@@ -366,4 +366,4 @@ Do not skip learning or silently make broad changes. The user is building the ab
 
 ## 13. Immediate next action
 
-Start Phase 1, Step 1.1: verify tracked file inventory and complete file-by-file responsibility map. Then perform exact dependency tracing. No production source file should be moved until the user reviews and approves the final structure and migration sequence.
+Continue Phase 1 by finishing the file-by-file TypeScript import/caller matrix and exact public/native asset-reference matrix. Then reconcile the remaining dependency checklist, confirm the open startAt/missed data decisions, and present the final target tree plus dependency-safe move batches for user review. No production source file should be moved until the user reviews and approves the final structure and migration sequence.
