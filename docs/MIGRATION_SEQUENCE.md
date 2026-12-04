@@ -3,7 +3,8 @@
 **Status:** Proposed execution plan; this document does not move source files.  
 **Repository:** manvithm771-sketch/Remindo-Native-Android-  
 **Branch:** native-architecture-foundation  
-**Baseline commit:** 766b13e90a26abd0a459bea0fd0f132448b47066
+**Source baseline commit:** 018323ab88aca60bf0b6b02842a0d1afa3697813  
+**Audit branch HEAD before this documentation update:** 36caf322226303f7b987b35790bb3ff002e34b80
 
 ## 1. Objective
 
@@ -95,12 +96,21 @@ Deliverable: docs/MIGRATION_SEQUENCE.md.
 - Do not move files until the user has reviewed and approved the plan.
 
 Acceptance:
-- [ ] Every tracked file is classified.
+- [x] Tracked inventory verified: 183 files across 40 directories; remaining per-file asset-reference details are explicitly flagged.
 - [ ] Every source file has a current responsibility.
 - [ ] Every source file has a proposed owner/destination or explicit unresolved note.
-- [ ] Manifest components and JS bridge methods are mapped.
-- [ ] Data schemas and scheduling contracts are recorded.
+- [x] Five manifest components and all 23 Kotlin JavaScript bridge methods are mapped; one TypeScript declaration mismatch is documented.
+- [x] Core data schemas, legacy migration paths and scheduling contracts are recorded; startAt/missed field mismatches remain open decisions.
 - [ ] Target tree and move order are approved.
+
+### Phase 1 verified risks to resolve before approving moves
+
+1. Bridge drift: MainActivity has 23 annotated methods; the TypeScript bridge type omits requestCityLocation(), which the account screen calls through a local cast. Decide whether to add it to the shared bridge contract before bridge extraction.
+2. Data-model drift: optional startAt is used in frontend reminder/automation state but omitted from native JSON serialization. Optional TodoItem.missed is also absent from the native model/serialization. Trace actual UI behaviour and persisted records; preserve or intentionally retire these fields only with an explicit compatibility decision.
+3. Manifest boundary: five registered components must remain resolvable after Kotlin package moves. Preserve receiver/service registration, exported flags, intent actions/extras and PendingIntent identity.
+4. Generated bundle integrity: app/src/main/assets/www contains historical hashed JS/CSS files and does not currently contain the referenced Create_account.png source asset. Gradle copy does not explicitly clean its destination. Establish clean, deterministic output and verify every referenced asset before removing old bundle files.
+5. Repository hygiene: 14 .gradle cache files are tracked and no .gitignore is present. Verify a clean build before removing cache files or introducing ignore rules.
+6. Automation semantics: native AutomationStore intentionally ignores saved weekday restrictions and schedules daily. This is current behaviour and must not change as a side effect of model or package organisation.
 
 ## 5. Phase 2 — Systematic repository and source organisation
 
