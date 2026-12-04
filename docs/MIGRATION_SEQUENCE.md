@@ -1,0 +1,359 @@
+# Remindo — Controlled Migration Sequence
+
+**Status:** Proposed execution plan; this document does not move source files.  
+**Repository:** manvithm771-sketch/Remindo-Native-Android-  
+**Branch:** native-architecture-foundation  
+**Baseline commit:** 766b13e90a26abd0a459bea0fd0f132448b47066
+
+## 1. Objective
+
+Transform the existing working Remindo project into a highly systematic, maintainable project first. Only after the project is organised and responsibilities are clear should we establish clean Kotlin architecture and then introduce Jetpack Compose.
+
+The order is deliberate:
+
+1. Understand the existing system.
+2. Organise the existing system without changing behaviour.
+3. Establish native Kotlin architecture.
+4. Establish Jetpack Compose foundations.
+5. Migrate features individually.
+6. Remove legacy hybrid infrastructure only after verified replacement.
+
+This is not a rewrite-first plan. The existing application is the behavioural reference and must remain recoverable.
+
+## 2. Non-negotiable safeguards
+
+- Keep original repository Remindo-Android- untouched as backup/reference.
+- Work only in Remindo-Native-Android- and the approved working branch.
+- Preserve application ID and namespace com.pixel.callreminderprototype.
+- Preserve existing data, install identity, reminder IDs, alarm intent contracts, permissions and call behaviour.
+- Do not change UI or user-visible behaviour during structural organisation unless explicitly approved.
+- Do not delete code because it appears unused until references and runtime entry points are checked.
+- Do not move tightly coupled files in an unreviewed bulk operation.
+- Every batch must be small, documented, buildable and reversible.
+- A successful APK build is not proof of device-level correctness.
+- Explain each change before implementation; the user participates in learning and implementation.
+- Keep voice as a separately planned subsystem; do not implement new voice behaviour during project organisation.
+
+## 3. Phase 0 — Establish and protect the baseline
+
+Purpose: ensure every later change can be compared against a known-good state.
+
+Tasks:
+1. Confirm exact branch and commit before each batch.
+2. Confirm original repository remains unchanged.
+3. Record current build workflow and last successful APK run/artifact.
+4. Record package/application ID, SDK levels, Gradle/AGP/Kotlin versions and manifest components.
+5. Record current behaviour on physical Android device for critical flows.
+6. Save screenshots or concise test notes for current UI and permission/onboarding flows.
+7. Record representative data fixtures without exposing personal data.
+
+Acceptance:
+- [ ] Baseline commit is recorded.
+- [ ] APK build passes.
+- [ ] User can install and open baseline APK.
+- [ ] Critical reminder, automation, to-do, permission and call flows have baseline notes.
+- [ ] Package/application identity is documented.
+
+## 4. Phase 1 — Complete architecture audit and organisation plan
+
+Purpose: know every file, responsibility and dependency before changing the tree.
+
+### Step 1.1 — File inventory and ownership
+- Verify all tracked paths and file counts.
+- Classify each path as source, configuration, resource, generated output, cache, documentation or metadata.
+- Record responsibility and current owner for every source file.
+- Propose a target destination for every retained file.
+- Flag unknown or potentially unused files rather than guessing.
+
+Deliverable: docs/FILE_OWNERSHIP_MAP.md.
+
+### Step 1.2 — Dependency graph
+- Capture TypeScript imports and dynamic references.
+- Trace Kotlin callers, constructors, intents, broadcasts and manifest declarations.
+- Map JavaScript bridge methods in both directions.
+- Trace storage keys and JSON schemas.
+- Trace alarm scheduling/cancellation/rescheduling and Telecom lifecycle.
+- Trace asset paths and generated bundle references.
+- Mark confirmed versus unverified relationships.
+
+Deliverable: docs/DEPENDENCY_MAP.md.
+
+### Step 1.3 — Ordered migration plan
+- Identify high-risk dependency hubs.
+- Group moves by dependency boundary.
+- Determine which moves can be mechanical and which require code changes.
+- Define rollback checkpoints and build/device test gates.
+- Assign completion conditions to each batch.
+
+Deliverable: docs/MIGRATION_SEQUENCE.md.
+
+### Step 1.4 — Review and freeze target structure
+- Review ownership and dependency maps together.
+- Resolve duplicate responsibility questions.
+- Agree naming and package conventions.
+- Confirm proposed folder tree.
+- Do not move files until the user has reviewed and approved the plan.
+
+Acceptance:
+- [ ] Every tracked file is classified.
+- [ ] Every source file has a current responsibility.
+- [ ] Every source file has a proposed owner/destination or explicit unresolved note.
+- [ ] Manifest components and JS bridge methods are mapped.
+- [ ] Data schemas and scheduling contracts are recorded.
+- [ ] Target tree and move order are approved.
+
+## 5. Phase 2 — Systematic repository and source organisation
+
+Purpose: make the existing project predictable without rewriting behaviour.
+
+### Batch 2A — Repository hygiene
+
+Candidate work:
+- Review and remove tracked Gradle caches from version control.
+- Add/correct .gitignore for Gradle, Android build output, Node modules and Vite output.
+- Decide whether generated app/src/main/assets/www remains tracked during hybrid stage.
+- Make Gradle asset-copy task deterministic so obsolete hashed bundles are not retained.
+- Keep original assets in clearly defined source locations where feasible.
+- Check references before removing duplicates.
+- Document generated directories and never edit generated files manually.
+
+Gate:
+- Frontend build and Android APK build pass.
+- WebView loads entry HTML and all images/styles/scripts.
+- App icon and splash remain correct.
+- No user-visible UI change.
+
+### Batch 2B — TypeScript feature organisation
+
+Candidate grouping:
+- Feature UI by domain: reminders, automation, weather, to-do and account/onboarding.
+- Shared UI primitives: navigation, time picker, swipe controls and common decorative components.
+- Feature-specific hooks/services placed beside their owning feature where justified.
+- Shared models separated from feature-only types.
+- Storage split by entity and bridge adapter, preserving keys and JSON shape.
+
+Rules:
+- Preserve import semantics and React behaviour.
+- Avoid rewriting large components during a file move.
+- Do not create one-file wrappers that add no useful boundary.
+- Keep React buildable until native migration is complete.
+
+Gate:
+- TypeScript build/type-check and lint (where configured) pass.
+- APK builds.
+- Every screen and navigation route is checked on device.
+
+### Batch 2C — Kotlin package organisation while hybrid remains
+
+Create packages under the existing namespace:
+- core
+- domain
+- data
+- platform
+- features
+- di only when dependency construction requires it
+
+Move files in dependency-safe batches. Update package declarations/imports, manifest class names, intent/component references, PendingIntent identity/receiver references, reflection/string-based references if present, tests and build configuration.
+
+Do not change implementation logic in the same commit as a package move unless required to preserve compilation.
+
+Gate:
+- Gradle build passes.
+- All manifest components resolve.
+- Existing alarm delivery and reminder-call flow are tested on device.
+- Existing data remains readable.
+
+### Batch 2D — Responsibility extraction
+
+Only after files are organised:
+- Extract platform APIs from MainActivity.
+- Separate storage from scheduling in stores.
+- Separate weather network retrieval from report/domain calculations.
+- Separate voice message construction from playback/engine lifecycle.
+- Consolidate duplicate models/rules after parity checks.
+
+This is refactoring, not merely moving. Each extraction needs focused tests and rollback plan.
+
+Gate:
+- Build passes.
+- Targeted behaviour matches baseline.
+- No duplicate scheduler or conflicting persistence owner is introduced.
+
+## 6. Phase 3 — Clean Kotlin application architecture
+
+Purpose: create native architecture boundaries before replacing UI.
+
+Recommended package baseline:
+
+com.pixel.callreminderprototype/
+  MainActivity.kt
+  core/
+    common/
+    navigation/
+    designsystem/
+      theme/
+      components/
+      icons/
+  features/
+    dashboard/
+    reminders/
+    automation/
+    tablets/
+    auto/
+    hydration/
+    weather/
+    calendar/
+    todo/
+    account/
+    settings/
+    voice/
+  domain/
+    model/
+    repository/
+    usecase/
+  data/
+    local/
+    preferences/
+    repository/
+  platform/
+    alarm/
+    notification/
+    permission/
+    telecom/
+    tts/
+    location/
+    background/
+  di/
+
+Package names are a proposal. Finalise feature boundaries from Phase 1; avoid empty packages created only to match a diagram.
+
+Tasks:
+1. Define domain models and repository contracts.
+2. Define data repository implementations preserving current JSON formats.
+3. Define alarm scheduling interfaces and Android implementations.
+4. Isolate Telecom, notification, permission, location and TTS adapters.
+5. Make receivers thin entry points that delegate to application operations.
+6. Define explicit state/use-case ownership for each feature.
+7. Add unit tests for domain rules and serialization compatibility.
+
+Acceptance:
+- Domain code does not depend on Android UI/framework classes.
+- Feature UI cannot directly access AlarmManager, Telecom, file persistence or TTS.
+- One authoritative scheduling policy exists.
+- Existing persisted data remains compatible.
+- APK builds and critical platform flows pass device testing.
+
+## 7. Phase 4 — Jetpack Compose foundation
+
+Purpose: establish native UI system before migrating full feature screens.
+
+Tasks:
+1. Add Compose dependencies and compiler/plugin configuration compatible with current Kotlin/AGP toolchain.
+2. Establish theme, colors, typography, shapes and spacing from existing Remindo design.
+3. Create reusable buttons, fields, cards, dialogs, time controls and navigation components.
+4. Establish navigation routes and screen-state conventions.
+5. Establish ViewModel/state-holder conventions and lifecycle-safe state collection.
+6. Add Compose previews and UI tests where practical.
+7. Keep existing WebView path available during first Compose integration.
+
+Acceptance:
+- Compose foundation builds.
+- Existing WebView app remains usable.
+- Native test screen renders correctly.
+- Design tokens/components are documented.
+- No production screen is removed prematurely.
+
+## 8. Phase 5 — Feature-by-feature native migration
+
+Migrate one feature at a time. Each feature follows this sequence:
+1. Document existing behaviour and edge cases.
+2. Identify current UI, models, persistence and platform dependencies.
+3. Define native state and use cases.
+4. Build Compose UI using design system.
+5. Connect repository/platform interfaces.
+6. Test existing data compatibility.
+7. Build APK.
+8. Test on physical device.
+9. Compare against baseline.
+10. Mark migrated only after acceptance criteria pass.
+
+Suggested order, subject to dependency review:
+
+| Order | Feature | Main risks/checks |
+|---:|---|---|
+| 1 | Design system and navigation shell | Back navigation, system bars and visual consistency |
+| 2 | Dashboard and normal reminders | CRUD, repeat rules, occurrence completion and exact alarms |
+| 3 | Automation foundation | Shared schedule semantics and subtype dispatch |
+| 4 | Tablets | Meal/time settings and reminder content |
+| 5 | Auto reminders | User-authored reminder text and repeat behaviour |
+| 6 | Hydration | Quantity validation and schedule behaviour |
+| 7 | Weather | City settings, network failure, report rules, schedule and call delivery |
+| 8 | Calendar | Date navigation, filtering and links to feature records |
+| 9 | To-do | Due dates, future-task restrictions, completion/missed state and progress |
+| 10 | Account/onboarding | Registration, one-time account flow and data persistence |
+| 11 | Permissions/settings | Permission state, denied/revoked permissions and re-entry |
+| 12 | Voice | Message generation, voice settings, TTS engine and lifecycle; separately owned |
+
+The order is a proposal, not a commitment to implement all screens in one pass. Phase 1 findings may change it.
+
+## 9. Phase 6 — Hybrid retirement and final stabilisation
+
+Only after all required features have native replacements:
+- Confirm no required React screen or JavaScript bridge method remains.
+- Confirm no production flow depends on WebView assets.
+- Remove WebView and frontend build steps in a separate reviewed change.
+- Remove obsolete frontend dependencies/source only after clean native build and device test.
+- Confirm app data upgrade compatibility from previous installed build.
+- Verify alarms across app restart and device reboot where applicable.
+- Verify notification, exact-alarm, phone and calling-account permissions.
+- Verify Telecom lifecycle and answer-time speech.
+- Verify offline behaviour and network-dependent weather fallback.
+- Run regression tests and install release candidate on user's device.
+
+Acceptance:
+- [ ] All required screens are native Compose.
+- [ ] Android integrations have isolated owners.
+- [ ] Existing user data is preserved or migrated safely.
+- [ ] No obsolete hybrid runtime is required.
+- [ ] APK builds reproducibly.
+- [ ] Physical-device regression checklist passes.
+
+## 10. Verification gates
+
+| Gate | Required evidence |
+|---|---|
+| File move | Updated import/reference map and successful build |
+| Resource move | Verified runtime loading and visual check |
+| Kotlin package move | Compile success, manifest resolution and alarm/call smoke test |
+| Storage refactor | Existing JSON fixtures load/save without loss |
+| Scheduler refactor | Duplicate prevention, scheduling/cancellation and recurrence checks |
+| Compose screen | UI test or structured manual test plus device APK |
+| Feature migration | Baseline comparison and feature-specific device test |
+| Legacy removal | Search proving no references plus clean build and full regression test |
+
+## 11. Rollback strategy
+
+- Use one branch and small commits for each batch.
+- Never combine unrelated cleanup, logic refactor and UI redesign in one commit.
+- Record current commit SHA before a batch.
+- If build/test fails, stop and diagnose; do not stack changes.
+- Revert the specific batch if failure cannot be safely corrected.
+- Preserve a known-good APK artifact for each major milestone.
+- Do not update original backup repository as part of migration.
+
+## 12. Learning and collaboration workflow
+
+Every phase must include:
+1. Learn: explain concept, relevant files and why change is needed.
+2. Plan: show exact current paths, target paths, dependency impact and risk.
+3. Implement: make one small reviewable batch with user participation.
+4. Inspect: review diffs and missed references.
+5. Build: run appropriate frontend/Android build.
+6. Test: user installs APK and checks relevant behaviour.
+7. Record: update ownership/dependency docs and acceptance criteria.
+
+Do not skip learning or silently make broad changes. The user is building the ability to maintain the application independently.
+
+## 13. Immediate next action
+
+Start Phase 1, Step 1.1: verify tracked file inventory and complete file-by-file responsibility map. Then perform exact dependency tracing. No production source file should be moved until the user reviews and approves the final structure and migration sequence.
