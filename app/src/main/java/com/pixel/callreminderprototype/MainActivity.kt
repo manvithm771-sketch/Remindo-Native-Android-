@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
+import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
