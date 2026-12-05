@@ -2,6 +2,8 @@ package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
+import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -125,31 +127,6 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
 
             return "Here's your weather update for today. Today in $resolvedCity, the current temperature is $temp degrees Celsius. The highest temperature today will be around $todayHigh degrees, and the lowest will be $todayLow degrees. $rainAdvice$advicePart The sun will rise at $sunrise and set at $sunset. That's your weather update, boss. Have a wonderful day!"
         }
-
-        data class HourlyWeatherSlot(
-            val timeLabel: String,
-            val kind: String, // "weather", "sunrise", "sunset"
-            val weatherCode: Int,
-            val temperatureC: Int?,
-            val isNight: Boolean
-        )
-
-        data class DetailedWeather(
-            val city: String,
-            val country: String,
-            val temperatureC: Int,
-            val feelsLikeC: Int,
-            val condition: String,
-            val highC: Int,
-            val lowC: Int,
-            val humidityPercent: Int,
-            val windKmh: Int,
-            val rainChancePercent: Int,
-            val sunrise: String,
-            val sunset: String,
-            val hourlySummary: String,
-            val hourlySlots: List<HourlyWeatherSlot>
-        )
 
         private fun format12Hour(isoLocal: String): String {
             val timePart = isoLocal.substringAfter("T", "")
