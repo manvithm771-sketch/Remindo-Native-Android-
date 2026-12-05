@@ -17,6 +17,7 @@ on:
       - phase-3.8.4-native-profile-account-screens
       - phase-3.8.5-permissions-onboarding
       - phase-3.8.6-native-onboarding-navigation
+      - phase-3.8.7-profile-onboarding-integration-review
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
