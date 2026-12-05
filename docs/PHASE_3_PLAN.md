@@ -59,7 +59,7 @@ Implementation record: [PHASE_3_4_VIEWMODELS_UI_STATE.md](PHASE_3_4_VIEWMODELS_U
 - [x] 3.5.3: implement native To-do calendar and progress screens.
 - [x] 3.5.4: connect native To-do destinations and shared ViewModel navigation.
 - [x] Add a debug-only native preview launcher so the Compose shell can be device-tested without changing the production WebView launcher.
-- [ ] Fresh integrated debug APK build succeeds.
+- [x] Fresh integrated debug APK build succeeds (GitHub Actions run 47518076879).
 - [ ] Owner confirms existing WebView app and native preview To-do regression checklist on device.
 - [ ] Keep WebView To-do implementation available until native device acceptance.
 
