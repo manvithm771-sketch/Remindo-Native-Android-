@@ -11,6 +11,7 @@ on:
       - phase-3.5-todo-native-migration
       - phase-3.6-native-reminder-migration
       - phase-3.7-automation-weather-migration
+      - phase-3.8.1-profile-domain-repository
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
