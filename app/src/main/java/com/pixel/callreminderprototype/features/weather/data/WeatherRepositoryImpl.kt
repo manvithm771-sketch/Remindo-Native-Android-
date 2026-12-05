@@ -1,0 +1,55 @@
+package com.pixel.callreminderprototype.features.weather.data
+
+import android.content.Context
+import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
+import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
+import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
+import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
+import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Android data adapter for the established weather settings, forecast source
+ * and daily alarm scheduler.
+ *
+ * Existing SharedPreferences keys, Open-Meteo mapping and alarm PendingIntent
+ * identity remain owned by their existing implementations.
+ */
+class WeatherRepositoryImpl(context: Context) : WeatherRepository {
+    private val appContext = context.applicationContext
+
+    override suspend fun getSettings(): WeatherSettings = withContext(Dispatchers.IO) {
+        WeatherSettingsStore.read(appContext).let { stored ->
+            WeatherSettings(
+                city = stored.city,
+                language = stored.language,
+                enabled = stored.enabled
+            )
+        }
+    }
+
+    override suspend fun saveSettings(settings: WeatherSettings) {
+        withContext(Dispatchers.IO) {
+            val city = settings.city.trim()
+            WeatherSettingsStore.save(
+                context = appContext,
+                city = city,
+                language = settings.language,
+                enabled = settings.enabled
+            )
+
+            // Match the existing WebView bridge rule exactly.
+            if (settings.enabled && city.isNotBlank()) {
+                WeatherAlarmScheduler.scheduleNext(appContext)
+            } else {
+                WeatherAlarmScheduler.cancelScheduled(appContext)
+            }
+        }
+    }
+
+    override suspend fun getDetailedWeather(city: String): DetailedWeather =
+        withContext(Dispatchers.IO) {
+            OpenMeteoWeatherDataSource.fetchDetailedWeather(city)
+        }
+}
