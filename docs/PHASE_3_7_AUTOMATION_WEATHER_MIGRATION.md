@@ -20,9 +20,10 @@ This phase follows the feature-by-feature migration rule. The production WebView
 - Preserve the current category-specific fields and enabled/disabled semantics.
 
 ### 3.7.3 — Native Automation overview and editor
-- Implement the native automation list and add/edit flows.
-- Preserve Auto, Tablets and Hydration categories, existing saved values, language, time and meal-timing fields.
-- Preserve daily scheduling, pause/resume, delete and persistence behaviour.
+- Implement the native Automation overview and dedicated Auto, Tablets and Hydration category lists.
+- Add category-specific create/edit/delete flows using the existing AutomationViewModel and repository.
+- Preserve Auto title/note mapping, Tablets meal timing windows, Hydration quantity values, language, enabled state and optional startAt.
+- Keep daily scheduling and all persistence/alarm side effects inside the existing AutomationStore.
 
 ### 3.7.4 — Weather repository and settings boundary
 - Add weather repository contracts around the existing Open-Meteo data source and weather settings.
@@ -66,6 +67,12 @@ This phase follows the feature-by-feature migration rule. The production WebView
 5. Do not redesign the UI in this phase; visual fidelity work is a later dedicated phase.
 6. Keep each feature migration isolated, buildable and device-testable.
 7. Phase 3.6 device acceptance is a prerequisite before behaviour-changing Phase 3.7 implementation batches.
+
+## Phase 3.7.3 implementation record
+
+See [PHASE_3_7_3_AUTOMATION_NATIVE_UI.md](PHASE_3_7_3_AUTOMATION_NATIVE_UI.md).
+
+Implementation includes native category overview, category-specific lists and forms, existing tablet meal-time windows, hydration quantity choices and navigation-scoped ViewModel reuse. Build and owner device acceptance remain pending.
 
 ## Acceptance checklist
 
