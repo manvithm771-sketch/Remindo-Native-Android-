@@ -70,9 +70,9 @@ The normal **Remindo** launcher remains the existing WebView application. The de
 ## Acceptance checklist
 
 ### Build
-- [ ] React frontend build succeeds.
-- [ ] Kotlin/Compose compilation succeeds.
-- [ ] Debug APK artifact is uploaded.
+- [x] React frontend build succeeds.
+- [x] Kotlin/Compose compilation succeeds.
+- [x] Debug APK artifact is uploaded.
 
 ### Device — existing app
 - [ ] Normal Remindo launcher still opens the existing WebView app.
