@@ -4,6 +4,7 @@ import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
+import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoHttpClient
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -13,8 +14,6 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.util.Calendar
 
@@ -62,25 +61,9 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             }.start()
         }
 
-        private fun getJson(address: String): JSONObject {
-            val connection = URL(address).openConnection() as HttpURLConnection
-            try {
-                connection.requestMethod = "GET"
-                connection.connectTimeout = 15000
-                connection.readTimeout = 15000
-                connection.setRequestProperty("Accept", "application/json")
-                if (connection.responseCode !in 200..299) {
-                    throw IllegalStateException("Weather server returned HTTP ${connection.responseCode}")
-                }
-                return JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-            } finally {
-                connection.disconnect()
-            }
-        }
-
         private fun buildReport(city: String): String {
             val encodedCity = URLEncoder.encode(city, "UTF-8")
-            val geo = getJson(
+            val geo = OpenMeteoHttpClient.getJson(
                 "https://geocoding-api.open-meteo.com/v1/search?name=$encodedCity&count=1&language=en&format=json"
             )
             val results = geo.optJSONArray("results")
