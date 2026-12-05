@@ -84,9 +84,11 @@ Implementation record: [PHASE_3_6_REMINDER_NATIVE_MIGRATION.md](PHASE_3_6_REMIND
 - [x] 3.7.1: define AutomationRepository and add IO-backed adapter around the existing AutomationStore.
 - [x] 3.7.2: add Automation ViewModel, immutable feature state, validation and one-time UI events.
 - [x] 3.7.3: implement native Automation overview, Auto, Tablets and Hydration lists, and category-specific add/edit/delete flows.
-- [ ] 3.7.3 integrated debug APK build succeeds.
+- [x] 3.7.3 integrated debug APK build succeeds (GitHub Actions run 47543606776).
 - [ ] Owner confirms native Automation data, create/edit/delete, scheduling and restart persistence on device.
-- [ ] 3.7.4: define WeatherRepository and settings boundary around the existing Open-Meteo source and preferences.
+- [x] 3.7.4: define WeatherRepository and settings boundary around the existing Open-Meteo source and preferences.
+- [ ] 3.7.4 integrated debug APK build succeeds.
+- [ ] Owner confirms Phase 3.7.4 build and regression behaviour on device.
 - [ ] 3.7.5: add Weather ViewModel and native weather screen with loading/error/retry states.
 - [ ] 3.7.6: integrate native destinations while retaining existing alarm, voice and Telecom coordinators.
 - [ ] Fresh integrated debug APK build succeeds.
@@ -98,6 +100,7 @@ Implementation records:
 - [PHASE_3_7_1_AUTOMATION_REPOSITORY.md](PHASE_3_7_1_AUTOMATION_REPOSITORY.md)
 - [PHASE_3_7_2_AUTOMATION_VIEWMODEL.md](PHASE_3_7_2_AUTOMATION_VIEWMODEL.md)
 - [PHASE_3_7_3_AUTOMATION_NATIVE_UI.md](PHASE_3_7_3_AUTOMATION_NATIVE_UI.md)
+- [PHASE_3_7_4_WEATHER_REPOSITORY.md](PHASE_3_7_4_WEATHER_REPOSITORY.md)
 
 ### 3.8 — Profile, onboarding and native integration
 - Migrate profile/account and permission-gate UI.
