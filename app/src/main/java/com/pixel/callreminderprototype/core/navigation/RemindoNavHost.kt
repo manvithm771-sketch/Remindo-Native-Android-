@@ -227,7 +227,7 @@ fun RemindoNavHost(
             val state by automationViewModel.uiState.collectAsStateWithLifecycle()
             val category = entry.arguments?.getString("category") ?: "auto"
             val id = entry.arguments?.getString("id")
-            val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { it.id == id }
+            val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { it.id == id && it.category == category }
             when {
                 id != null && state.automations !is RemindoUiState.Success -> {
                     Text("Loading automation…", modifier = Modifier.padding(24.dp))
