@@ -80,7 +80,9 @@ class WeatherViewModel(
         if (settings == null || settings.city.isBlank()) {
             refresh()
         } else {
-            loadForecast(settings.city)
+            viewModelScope.launch {
+                loadForecast(settings.city)
+            }
         }
     }
 
