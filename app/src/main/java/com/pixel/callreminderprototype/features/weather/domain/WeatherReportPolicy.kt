@@ -8,7 +8,7 @@ import java.util.Calendar
  * This class does not perform network, Android, alarm, notification or Telecom work.
  */
 internal object WeatherReportPolicy {
-    private fun format12Hour(isoLocal: String): String {
+    fun format12Hour(isoLocal: String): String {
         val timePart = isoLocal.substringAfter("T", "")
         val parts = timePart.split(":")
         val h24 = parts.getOrNull(0)?.toIntOrNull() ?: return timePart
@@ -17,7 +17,7 @@ internal object WeatherReportPolicy {
         val h12 = if (h24 % 12 == 0) 12 else h24 % 12
         return String.format("%d:%02d %s", h12, m, period)
     }
-    private fun toLocalMinutesKey(isoLocal: String): Long {
+    fun toLocalMinutesKey(isoLocal: String): Long {
         val datePart = isoLocal.substringBefore("T", "")
         val timePart = isoLocal.substringAfter("T", "")
         if (datePart.isBlank() || timePart.isBlank()) return 0L
@@ -36,7 +36,7 @@ internal object WeatherReportPolicy {
         }
         return cal.timeInMillis / 60000L
     }
-    private fun buildHourlySummary(codes: List<Int>, lowC: Int): String {
+    fun buildHourlySummary(codes: List<Int>, lowC: Int): String {
         val upcoming = codes.take(6)
         val lead = when {
             upcoming.any { it >= 95 } -> "Thunderstorms likely early."
@@ -49,7 +49,7 @@ internal object WeatherReportPolicy {
         }
         return "$lead Low ${lowC}C."
     }
-    private fun conditionText(code: Int): String = when (code) {
+    fun conditionText(code: Int): String = when (code) {
         0 -> "clear skies"
         1 -> "mainly clear"
         2 -> "partly cloudy"
