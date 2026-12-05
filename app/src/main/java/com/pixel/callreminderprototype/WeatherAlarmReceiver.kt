@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -36,12 +37,12 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
                         ComponentName(context, ReminderConnectionService::class.java),
                         "call_reminder_managed_account"
                     )
-                    val extras = android.os.Bundle().apply {
-                        putString(ReminderConnectionService.EXTRA_REMINDER_TITLE, "Weather")
-                        putString(ReminderConnectionService.EXTRA_CALLER_NAME, "Weather")
-                        putString(ReminderConnectionService.EXTRA_SPEECH_LANGUAGE, "en")
-                        putString(ReminderConnectionService.EXTRA_SPOKEN_MESSAGE, report)
-                    }
+                    val extras = ReminderCallContract.createExtras(
+                        title = "Weather",
+                        callerName = "Weather",
+                        speechLanguage = "en",
+                        spokenMessage = report
+                    )
                     ReminderNotification.show(
                         context,
                         "Weather update",

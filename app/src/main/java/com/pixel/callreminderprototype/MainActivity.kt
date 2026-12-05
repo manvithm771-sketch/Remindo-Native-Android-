@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
@@ -508,11 +509,11 @@ class MainActivity : Activity() {
 
     private fun requestReminderCall(title: String, message: String): Boolean {
         return try {
-            val extras = Bundle().apply {
-                putString(ReminderConnectionService.EXTRA_REMINDER_TITLE, title.ifBlank { "Reminder" })
-                putString(ReminderConnectionService.EXTRA_SPEECH_LANGUAGE, "en")
-                putString(ReminderConnectionService.EXTRA_SPOKEN_MESSAGE, message)
-            }
+            val extras = ReminderCallContract.createExtras(
+                title = title.ifBlank { "Reminder" },
+                speechLanguage = "en",
+                spokenMessage = message
+            )
             telecom.addNewIncomingCall(accountHandle, extras)
             true
         } catch (error: Exception) {
