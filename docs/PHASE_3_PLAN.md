@@ -114,7 +114,7 @@ Implementation records:
 - [x] 3.8.4: native profile overview and account setup/edit Compose screens implemented; integrated CI APK build passed (run 47581623908); device acceptance pending.
 - [x] 3.8.5: permission status model, ViewModel, native permission setup screen and existing-platform-coordinator adapter implemented; CI build passed (run 47581977702); device acceptance pending.
 - [x] 3.8.6: add native startup gate, account setup → permissions → Reminders routing, existing-profile permission routing and manual Profile permission review return; integrated CI build passed (run 47582285539); device acceptance pending.
-- [x] 3.8.7: profile/onboarding integration audit; NativePreviewActivity now mirrors install identity, reminder TTS warm-up, notification-channel creation and alarm restoration; compatibility matrix documented; CI run 47582611847; device validation pending.
+- [x] 3.8.7: profile/onboarding integration audit; NativePreviewActivity mirrors install identity, reminder TTS warm-up, notification-channel creation and alarm restoration; integrated CI run 47582611847 succeeded and owner confirmed device test successful.
 - Preserve install identity, profile data, permission request behaviour, location fallback and Telecom setup.
 
 Implementation records:
@@ -127,9 +127,18 @@ Implementation records:
 - [PHASE_3_8_7_INTEGRATION_COMPATIBILITY_REVIEW.md](PHASE_3_8_7_INTEGRATION_COMPATIBILITY_REVIEW.md)
 
 ### 3.9 — Full native integration and WebView retirement review
-- Run full regression tests across persistence, reminders, automations, weather, voice, Telecom, permissions, offline launch and lifecycle.
-- Remove WebView/React only after all required feature replacements are accepted.
+- [x] 3.9.1: audit the production launcher, Compose navigation, React asset build dependency, WebView/JavaScript bridge capabilities and cutover blockers; no production behaviour changed.
+- [ ] 3.9.1 integrated debug APK build succeeds.
+- [ ] 3.9.2: define shared native application-host startup and lifecycle ownership without switching the production launcher.
+- [ ] 3.9.3: establish notification/deep-link, permission and location routing parity.
+- [ ] 3.9.4: map every JavaScript bridge capability to a tested native replacement or explicit retained/retired decision.
+- [ ] 3.9.5: implement the production Compose host behind a reversible test entry; retain MainActivity/WebView as production launcher.
+- [ ] 3.9.6: validate release manifest and build-pipeline readiness while preserving rollback.
+- [ ] 3.9.7: prepare a separate production launcher cutover proposal; requires explicit owner approval.
+- Remove WebView/React only after all required feature replacements are accepted and the owner explicitly approves.
 - Keep a rollback path until final release acceptance.
+
+Implementation record: [PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md](PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md).
 
 ## Phase 2 prerequisite / acceptance note
 
