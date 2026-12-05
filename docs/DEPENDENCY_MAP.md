@@ -274,3 +274,19 @@ Desired direction:
 - Platform receivers should be thin entry points that delegate to application operations.
 - Voice text generation must be separate from speech-engine lifecycle and playback.
 - No feature should create a competing reminder scheduler.
+
+
+## 6. Verified frontend service locations — Batch 10
+
+Current service ownership and dependency edges after Batch 10:
+
+| Current source | Current dependency / consumer relationship |
+|---|---|
+| `src/app/App.tsx` | Uses `src/app/services/storage.ts`; composes features and calls the native bridge |
+| `src/app/hooks/useCallScheduler.ts` | Uses app storage for occurrence advancement and weather feature service for browser weather reports |
+| `src/app/services/storage.ts` | Uses shared frontend models in `src/types/reminder.ts`; exposes reminder, automation, to-do, weather settings, permission, account and install-identity stores |
+| `src/features/weather/services/weather.ts` | Used by the weather feature and browser scheduler; performs weather data retrieval and report construction |
+| `src/features/reminders/services/speech.ts` | Used by the incoming-call overlay for browser/native speech and ringtone fallback |
+| `src/shared/services/soundEffects.ts` | Used by reminder/automation/weather editors, swipe controls, time/water inputs and bottom navigation |
+
+All 19 audited relative imports affected by Batch 10 resolve to existing files in the current Git tree. The former `src/services/{storage,soundEffects,speech,weather}.ts` paths are absent. This is path-level verification; APK compilation and device behaviour remain separate test gates.

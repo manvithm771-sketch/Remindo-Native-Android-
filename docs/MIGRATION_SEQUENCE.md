@@ -367,3 +367,36 @@ Do not skip learning or silently make broad changes. The user is building the ab
 ## 13. Immediate next action
 
 Continue Phase 1 by finishing the file-by-file TypeScript import/caller matrix and exact public/native asset-reference matrix. Then reconcile the remaining dependency checklist, confirm the open startAt/missed data decisions, and present the final target tree plus dependency-safe move batches for user review. No production source file should be moved until the user reviews and approves the final structure and migration sequence.
+
+
+## 8. Live execution status — 2026-12-05
+
+### Phase 1 structure approval
+
+The target frontend folder structure and migration sequence have been approved. The original `Remindo-Android-` repository remains the untouched reference; all structural work is confined to `Remindo-Native-Android-` on `native-architecture-foundation`.
+
+### Phase 2B — Frontend organisation progress
+
+| Batch | Scope | Source migration | APK gate |
+|---|---|---|---|
+| 1 | Global styles | Complete | User confirmed success |
+| 2 | App composition root | Complete | User confirmed success |
+| 3 | Reminder screens | Complete | User confirmed success |
+| 4 | Automation screens | Complete | User confirmed success |
+| 5 | To-do screens/components | Complete | User confirmed success |
+| 6 | Weather screens | Complete | User confirmed success |
+| 7 | Onboarding screens | Complete | User confirmed success |
+| 8 | Shared UI components, inputs and navigation | Complete | Pending user confirmation after latest run |
+| 9 | App-level scheduler hook | Complete | Pending user confirmation after latest run |
+| 10 | App, shared and feature services | Source migration committed; build verification pending | Pending user APK workflow/device test |
+
+Batch 10 was committed in two source commits, followed by this documentation update. Its move-only changes preserve existing implementations and contracts. The next work is not Kotlin or Compose yet: first verify Batch 10 with the APK workflow, then continue remaining frontend type/data organisation and a complete dependency/import audit.
+
+### Not started
+
+- Kotlin package architecture/refactoring.
+- Jetpack Compose foundation.
+- Feature-by-feature Compose migration.
+- Removal of React/WebView hybrid infrastructure.
+
+Do not mark any of these complete until implemented and verified.

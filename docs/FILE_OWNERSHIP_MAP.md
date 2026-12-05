@@ -243,3 +243,23 @@ Audit finding: this directory has 38 tracked files, including three hashed JS bu
 - [ ] Every duplicated model/rule has one declared authority.
 - [ ] Every proposed move has a verified destination and import/reference update plan.
 - [ ] Map is updated after each approved reorganisation batch.
+
+
+## 7. Verified post-migration ownership update — Batch 10
+
+The following paths are now implemented on `native-architecture-foundation`. Earlier tables above describe the original audit baseline; use this addendum for the current TypeScript tree.
+
+| Current path | Current owner / responsibility |
+|---|---|
+| `src/app/App.tsx` | Application composition root |
+| `src/app/hooks/useCallScheduler.ts` | Browser-only scheduling adapter; native Android remains authoritative in APK |
+| `src/app/services/storage.ts` | Cross-feature persistence/store facade and native/browser storage adapter |
+| `src/shared/services/soundEffects.ts` | Shared interaction sound effects |
+| `src/features/weather/services/weather.ts` | Weather retrieval, forecast interpretation and report generation |
+| `src/features/reminders/services/speech.ts` | Reminder speech, native speech bridge fallback and ringtone behaviour |
+| `src/shared/components/` | BrushStrokeRow, swipe controls and incoming-call overlay |
+| `src/shared/inputs/` | TimePickerField and WaterQuantityField |
+| `src/shared/navigation/` | BottomNav |
+| `src/features/{reminders,automation,weather,todo,onboarding}/` | Feature-owned screens and components |
+
+Batch 10 moved existing service files and updated imports only. It did not intentionally change service logic, persistence keys, bridge methods, scheduling semantics or UI.
