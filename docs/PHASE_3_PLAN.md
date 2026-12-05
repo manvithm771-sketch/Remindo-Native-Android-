@@ -90,9 +90,10 @@ Implementation record: [PHASE_3_6_REMINDER_NATIVE_MIGRATION.md](PHASE_3_6_REMIND
 - [ ] 3.7.4 integrated debug APK build succeeds.
 - [ ] Owner confirms Phase 3.7.4 build and regression behaviour on device.
 - [x] 3.7.5: add Weather ViewModel and native weather screen with loading/error/retry states.
-- [ ] 3.7.6: final Weather destination integration review and preserve existing alarm, voice and Telecom coordinators.
-- [ ] Fresh integrated debug APK build succeeds for Phases 3.7.4–3.7.5.
+- [x] 3.7.6: source-level Weather destination integration and compatibility review recorded (CI/device validation pending).
+- [ ] Fresh integrated debug APK build succeeds for Phases 3.7.4–3.7.6.
 - [ ] Owner confirms Automation and Weather regression tests on device.
+- [ ] Owner verifies weather call language behaviour; current coordinator still supplies the existing literal `en` TTS payload.
 - Preserve message wording, thresholds, scheduling, preferences, call labels and all existing WebView fallbacks.
 
 Implementation records:
@@ -102,6 +103,7 @@ Implementation records:
 - [PHASE_3_7_3_AUTOMATION_NATIVE_UI.md](PHASE_3_7_3_AUTOMATION_NATIVE_UI.md)
 - [PHASE_3_7_4_WEATHER_REPOSITORY.md](PHASE_3_7_4_WEATHER_REPOSITORY.md)
 - [PHASE_3_7_5_WEATHER_VIEWMODEL_SCREEN.md](PHASE_3_7_5_WEATHER_VIEWMODEL_SCREEN.md)
+- [PHASE_3_7_6_WEATHER_INTEGRATION_REVIEW.md](PHASE_3_7_6_WEATHER_INTEGRATION_REVIEW.md)
 
 ### 3.8 — Profile, onboarding and native integration
 - Migrate profile/account and permission-gate UI.
