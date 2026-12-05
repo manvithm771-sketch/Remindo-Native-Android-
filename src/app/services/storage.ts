@@ -1,8 +1,8 @@
-import type { AutomationItem } from "../../features/automation/types.ts";
-import type { ReminderItem, RepeatMode } from "../../features/reminders/types.ts";
-import type { TodoItem } from "../../features/todo/types.ts";
-import type { UserAccount } from "../../features/onboarding/types.ts";
-import type { WeatherSettings } from "../../features/weather/types.ts";
+import type { AutomationItem } from "../../features/automation/types";
+import type { ReminderItem, RepeatMode } from "../../features/reminders/types";
+import type { TodoItem } from "../../features/todo/types";
+import type { UserAccount } from "../../features/onboarding/types";
+import type { WeatherSettings } from "../../features/weather/types";
 
 
 

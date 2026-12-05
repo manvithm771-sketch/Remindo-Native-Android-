@@ -1,6 +1,6 @@
-import type { AutomationItem } from "../../features/automation/types.ts";
-import type { IncomingCallPayload, ReminderItem } from "../../features/reminders/types.ts";
-import type { WeatherSettings } from "../../features/weather/types.ts";
+import type { AutomationItem } from "../../features/automation/types";
+import type { IncomingCallPayload, ReminderItem } from "../../features/reminders/types";
+import type { WeatherSettings } from "../../features/weather/types";
 import { useEffect, useRef } from "react";
 
 

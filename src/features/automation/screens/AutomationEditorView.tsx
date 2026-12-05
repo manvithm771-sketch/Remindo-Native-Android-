@@ -1,4 +1,4 @@
-import type { AutomationItem } from "../types.ts";
+import type { AutomationItem } from "../types";
 import { useMemo } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
 import { formatAutomationDaysLabel } from "../../../app/services/storage";

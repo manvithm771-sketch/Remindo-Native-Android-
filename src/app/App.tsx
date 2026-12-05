@@ -1,9 +1,9 @@
-import type { ActiveScreen } from "./types.ts";
-import type { AutomationItem } from "../features/automation/types.ts";
-import type { IncomingCallPayload, ReminderItem } from "../features/reminders/types.ts";
-import type { TodoItem } from "../features/todo/types.ts";
-import type { TabId } from "../shared/navigation/types.ts";
-import type { WeatherSettings } from "../features/weather/types.ts";
+import type { ActiveScreen } from "./types";
+import type { AutomationItem } from "../features/automation/types";
+import type { IncomingCallPayload, ReminderItem } from "../features/reminders/types";
+import type { TodoItem } from "../features/todo/types";
+import type { TabId } from "../shared/navigation/types";
+import type { WeatherSettings } from "../features/weather/types";
 import { useCallback, useEffect, useState } from "react";
 
 

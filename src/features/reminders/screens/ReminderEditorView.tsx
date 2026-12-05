@@ -1,4 +1,4 @@
-import type { ReminderItem } from "../types.ts";
+import type { ReminderItem } from "../types";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { playWheelTickSound, warmUpAudio } from "../../../shared/services/soundEffects";

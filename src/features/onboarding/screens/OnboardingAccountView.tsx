@@ -1,4 +1,4 @@
-import type { UserAccount } from "../types.ts";
+import type { UserAccount } from "../types";
 import { useEffect, useState, type FormEvent } from "react";
 
 

@@ -1,5 +1,5 @@
-import type { AutomationItem } from "../../automation/types.ts";
-import type { ReminderItem } from "../types.ts";
+import type { AutomationItem } from "../../automation/types";
+import type { ReminderItem } from "../types";
 import { useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
