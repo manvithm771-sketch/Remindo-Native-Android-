@@ -1,5 +1,6 @@
+import type { ReminderItem } from "../types.ts";
 import { ChevronLeft } from "lucide-react";
-import type { ReminderItem } from "../features/reminders/types";
+
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 import { SwipeRightButton } from "../../../shared/components/SwipeRightButton";
 import { SwipeDeleteButton } from "../../../shared/components/SwipeDeleteButton";

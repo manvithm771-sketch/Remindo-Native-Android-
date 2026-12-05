@@ -1,7 +1,9 @@
+import type { AutomationItem } from "../../automation/types.ts";
+import type { ReminderItem } from "../types.ts";
 import { useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import type { AutomationItem } from "../features/automation/types";
-import type { ReminderItem } from "../features/reminders/types";
+
+
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 
 interface RemindersCalendarViewProps {

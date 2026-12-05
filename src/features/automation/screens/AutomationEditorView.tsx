@@ -1,7 +1,8 @@
+import type { AutomationItem } from "../types.ts";
 import { useMemo } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
 import { formatAutomationDaysLabel } from "../../../app/services/storage";
-import type { AutomationItem } from "../features/automation/types";
+
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 
 interface AutomationEditorViewProps {

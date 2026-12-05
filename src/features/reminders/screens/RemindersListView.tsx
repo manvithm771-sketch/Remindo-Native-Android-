@@ -1,5 +1,6 @@
+import type { ReminderItem } from "../types.ts";
 import { ChevronLeft, Plus } from "lucide-react";
-import type { ReminderItem } from "../features/reminders/types";
+
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 
 interface RemindersListViewProps {

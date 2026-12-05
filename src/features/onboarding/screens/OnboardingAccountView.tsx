@@ -1,5 +1,6 @@
+import type { UserAccount } from "../types.ts";
 import { useEffect, useState, type FormEvent } from "react";
-import type { UserAccount } from "../features/onboarding/types";
+
 
 const REGISTRATION_ENDPOINT = "https://script.google.com/macros/s/AKfycbxSOQbmxVbQ7jn9YQ4eqiLFXB3bWyGKnA0WJRI_bcpw52sVUTAHqHyHl8BGtBOowgTm/exec";
 

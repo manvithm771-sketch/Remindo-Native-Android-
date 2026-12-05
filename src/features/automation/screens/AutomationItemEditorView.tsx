@@ -1,7 +1,8 @@
+import type { AutomationItem } from "../types.ts";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
 import { playWheelTickSound, warmUpAudio } from "../../../shared/services/soundEffects";
-import type { AutomationItem } from "../features/automation/types";
+
 import { SwipeDeleteButton } from "../../../shared/components/SwipeDeleteButton";
 import { TimePickerField } from "../../../shared/inputs/TimePickerField";
 import { WaterQuantityField } from "../../../shared/inputs/WaterQuantityField";
