@@ -1,50 +1,47 @@
-# Phase 3.8.2 — Profile Persistence and Legacy-Data Compatibility
+# Phase 3.8.2 — Profile persistence and legacy compatibility
 
-## Objective
+## Implementation
 
-Establish the exact existing profile persistence contract before implementing a native adapter. This phase must not create a second profile store or silently migrate users to a different schema.
+Added `ProfileRepositoryImpl` as the data-layer implementation of the existing
+`ProfileRepository` contract.
 
-## Confirmed domain contract from Phase 3.8.1
+The adapter uses the existing `data.local.DurableJsonStore`; it does not create
+a second storage mechanism or change that shared store.
 
-The native profile model contains the account fields:
+## Verified original RemindoX format
 
-- name
-- phoneNumber
-- email
-- city
+- Durable document name: `user-account`
+- Durable location: `filesDir/remindo-data/user-account.json`
+- JSON fields: `firstName`, `phoneNumber`, `email`, `city`, `createdAt`
+- Legacy SharedPreferences file: `call_reminder_user_account`
+- Legacy keys: `first_name`, `phone_number`, `email`, `created_at`
 
-The repository contract exposes a nullable profile read and a profile save operation.
+## Compatibility behaviour implemented
 
-## Compatibility facts and unknowns
+- Existing durable JSON is authoritative.
+- Legacy SharedPreferences are migrated only when the durable document does not
+  exist, and only when name, phone number and email are present.
+- The old migration did not contain a city value; migrated city remains blank.
+- Reads require name, phone number and email, while allowing a blank city for
+  legacy records, matching the original Android bridge.
+- Writes require all four profile fields, trim whitespace, lowercase email
+  using `Locale.ROOT`, and preserve a supplied positive `createdAt` value.
+- When a new profile has no positive timestamp, the adapter records the current
+  time.
+- No Firebase, remote database, network call, new preference namespace, or
+  second local file is introduced.
 
-The historical Remindo account setup collected name, phone number, email and city. Registration details were also recorded in a Google Sheet workflow. That external registration record is distinct from the on-device profile store and is not changed by this phase.
+## Scope boundary
 
-The exact on-device persistence implementation has not yet been verified from the original repository source in this session. Therefore the following are intentionally marked unknown rather than guessed:
+This phase adds the persistence adapter and preserves the creation timestamp
+in the domain model. It does not connect the repository to a ViewModel, Compose
+screen, onboarding navigation, WebView bridge, or MainActivity. Those remain
+later integration work.
 
-- storage mechanism and storage/file name
-- exact serialized keys and value types
-- whether registration timestamp is stored locally
-- missing-field and default-value behaviour
-- legacy SharedPreferences migration behaviour
-- overwrite/update semantics and any profile versioning
+## Validation still required
 
-The GitHub source-file retrieval attempt for the original repository did not return readable source content. No storage adapter or migration code is being fabricated in the absence of that evidence.
-
-## Phase 3.8.2 implementation boundary
-
-Until the original profile persistence source is available and inspected:
-
-- Do not write to a new JSON file or SharedPreferences namespace.
-- Do not rename legacy keys or change their value types.
-- Do not assume the domain property names are legacy storage keys.
-- Do not delete, reset, or rewrite existing user data.
-- Do not change the WebView bridge, onboarding UI, MainActivity, or production launcher.
-- Do not add Firebase or another cloud dependency.
-
-## Required evidence to complete the adapter
-
-Inspect the original source that reads and writes the account profile, including any JavaScript bridge methods and the underlying storage implementation. Record exact keys, serialization, defaults and migration behaviour. Then implement a thin data-layer adapter that delegates to that existing source of truth and add compatibility tests where the current project test setup permits.
-
-## Status
-
-Compatibility reconnaissance started. Adapter implementation is blocked on verified access to the original on-device profile persistence source. This is an intentional safety gate to prevent profile loss.
+- GitHub Actions build result.
+- Device test covering a fresh profile save/read.
+- Device test covering migration from the legacy SharedPreferences record.
+- Device test confirming an existing durable profile is not overwritten by
+  stale legacy preferences.
