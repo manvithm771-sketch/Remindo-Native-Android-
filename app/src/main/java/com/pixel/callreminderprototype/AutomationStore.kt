@@ -27,7 +27,8 @@ data class AutomationItem(
     val category: String = "auto",
     val subtitle: String = "",
     val mealTiming: String = "",
-    val days: List<Int> = emptyList()
+    val days: List<Int> = emptyList(),
+    val startAt: Long? = null
 )
 
 object AutomationStore {
@@ -63,6 +64,7 @@ object AutomationStore {
                         category = item.optString("category", "auto"),
                         subtitle = item.optString("subtitle", ""),
                         mealTiming = item.optString("mealTiming", ""),
+                        startAt = if (item.has("startAt") && !item.isNull("startAt")) item.optLong("startAt") else null,
                         // All four automation templates are daily. Ignore
                         // any weekday restrictions saved by older versions.
                         days = emptyList()
@@ -197,6 +199,7 @@ object AutomationStore {
                     if (item.mealTiming.isNotBlank()) {
                         put("mealTiming", item.mealTiming)
                     }
+                    if (item.startAt != null) put("startAt", item.startAt)
                 }
             )
         }

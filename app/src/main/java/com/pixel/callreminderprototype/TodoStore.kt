@@ -10,7 +10,8 @@ data class TodoItem(
     val title: String,
     val completed: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-    val dueAt: Long? = null
+    val dueAt: Long? = null,
+    val missed: Boolean = false
 )
 
 object TodoStore {
@@ -38,7 +39,8 @@ object TodoStore {
                         title = o.optString("title"),
                         completed = o.optBoolean("completed", false),
                         createdAt = created,
-                        dueAt = if (o.has("dueAt") && !o.isNull("dueAt")) o.optLong("dueAt") else null
+                        dueAt = if (o.has("dueAt") && !o.isNull("dueAt")) o.optLong("dueAt") else null,
+                        missed = o.optBoolean("missed", false)
                     )
                 )
             }
@@ -56,6 +58,7 @@ object TodoStore {
                 put("completed", item.completed)
                 put("createdAt", item.createdAt)
                 if (item.dueAt != null) put("dueAt", item.dueAt)
+                put("missed", item.missed)
             })
         }
         DurableJsonStore.write(context, DATA_FILE, array.toString())

@@ -673,6 +673,7 @@ class MainActivity : Activity() {
             ReminderStore.all(this@MainActivity).forEach { item ->
                 array.put(JSONObject().apply {
                     put("id", item.id); put("title", item.title); put("timeMillis", item.timeMillis)
+                    if (item.startAt != null) put("startAt", item.startAt)
                     put("language", item.language); put("repeat", item.repeat); put("enabled", item.enabled)
                     put("description", item.description)
                     if (item.completedOccurrenceAt != null) put("completedOccurrenceAt", item.completedOccurrenceAt)
@@ -698,7 +699,8 @@ class MainActivity : Activity() {
                         enabled = o.optBoolean("enabled", true),
                         description = o.optString("description", ""),
                         completedOccurrenceAt = if (o.has("completedOccurrenceAt") && !o.isNull("completedOccurrenceAt")) o.optLong("completedOccurrenceAt") else null,
-                        hiddenFromHome = o.optBoolean("hiddenFromHome", false)
+                        hiddenFromHome = o.optBoolean("hiddenFromHome", false),
+                        startAt = if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
                     ))
                 }
                 ReminderStore.saveAll(this@MainActivity, next)
@@ -720,6 +722,7 @@ class MainActivity : Activity() {
                     put("completed", item.completed)
                     put("createdAt", item.createdAt)
                     if (item.dueAt != null) put("dueAt", item.dueAt)
+                    put("missed", item.missed)
                 })
             }
         }.toString()
@@ -740,6 +743,7 @@ class MainActivity : Activity() {
                             put("completed", item.optBoolean("completed", false))
                             put("createdAt", item.optLong("createdAt", System.currentTimeMillis()))
                             if (item.has("dueAt") && !item.isNull("dueAt")) put("dueAt", item.optLong("dueAt"))
+                            put("missed", item.optBoolean("missed", false))
                         })
                     }
                 }
@@ -760,6 +764,7 @@ class MainActivity : Activity() {
                     put("category", item.category); put("subtitle", item.subtitle)
                     put("mealTiming", item.mealTiming)
                     put("days", JSONArray(item.days))
+                    if (item.startAt != null) put("startAt", item.startAt)
                 })
             }
         }.toString()
@@ -787,7 +792,8 @@ class MainActivity : Activity() {
                         category = o.optString("category", "auto"),
                         subtitle = o.optString("subtitle", ""),
                         mealTiming = o.optString("mealTiming", ""),
-                        days = days
+                        days = days,
+                        startAt = if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
                     ))
                 }
                 old.forEach { previous ->

@@ -17,7 +17,8 @@ data class ReminderItem(
     val enabled: Boolean = true,
     val description: String = "",
     val completedOccurrenceAt: Long? = null,
-    val hiddenFromHome: Boolean = false
+    val hiddenFromHome: Boolean = false,
+    val startAt: Long? = null
 )
 
 object ReminderStore {
@@ -46,7 +47,8 @@ object ReminderStore {
                     o.optBoolean("enabled", true),
                     o.optString("description", ""),
                     if (o.has("completedOccurrenceAt") && !o.isNull("completedOccurrenceAt")) o.optLong("completedOccurrenceAt") else null,
-                    o.optBoolean("hiddenFromHome", false)
+                    o.optBoolean("hiddenFromHome", false),
+                    if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
                 ))
             }
         } catch (_: Exception) { }
@@ -66,6 +68,7 @@ object ReminderStore {
                 put("description", item.description)
                 if (item.completedOccurrenceAt != null) put("completedOccurrenceAt", item.completedOccurrenceAt)
                 put("hiddenFromHome", item.hiddenFromHome)
+                if (item.startAt != null) put("startAt", item.startAt)
             })
         }
         DurableJsonStore.write(context, DATA_FILE, array.toString())
