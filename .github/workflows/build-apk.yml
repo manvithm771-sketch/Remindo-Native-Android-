@@ -14,6 +14,7 @@ on:
       - phase-3.8.1-profile-domain-repository
       - phase-3.8.2-profile-persistence-compatibility
       - phase-3.8.3-profile-viewmodel-ui-state
+      - phase-3.8.4-native-profile-account-screens
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
