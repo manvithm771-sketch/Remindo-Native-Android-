@@ -5,6 +5,7 @@ import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
+import com.pixel.callreminderprototype.features.weather.domain.WeatherReportPolicy
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -14,7 +15,6 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import org.json.JSONObject
-import java.util.Calendar
 
 /**
  * Fetches a forecast for the city explicitly entered by the user.
@@ -62,40 +62,10 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
 
         private fun buildReport(city: String): String {
             val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
-            val resolvedCity = forecast.city
-            val forecastJson = forecast.forecast
-            val current = forecastJson.getJSONObject("current")
-            val daily = forecastJson.getJSONObject("daily")
-            val high = daily.getJSONArray("temperature_2m_max").optDouble(0)
-            val low = daily.getJSONArray("temperature_2m_min").optDouble(0)
-            val rain = daily.getJSONArray("precipitation_probability_max").optInt(0)
-            val sunrise = format12Hour(daily.getJSONArray("sunrise").optString(0))
-            val sunset = format12Hour(daily.getJSONArray("sunset").optString(0))
-            val temp = current.getDouble("temperature_2m").toInt()
-            val condition = conditionText(current.getInt("weather_code"))
-            val todayHigh = high.toInt()
-            val todayLow = low.toInt()
-
-            val rainAdvice = if (rain >= 60) {
-                "Rain is likely today. Carry an umbrella if you're going outside."
-            } else {
-                "No significant rain is expected today. You can go outside freely without an umbrella."
-            }
-            val temperatureAdvice = when {
-                todayHigh < 23 ->
-                    "Today’s weather is cool, wear the light jokect when you go outside and avoid the cold water."
-                todayHigh in 24..30 ->
-                    "Today’s temperature is between 24 and 30 degrees Celsius. When you go outside take a lite sunscreen and today at least you drink 2 L of water."
-                todayHigh in 32..35 ->
-                    "Today’s temperature is between 32 and 35 degrees Celsius. When you go outside do not forget teh sunscreen. Today at least you drink 3 L of water."
-                else -> ""
-            }
-            val advicePart = if (temperatureAdvice.isNotBlank()) " $temperatureAdvice" else ""
-
-            return "Here's your weather update for today. Today in $resolvedCity, the current temperature is $temp degrees Celsius. The highest temperature today will be around $todayHigh degrees, and the lowest will be $todayLow degrees. $rainAdvice$advicePart The sun will rise at $sunrise and set at $sunset. That's your weather update, boss. Have a wonderful day!"
+            return WeatherReportPolicy.buildSpokenReport(forecast.city, forecast.forecast)
         }
 
-        private fun format12Hour(isoLocal: String): String {
+        private fun WeatherReportPolicy.format12Hour(isoLocal: String): String {
             val timePart = isoLocal.substringAfter("T", "")
             val parts = timePart.split(":")
             val h24 = parts.getOrNull(0)?.toIntOrNull() ?: return timePart
@@ -105,7 +75,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             return String.format("%d:%02d %s", h12, m, period)
         }
 
-        private fun toLocalMinutesKey(isoLocal: String): Long {
+        private fun WeatherReportPolicy.toLocalMinutesKey(isoLocal: String): Long {
             val datePart = isoLocal.substringBefore("T", "")
             val timePart = isoLocal.substringAfter("T", "")
             if (datePart.isBlank() || timePart.isBlank()) return 0L
@@ -125,7 +95,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             return cal.timeInMillis / 60000L
         }
 
-        private fun buildHourlySummary(codes: List<Int>, lowC: Int): String {
+        private fun WeatherReportPolicy.buildHourlySummary(codes: List<Int>, lowC: Int): String {
             val upcoming = codes.take(6)
             val lead = when {
                 upcoming.any { it >= 95 } -> "Thunderstorms likely early."
@@ -136,35 +106,13 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
                 upcoming.any { it == 1 || it == 2 } -> "Partly cloudy skies."
                 else -> "Clear skies expected."
             }
-            return "$lead Low ${lowC}C."
-        }
-
-        fun fetchDetailedWeather(city: String): DetailedWeather {
-            val trimmed = city.trim().ifBlank { "Bengaluru" }
-            val forecastResponse = OpenMeteoWeatherDataSource.fetchForecast(trimmed, forecastDays = 2, includeHourly = true)
-            val resolvedCity = forecastResponse.city
-            val country = forecastResponse.country
-            val forecastJson = forecastResponse.forecast
-            val current = forecastJson.getJSONObject("current")
+            return "$lead Low ${l"current")
             val daily = forecastJson.getJSONObject("daily")
             val high = kotlin.math.round(daily.getJSONArray("temperature_2m_max").optDouble(0)).toInt()
             val low = kotlin.math.round(daily.getJSONArray("temperature_2m_min").optDouble(0)).toInt()
             val rain = daily.getJSONArray("precipitation_probability_max").optInt(0)
             val sunrise = daily.getJSONArray("sunrise").optString(0).takeLast(5).ifBlank { "--:--" }
-            val sunset = daily.getJSONArray("sunset").optString(0).takeLast(5).ifBlank { "--:--" }
-            val temp = kotlin.math.round(current.getDouble("temperature_2m")).toInt()
-            val feels = kotlin.math.round(current.getDouble("apparent_temperature")).toInt()
-            val humidity = current.getInt("relative_humidity_2m")
-            val wind = kotlin.math.round(current.getDouble("wind_speed_10m")).toInt()
-            val currentCode = current.getInt("weather_code")
-            val rawCond = conditionText(currentCode)
-            val titleCond = rawCond.split(" ").joinToString(" ") { w ->
-                w.replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase() else ch.toString() }
-            }
-
-            val currentIso = current.optString("time", "")
-            val nowMin = if (currentIso.isNotBlank()) toLocalMinutesKey(currentIso) else 0L
-            val hourlyObj = forecastJson.optJSONObject("hourly")
+            val sunset")
             val hTimes = hourlyObj?.optJSONArray("time")
             val hTemps = hourlyObj?.optJSONArray("temperature_2m")
             val hCodes = hourlyObj?.optJSONArray("weather_code")
@@ -180,25 +128,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
                     if (pickedCodes.size >= 24) break
                     val code = hCodes?.optInt(i, currentCode) ?: currentCode
                     val hourNum = tStr.substringAfter("T", "12").substringBefore(":").toIntOrNull() ?: 12
-                    val hTemp = kotlin.math.round(hTemps?.optDouble(i, temp.toDouble()) ?: temp.toDouble()).toInt()
-                    pickedCodes.add(code)
-                    rawSlots.add(
-                        tMin to HourlyWeatherSlot(
-                            timeLabel = format12Hour(tStr),
-                            kind = "weather",
-                            weatherCode = code,
-                            temperatureC = hTemp,
-                            isNight = hourNum < 6 || hourNum >= 19
-                        )
-                    )
-                }
-            }
-
-            if (rawSlots.isNotEmpty()) {
-                val minW = rawSlots.first().first
-                val maxW = rawSlots.last().first
-                val srArr = daily.optJSONArray("sunrise")
-                val ssArr = daily.optJSONArray("sunset")
+                    val hTemp = kotlin.math.round(hTemps?.optDouble(i, temp.toDouble()) ?: temp.toDouble(set")
                 if (srArr != null) {
                     for (i in 0 until srArr.length()) {
                         val sr = srArr.optString(i)
@@ -241,7 +171,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             )
         }
 
-        private fun conditionText(code: Int): String = when (code) {
+        private fun WeatherReportPolicy.conditionText(code: Int): String = when (code) {
             0 -> "clear skies"
             1 -> "mainly clear"
             2 -> "partly cloudy"
