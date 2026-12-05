@@ -75,7 +75,10 @@ internal fun TodoEditorScreen(
         RemindoButton(
             label = "Add Task",
             onClick = {
-                if (title.isBlank()) return@RemindoButton
+                if (title.isBlank()) {
+                    onSave(title, 0L)
+                    return@RemindoButton
+                }
                 if (selectedDateUtc == 0L) {
                     dateError = true
                     return@RemindoButton
@@ -83,7 +86,7 @@ internal fun TodoEditorScreen(
                 onSave(title.trim(), todoLocalNoonFromUtcDate(selectedDateUtc))
             },
             modifier = Modifier.fillMaxWidth(),
-            enabled = title.isNotBlank()
+            enabled = true
         )
     }
 
