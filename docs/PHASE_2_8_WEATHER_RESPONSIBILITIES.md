@@ -39,11 +39,15 @@ Other weather responsibilities are already separated:
 
 ## Migration sequence
 
-### Batch 1 — Weather settings and domain model ownership
-- Establish a weather-feature owner for the existing preference contract.
-- Move weather data models out of the Android receiver into the weather domain model package.
-- Update imports/callers without changing persisted preference names or JSON/API field meanings.
+### Batch 1 — Weather domain model ownership (completed)
+- Added `features/weather/domain/model/HourlyWeatherSlot.kt`.
+- Added `features/weather/domain/model/DetailedWeather.kt`.
+- Removed the nested model declarations from `WeatherAlarmReceiver` and imported the domain models.
+- Preserved every model field, type, unit and ordering; no response parsing or caller behaviour changed.
+- Weather settings ownership remains scheduled for the later settings-boundary batch; no preference names or values were changed in this batch.
 - No network, alarm, Telecom, UI, or spoken-message behaviour changes.
+
+Source verification: both model files exist, the receiver imports both domain models, the old nested declarations are absent, and `fetchDetailedWeather()` still returns `DetailedWeather`.
 
 ### Batch 2 — Open-Meteo data access
 - Extract HTTP transport, geocoding and forecast retrieval into the weather data layer.
