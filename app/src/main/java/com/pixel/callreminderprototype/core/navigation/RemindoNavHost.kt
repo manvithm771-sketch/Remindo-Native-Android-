@@ -57,6 +57,7 @@ import com.pixel.callreminderprototype.features.profile.presentation.ProfileScre
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionsScreen
+import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingGateScreen
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingViewModel
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingFeatureEvent
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionAction
@@ -77,7 +78,7 @@ fun RemindoNavHost(
 
     NavHost(
         navController = navController,
-        startDestination = RemindoDestination.Reminders.route,
+        startDestination = RemindoDestination.OnboardingGate.route,
         modifier = modifier
     ) {
         composable(RemindoDestination.Reminders.route) {
@@ -281,6 +282,68 @@ fun RemindoNavHost(
             }
         }
 
+        composable(RemindoDestination.OnboardingGate.route) {
+            val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
+            val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
+            val activity = remember(context) { NativeOnboardingPermissionController.findActivity(context) }
+            val permissionController = remember(activity) {
+                activity?.let { NativeOnboardingPermissionController(it) }
+            }
+
+            LaunchedEffect(profileState, permissionController) {
+                when (val loaded = profileState.profile) {
+                    RemindoUiState.Loading -> Unit
+                    is RemindoUiState.Error -> Unit
+                    is RemindoUiState.Success -> {
+                        val profile = loaded.data
+                        if (profile == null || profile.city.isBlank()) {
+                            navController.navigate(RemindoDestination.OnboardingAccountSetup.route) {
+                                launchSingleTop = true
+                            }
+                        } else if (permissionController != null) {
+                            val permissionStatus = permissionController.readStatus()
+                            val destination = if (permissionStatus.isComplete) {
+                                RemindoDestination.Reminders
+                            } else {
+                                RemindoDestination.OnboardingPermissions
+                            }
+                            navController.navigate(destination.route) {
+                                popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                }
+            }
+
+            OnboardingGateScreen(
+                profileState = profileState.profile,
+                permissionCheckAvailable = permissionController != null,
+                onRetry = profileViewModel::loadProfile
+            )
+        }
+
+        composable(RemindoDestination.OnboardingAccountSetup.route) {
+            val onboardingEntry = remember(navController) {
+                navController.getBackStackEntry(RemindoDestination.OnboardingGate.route)
+            }
+            val profileViewModel: ProfileViewModel = viewModel(onboardingEntry, factory = profileFactory)
+            val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
+            val isEditing = (profileState.profile as? RemindoUiState.Success)?.data != null
+            AccountSetupScreen(
+                viewModel = profileViewModel,
+                isEditing = isEditing,
+                onBack = { navController.popBackStack() },
+                onSaved = {
+                    navController.navigate(RemindoDestination.OnboardingPermissions.route) {
+                        popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                showCancel = false
+            )
+        }
+
         composable(RemindoDestination.Profile.route) {
             val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
             ProfileScreen(
@@ -340,10 +403,21 @@ fun RemindoNavHost(
                     }
                 }
 
+                val hasPreviousDestination = navController.previousBackStackEntry != null
                 OnboardingPermissionsScreen(
                     viewModel = onboardingViewModel,
                     onBack = { navController.popBackStack() },
-                    onContinue = { navController.popBackStack() }
+                    onContinue = {
+                        if (navController.previousBackStackEntry == null) {
+                            navController.navigate(RemindoDestination.Reminders.route) {
+                                popUpTo(RemindoDestination.OnboardingPermissions.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        } else {
+                            navController.popBackStack()
+                        }
+                    },
+                    showBack = hasPreviousDestination
                 )
             }
         }
@@ -364,7 +438,10 @@ fun RemindoNavHost(
                     it == RemindoDestination.AutoReminder ||
                     it == RemindoDestination.Hydration ||
                     it == RemindoDestination.Profile ||
-                    it == RemindoDestination.AccountSetup
+                    it == RemindoDestination.AccountSetup ||
+                    it == RemindoDestination.OnboardingGate ||
+                    it == RemindoDestination.OnboardingAccountSetup ||
+                    it == RemindoDestination.OnboardingPermissions
             }
             .forEach { destination ->
                 composable(route = destination.route) { DestinationPlaceholder(destination) }
