@@ -10,10 +10,12 @@ sealed class RemindoDestination(
     data object Home : RemindoDestination("home", "Remindo", "Home", "H")
     data object Reminders : RemindoDestination("reminders", "Reminders", "Reminders", "R")
     data object Todo : RemindoDestination("todo", "To-do List", "To-do", "T")
+    data object TodoEditor : RemindoDestination("todo/editor", "Add Task", "", "")
+    data object TodoCalendar : RemindoDestination("todo/calendar", "To do list Calendar", "", "")
+    data object TodoProgress : RemindoDestination("todo/progress", "Progress", "", "")
     data object Automation : RemindoDestination("automation", "Automation", "Auto", "A")
     data object Weather : RemindoDestination("weather", "Weather", "Weather", "W")
 
-    // Registered now; feature screens are introduced in their own migration phases.
     data object Tablets : RemindoDestination("tablets", "Tablets", "Tablets", "Tb")
     data object AutoReminder : RemindoDestination("auto-reminder", "Auto Reminder", "Auto Reminder", "Ar")
     data object Hydration : RemindoDestination("hydration", "Hydration", "Hydration", "Hy")
@@ -25,8 +27,8 @@ sealed class RemindoDestination(
         )
 
         val all: List<RemindoDestination> = listOf(
-            Home, Reminders, Todo, Automation, Weather,
-            Tablets, AutoReminder, Hydration, Profile
+            Home, Reminders, Todo, TodoEditor, TodoCalendar, TodoProgress,
+            Automation, Weather, Tablets, AutoReminder, Hydration, Profile
         )
 
         fun fromRoute(route: String?): RemindoDestination? =
