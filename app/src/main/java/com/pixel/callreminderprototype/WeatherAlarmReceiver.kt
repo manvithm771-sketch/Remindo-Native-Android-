@@ -1,7 +1,5 @@
 package com.pixel.callreminderprototype
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -26,39 +24,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         const val KEY_CITY = "weather_city"
         const val KEY_LANGUAGE = "weather_language"
         const val KEY_ENABLED = "weather_enabled"
-        private const val ACTION_WEATHER = "com.pixel.callreminderprototype.WEATHER_CALL"
         private const val TAG = "WeatherBriefing"
-
-        fun cancelScheduled(context: Context) {
-            val intent = Intent(context, WeatherAlarmReceiver::class.java).setAction(ACTION_WEATHER)
-            val pending = PendingIntent.getBroadcast(
-                context, 8021, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            context.getSystemService(AlarmManager::class.java)?.cancel(pending)
-            pending.cancel()
-        }
-
-        fun scheduleNext(context: Context) {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            if (!prefs.getBoolean(KEY_ENABLED, false)) return
-
-            val now = Calendar.getInstance()
-            val next = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 8)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-                if (!after(now)) add(Calendar.DAY_OF_YEAR, 1)
-            }
-            val intent = Intent(context, WeatherAlarmReceiver::class.java).setAction(ACTION_WEATHER)
-            val pending = PendingIntent.getBroadcast(
-                context, 8021, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            context.getSystemService(AlarmManager::class.java)
-                .setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
-        }
 
         fun fetchAndCall(context: Context, city: String, language: String, pendingResult: PendingResult? = null) {
             Thread {
@@ -360,7 +326,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            scheduleNext(context)
+            WeatherAlarmScheduler.scheduleNext(context)
             return
         }
 
@@ -370,7 +336,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         val language = "en"
 
         // Schedule tomorrow first, so a network failure does not stop future reports.
-        scheduleNext(context)
+        WeatherAlarmScheduler.scheduleNext(context)
         val pendingResult = goAsync()
         fetchAndCall(context, city, language, pendingResult)
     }

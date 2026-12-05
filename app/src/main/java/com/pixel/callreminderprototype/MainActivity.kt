@@ -1,5 +1,7 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.todo.data.TodoStore
 
@@ -838,8 +840,8 @@ class MainActivity : Activity() {
                 prefs.edit().putString(WeatherAlarmReceiver.KEY_CITY, city)
                     .putString(WeatherAlarmReceiver.KEY_LANGUAGE, o.optString("language", "en"))
                     .putBoolean(WeatherAlarmReceiver.KEY_ENABLED, enabled).apply()
-                if (enabled && city.isNotBlank()) WeatherAlarmReceiver.scheduleNext(this@MainActivity)
-                else WeatherAlarmReceiver.cancelScheduled(this@MainActivity)
+                if (enabled && city.isNotBlank()) WeatherAlarmScheduler.scheduleNext(this@MainActivity)
+                else WeatherAlarmScheduler.cancelScheduled(this@MainActivity)
                 getWeatherSettings()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save weather settings").toString()
