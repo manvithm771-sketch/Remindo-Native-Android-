@@ -29,6 +29,7 @@ on:
   pull_request:
     branches:
       - main
+      - phase-3.5-todo-native-migration
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
