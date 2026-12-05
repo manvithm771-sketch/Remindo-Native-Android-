@@ -1,5 +1,10 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.features.automation.domain.AutomationSpeechMessageFactory
+import com.pixel.callreminderprototype.features.automation.data.AutomationStore
+import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -53,61 +58,25 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun buildSpokenMessage(item: AutomationItem): String {
-        val title = item.title.trim()
-        val detail = item.subtitle.trim()
-        return when (item.category.lowercase()) {
-            "auto" -> {
-                val reminderText = detail.ifBlank { title }
-                listOf(reminderText, "Believe in your efforts, move forward.")
-                    .filter { it.isNotBlank() }
-                    .joinToString(" ")
-            }
-            "tablets" -> {
-                val meal = item.mealTiming.trim()
-                val tablet = title.ifBlank { "your tablet" }
-                buildString {
-                    append("It's time to take your tablet. ")
-                    if (meal.isNotBlank()) {
-                        append(meal)
-                            .append(" ")
-                    }
-                    append("take ").append(tablet)
-                    append(". Have a good day, and take care!")
-                }
-            }
-            "hydration" -> {
-                val quantity = title.ifBlank { detail }.trim()
-                val amount = if (quantity.isBlank()) "some water" else "$quantity of water"
-                "Leave your work for a moment and take a refreshing water break. " +
-                    "Drink $amount. Then continue your work."
-            }
-            else -> listOf(title, "Don't push it to tomorrow; you can do it today.")
-                .filter { it.isNotBlank() }
-                .joinToString(" ")
-        }
-    }
 
     private fun deliverReminder(context: Context, item: AutomationItem) {
-        val spoken = buildSpokenMessage(item)
+        val spoken = AutomationSpeechMessageFactory.build(item)
         try {
             val handle = PhoneAccountHandle(
                 ComponentName(context, ReminderConnectionService::class.java),
                 "call_reminder_managed_account"
             )
-            val extras = android.os.Bundle().apply {
-                putString(ReminderConnectionService.EXTRA_REMINDER_TITLE, item.title)
-                putString(
-                    ReminderConnectionService.EXTRA_CALLER_NAME,
-                    when (item.category.lowercase()) {
-                        "tablets" -> "Tablet"
-                        "hydration" -> "Water"
-                        else -> item.title.trim().ifBlank { "Reminder" }
-                    }
-                )
-                putString(ReminderConnectionService.EXTRA_SPEECH_LANGUAGE, "en")
-                putString(ReminderConnectionService.EXTRA_SPOKEN_MESSAGE, spoken)
+            val callerName = when (item.category.lowercase()) {
+                "tablets" -> "Tablet"
+                "hydration" -> "Water"
+                else -> item.title.trim().ifBlank { "Reminder" }
             }
+            val extras = ReminderCallContract.createExtras(
+                title = item.title,
+                callerName = callerName,
+                speechLanguage = "en",
+                spokenMessage = spoken
+            )
             ReminderNotification.show(
                 context,
                 item.title,

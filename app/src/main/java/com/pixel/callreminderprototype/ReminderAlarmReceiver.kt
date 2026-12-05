@@ -1,5 +1,9 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
+import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -26,14 +30,13 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                 ComponentName(context, ReminderConnectionService::class.java),
                 "call_reminder_managed_account"
             )
-            val extras = android.os.Bundle().apply {
-                putString(ReminderConnectionService.EXTRA_REMINDER_TITLE, title)
-                putString(ReminderConnectionService.EXTRA_SPEECH_LANGUAGE, language)
-                putString(ReminderConnectionService.EXTRA_SPOKEN_MESSAGE, spokenMessage)
-                putLong(ReminderConnectionService.EXTRA_OCCURRENCE_TIME, intent.getLongExtra("occurrenceTimeMillis", System.currentTimeMillis()))
-                // Keep every reminder in the calendar; the Telecom connection records completion.
-                putString(ReminderConnectionService.EXTRA_REMINDER_ID, id)
-            }
+            val extras = ReminderCallContract.createExtras(
+                title = title,
+                speechLanguage = language,
+                spokenMessage = spokenMessage,
+                reminderId = id,
+                occurrenceTimeMillis = intent.getLongExtra("occurrenceTimeMillis", System.currentTimeMillis())
+            )
             // Keep this broadcast alive while the shared TTS engine warms up.
             // Only show the incoming call after TTS is ready, so answering it
             // can be followed by the requested one-second delay without waiting

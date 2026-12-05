@@ -1,8 +1,10 @@
 package com.pixel.callreminderprototype
 
-import android.media.AudioAttributes
-import android.media.AudioManager
-import android.media.AudioFocusRequest
+import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.platform.tts.ReminderSpeechMessageFactory
+import com.pixel.callreminderprototype.platform.tts.ReminderSpeechController
+import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+
 import android.os.Handler
 import android.os.Looper
 import android.telecom.Connection
@@ -11,41 +13,36 @@ import android.telecom.ConnectionService
 import android.telecom.DisconnectCause
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.util.Log
-import java.util.Locale
 
 /**
  * Handles a locally generated reminder-call connection.
- * Reminder announcements use Android's native TextToSpeech engine only.
+ * Call lifecycle stays in Telecom; spoken playback is delegated to the voice platform.
  */
 class ReminderConnectionService : ConnectionService() {
     companion object {
-        const val EXTRA_REMINDER_TITLE = "extra_reminder_title"
-        const val EXTRA_CALLER_NAME = "extra_caller_name"
-        const val EXTRA_SPEECH_LANGUAGE = "extra_speech_language"
-        const val EXTRA_SPOKEN_MESSAGE = "extra_spoken_message"
-        const val EXTRA_REMINDER_ID = "extra_reminder_id"
-        const val EXTRA_OCCURRENCE_TIME = "extra_occurrence_time"
+        // Compatibility aliases. The canonical payload keys live in ReminderCallContract.
+        const val EXTRA_REMINDER_TITLE = ReminderCallContract.EXTRA_REMINDER_TITLE
+        const val EXTRA_CALLER_NAME = ReminderCallContract.EXTRA_CALLER_NAME
+        const val EXTRA_SPEECH_LANGUAGE = ReminderCallContract.EXTRA_SPEECH_LANGUAGE
+        const val EXTRA_SPOKEN_MESSAGE = ReminderCallContract.EXTRA_SPOKEN_MESSAGE
+        const val EXTRA_REMINDER_ID = ReminderCallContract.EXTRA_REMINDER_ID
+        const val EXTRA_OCCURRENCE_TIME = ReminderCallContract.EXTRA_OCCURRENCE_TIME
         private const val TAG = "ReminderTelecomTest"
-    }
-
-    private fun hasMaleVoiceHint(name: String): Boolean {
-        val normalized = name.lowercase(Locale.ROOT)
-        return listOf("male", "masculine", "david", "mark", "james", "daniel", "guy", "alex", "tom", "matthew")
-            .any { token -> normalized.contains(token) }
     }
 
     override fun onCreateIncomingConnection(
         connectionManagerPhoneAccount: PhoneAccountHandle,
         request: ConnectionRequest
     ): Connection {
-        val title = request.extras?.getString(EXTRA_REMINDER_TITLE) ?: "Reminder"
-        val callerName = request.extras?.getString(EXTRA_CALLER_NAME)?.trim().orEmpty().ifBlank { title }
-        val customSpokenMessage = request.extras?.getString(EXTRA_SPOKEN_MESSAGE)
-        val reminderId = request.extras?.getString(EXTRA_REMINDER_ID).orEmpty()
-        val occurrenceTimeMillis = request.extras?.getLong(EXTRA_OCCURRENCE_TIME, System.currentTimeMillis()) ?: System.currentTimeMillis()
+        val title = request.extras?.getString(ReminderCallContract.EXTRA_REMINDER_TITLE) ?: "Reminder"
+        val callerName = request.extras?.getString(ReminderCallContract.EXTRA_CALLER_NAME)?.trim().orEmpty().ifBlank { title }
+        val customSpokenMessage = request.extras?.getString(ReminderCallContract.EXTRA_SPOKEN_MESSAGE)
+        val reminderId = request.extras?.getString(ReminderCallContract.EXTRA_REMINDER_ID).orEmpty()
+        val occurrenceTimeMillis = request.extras?.getLong(
+            ReminderCallContract.EXTRA_OCCURRENCE_TIME,
+            System.currentTimeMillis()
+        ) ?: System.currentTimeMillis()
         Log.i(TAG, "Local reminder alert created; titleLength=${title.length}")
 
         return object : Connection() {
@@ -53,20 +50,16 @@ class ReminderConnectionService : ConnectionService() {
             private var connectionEnded = false
             private var answeredAtMs = 0L
             private var answerHandled = false
-            private var reminderTts: TextToSpeech? = null
-            private var reminderTtsReady = false
             private var answerDelayElapsed = false
+            private var reminderTtsReady = false
             private var reminderSpeechStarted = false
-            private val audioManager = getSystemService(AudioManager::class.java)
-            private var previousAnnouncementVolume: Int? = null
-            private var announcementAudioFocus: AudioFocusRequest? = null
+            private val speechController = ReminderSpeechController(this@ReminderConnectionService)
 
             init {
                 setCallerDisplayName(callerName, TelecomManager.PRESENTATION_ALLOWED)
                 setAudioModeIsVoip(true)
                 Log.i(TAG, "Requested Telecom VoIP audio mode for reminder connection")
-                // Start Android TTS initialization before exposing the incoming-call
-                // UI. This gives the engine the maximum available head start.
+                // Warm TTS before exposing the incoming-call UI.
                 initializeReminderTts()
                 setRinging()
             }
@@ -77,9 +70,7 @@ class ReminderConnectionService : ConnectionService() {
                 answeredAtMs = System.currentTimeMillis()
                 Log.i(TAG, "Reminder answered; reminder speech scheduled 1000ms after answer")
                 setActive()
-                // Handler.postAtTime() requires SystemClock.uptimeMillis(), not
-                // elapsedRealtime(). Mixing those clock domains can schedule
-                // speech hours late after device sleep, leaving answered calls silent.
+                // postDelayed uses the main looper's uptime clock.
                 mainHandler.postDelayed({
                     answerDelayElapsed = true
                     Log.i(TAG, "One-second post-answer delay elapsed; TTS ready=$reminderTtsReady")
@@ -88,165 +79,28 @@ class ReminderConnectionService : ConnectionService() {
             }
 
             private fun initializeReminderTts() {
-                ReminderTtsPreloader.prepare(
-                    this@ReminderConnectionService,
-                    onReady = { engine -> attachReminderTts(engine) },
-                    onFailure = {
-                        Log.e(TAG, "Shared TTS initialization failed; creating a connection-local fallback engine")
-                        initializeFallbackReminderTts()
-                    }
-                )
-            }
-
-            private fun initializeFallbackReminderTts() {
-                try {
-                    TextToSpeech(this@ReminderConnectionService.applicationContext) { status ->
-                        if (connectionEnded) return@TextToSpeech
-                        if (status != TextToSpeech.SUCCESS) {
-                            Log.e(TAG, "Connection-local Android TTS fallback also failed: status=$status")
-                            return@TextToSpeech
-                        }
-                        val fallback = fallbackTtsEngine
-                        if (fallback == null) {
-                            Log.e(TAG, "Connection-local Android TTS fallback engine was not retained")
-                            return@TextToSpeech
-                        }
-                        try {
-                            fallback.setAudioAttributes(
-                                AudioAttributes.Builder()
-                                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                                    .setLegacyStreamType(AudioManager.STREAM_MUSIC)
-                                    .build()
-                            )
-                            val languageResult = fallback.setLanguage(Locale("en", "IN"))
-                            if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
-                                languageResult == TextToSpeech.LANG_NOT_SUPPORTED
-                            ) {
-                                fallback.setLanguage(Locale.ENGLISH)
-                            }
-                            fallback.setPitch(0.88f)
-                            fallback.setSpeechRate(0.96f)
-                            attachReminderTts(fallback)
-                            Log.i(TAG, "Connection-local Android TTS fallback is ready")
-                        } catch (error: Exception) {
-                            Log.e(TAG, "Could not configure connection-local TTS fallback", error)
-                        }
-                    }.also { fallbackTtsEngine = it }
-                } catch (error: Exception) {
-                    Log.e(TAG, "Could not create connection-local Android TTS fallback", error)
+                speechController.prepare {
+                    if (connectionEnded) return@prepare
+                    reminderTtsReady = true
+                    Log.i(TAG, "Android TTS engine ready for this reminder connection")
+                    startReminderSpeechIfReady()
                 }
-            }
-
-            private var fallbackTtsEngine: TextToSpeech? = null
-
-            private fun attachReminderTts(engine: TextToSpeech) {
-                if (connectionEnded) {
-                    if (engine === fallbackTtsEngine) engine.shutdown()
-                    return
-                }
-                reminderTts = engine
-                engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {
-                        Log.i(TAG, "Android TextToSpeech reminder playback started")
-                    }
-                    override fun onDone(utteranceId: String?) {
-                        Log.i(TAG, "Android TextToSpeech reminder playback completed")
-                        restoreCallVolume()
-                    }
-                    override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                        Log.e(TAG, "Android TextToSpeech reminder playback stopped; interrupted=$interrupted")
-                        restoreCallVolume()
-                    }
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) {
-                        Log.e(TAG, "Android TextToSpeech reminder playback failed")
-                        restoreCallVolume()
-                    }
-                    override fun onError(utteranceId: String?, errorCode: Int) {
-                        Log.e(TAG, "Android TextToSpeech reminder playback failed: error=$errorCode")
-                        restoreCallVolume()
-                    }
-                })
-                reminderTtsReady = true
-                Log.i(TAG, "Android TTS engine ready for this reminder connection")
-                startReminderSpeechIfReady()
             }
 
             private fun startReminderSpeechIfReady() {
                 if (connectionEnded || !answerDelayElapsed || !reminderTtsReady || reminderSpeechStarted) return
-                val engine = reminderTts ?: return
                 reminderSpeechStarted = true
-                val now = java.time.LocalTime.now()
-                val minuteOfDay = now.hour * 60 + now.minute
-                val greeting = when (minuteOfDay) {
-                    in 300..719 -> "Good morning!"
-                    in 720..929 -> "Good afternoon!"
-                    in 990..1229 -> "Good evening!"
-                    else -> ""
-                }
-                val spokenBody = customSpokenMessage?.takeIf { it.isNotBlank() } ?: title
-                val spokenText = (listOf("Hello boss.", greeting, spokenBody))
-                    .filter { it.isNotBlank() }
-                    .joinToString(" ")
+                val spokenText = ReminderSpeechMessageFactory.build(
+                    title = title,
+                    customSpokenMessage = customSpokenMessage
+                )
                 if (spokenText.isBlank()) {
                     Log.e(TAG, "Android TextToSpeech received an empty reminder message")
                     return
                 }
-                raiseCallVolumeForAnnouncement()
                 Log.i(TAG, "Submitting reminder speech to Android TTS; textLength=${spokenText.length}")
-                val result = engine.speak(
-                    spokenText,
-                    TextToSpeech.QUEUE_FLUSH,
-                    null,
-                    "remindo-reminder-${System.currentTimeMillis()}"
-                )
-                if (result == TextToSpeech.ERROR) {
-                    Log.e(TAG, "Android TextToSpeech rejected reminder announcement")
-                    restoreCallVolume()
-                } else {
-                    Log.i(TAG, "Android TextToSpeech reminder announcement queued; textLength=${spokenText.length}")
-                }
-            }
-
-            private fun raiseCallVolumeForAnnouncement() {
-                try {
-                    val attributes = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build()
-                    val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                        .setAudioAttributes(attributes)
-                        .setAcceptsDelayedFocusGain(false)
-                        .setOnAudioFocusChangeListener { change ->
-                            Log.i(TAG, "Reminder speech audio focus changed: $change")
-                        }
-                        .build()
-                    announcementAudioFocus = focusRequest
-                    val focusResult = audioManager.requestAudioFocus(focusRequest)
-                    Log.i(TAG, "Reminder speech audio focus request result=$focusResult")
-                    if (previousAnnouncementVolume == null) {
-                        previousAnnouncementVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
-                    }
-                    val maximum = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, maximum, 0)
-                    Log.i(TAG, "Telecom audio mode=${audioManager.mode}; raised media volume to $maximum")
-                } catch (error: Exception) {
-                    Log.w(TAG, "Could not raise in-call volume; using current phone volume", error)
-                }
-            }
-
-            private fun restoreCallVolume() {
-                val previous = previousAnnouncementVolume ?: return
-                try {
-                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, previous, 0)
-                    Log.i(TAG, "Restored previous call volume")
-                } catch (error: Exception) {
-                    Log.w(TAG, "Could not restore previous call volume", error)
-                } finally {
-                    previousAnnouncementVolume = null
-                    announcementAudioFocus?.let { audioManager.abandonAudioFocusRequest(it) }
-                    announcementAudioFocus = null
+                if (!speechController.speak(spokenText)) {
+                    Log.e(TAG, "Android TextToSpeech could not queue reminder announcement")
                 }
             }
 
@@ -262,11 +116,7 @@ class ReminderConnectionService : ConnectionService() {
             private fun releaseSpeech() {
                 connectionEnded = true
                 mainHandler.removeCallbacksAndMessages(null)
-                reminderTts?.stop()
-                reminderTts = null
-                fallbackTtsEngine?.shutdown()
-                fallbackTtsEngine = null
-                restoreCallVolume()
+                speechController.release()
             }
 
             override fun onReject() {
