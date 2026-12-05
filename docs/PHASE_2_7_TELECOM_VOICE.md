@@ -1,27 +1,35 @@
-# Phase 2.7 — Telecom and voice separation (batch 1)
+# Phase 2.7 — Telecom and voice separation
 
-## Changes
+## Batch 1 — Speech policy boundary
 - Moved the application-scoped `ReminderTtsPreloader` into `platform/tts/`.
-- Added `ReminderSpeechMessageFactory` to own spoken greeting/body composition independently of the Telecom service.
-- Updated the Telecom service, reminder receiver and MainActivity imports to the new TTS package.
-- ReminderConnectionService remains at its original class/package and manifest identity.
+- Added `ReminderSpeechMessageFactory` to build the greeting and spoken body independently of Telecom and the TTS engine.
+- Preserved greeting windows: 05:00–11:59, 12:00–15:29, 16:30–20:29; no greeting in the existing gaps.
+- Preserved the one-second post-answer delay and the six Telecom extra key strings.
 
-## Preserved speech policy
-- Greeting windows remain 05:00–11:59, 12:00–15:29, 16:30–20:29, with no greeting in the existing gaps.
-- Spoken text remains `Hello boss.`, optional greeting, then custom spoken message or reminder title.
-- The one-second post-answer delay is unchanged.
-- Shared TTS preloading, male-English voice selection, fallback engine, speech rate/pitch, audio focus/volume handling and cleanup logic are not redesigned in this batch.
+## Batch 2 — Per-connection voice lifecycle
+- Added `platform/tts/ReminderSpeechController.kt`.
+- Moved per-connection TTS attachment, utterance callbacks, fallback-engine setup, speech submission, audio focus, media-volume adjustment/restoration and release into the controller.
+- `ReminderConnectionService` now coordinates call state and delegates speech lifecycle to the controller.
+- The application-scoped warm engine remains owned by `ReminderTtsPreloader`.
+- Preserved shared-engine/fallback behaviour, male-English voice selection in the preloader, fallback locale/pitch/rate, speech rate/pitch, utterance ID format, audio focus request type, maximum media-volume behaviour and cleanup on speech completion/error/stop or call termination.
+- Preserved call answer/reject/disconnect/abort semantics, reminder completion tracking, Telecom component identity and the one-second post-answer delay.
 
-## Preserved Telecom contract
-- ReminderConnectionService class name and manifest registration unchanged.
-- All six EXTRA_* keys unchanged.
-- Incoming-call creation and answer/reject/disconnect/abort handling remain in the existing Connection implementation.
-- No receiver, permission, notification, PendingIntent, or alarm changes.
+## Batch 3 — Telecom payload contract
+- Added `platform/telecom/ReminderCallContract.kt` as the canonical owner of the six existing extra keys and Bundle construction.
+- All incoming-call producers use the shared contract builder.
+- `ReminderConnectionService` retains constant aliases for source compatibility; the literal key values remain unchanged.
+- Optional caller name, reminder ID and occurrence timestamp are omitted when not supplied, matching the prior producer-specific payloads.
 
-## Remaining work in Phase 2.7
-- Extract per-connection TTS playback/audio lifecycle from the Telecom Connection into a dedicated voice controller.
-- Consolidate Telecom extras/call payload contract without changing key strings or callers.
-- Verify all incoming-call entry points (normal reminder, automation, weather and test call) against the same contract.
+## Preserved platform contract
+- Service component remains `.ReminderConnectionService` with the same manifest registration.
+- Existing key strings remain:
+  - `extra_reminder_title`
+  - `extra_caller_name`
+  - `extra_speech_language`
+  - `extra_spoken_message`
+  - `extra_reminder_id`
+  - `extra_occurrence_time`
+- No receiver class, permission, notification, PendingIntent, alarm action/request code, or scheduling behaviour was changed.
 
-## Verification
-Source changes and reference updates committed. APK build and device verification are pending.
+## Verification checklist
+Source-level verification is recorded after the final Phase 2.7 integration review. APK build and device verification are required before Phase 2.7 is considered device-verified.
