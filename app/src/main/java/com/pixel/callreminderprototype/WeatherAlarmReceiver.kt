@@ -28,7 +28,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         fun fetchDetailedWeather(city: String): DetailedWeather =
             OpenMeteoWeatherDataSource.fetchDetailedWeather(city)
 
-(context: Context, intent: Intent) {
+    override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             WeatherAlarmScheduler.scheduleNext(context)
             return
