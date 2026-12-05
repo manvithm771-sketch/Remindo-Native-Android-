@@ -30,7 +30,7 @@ internal object DetailedWeatherMapper {
         }
 
         val currentIso = current.optString("time", "")
-        val nowMin = if (currentIso.isNotBlank()) WeatherReportPolicy.WeatherReportPolicy.toLocalMinutesKey(currentIso) else 0L
+        val nowMin = if (currentIso.isNotBlank()) WeatherReportPolicy.toLocalMinutesKey(currentIso) else 0L
         val hourlyObj = forecastJson.optJSONObject("hourly")
         val hTimes = hourlyObj?.optJSONArray("time")
         val hTemps = hourlyObj?.optJSONArray("temperature_2m")
@@ -51,7 +51,7 @@ internal object DetailedWeatherMapper {
                 pickedCodes.add(code)
                 rawSlots.add(
                     tMin to HourlyWeatherSlot(
-                        timeLabel = WeatherReportPolicy.WeatherReportPolicy.format12Hour(tStr),
+                        timeLabel = WeatherReportPolicy.format12Hour(tStr),
                         kind = "weather",
                         weatherCode = code,
                         temperatureC = hTemp,
@@ -91,7 +91,7 @@ internal object DetailedWeatherMapper {
         val summary = WeatherReportPolicy.buildHourlySummary(if (pickedCodes.isNotEmpty()) pickedCodes else listOf(currentCode), low)
 
         return DetailedWeather(
-            city = resolvedCity,
+            city = city,
             country = country,
             temperatureC = temp,
             feelsLikeC = feels,

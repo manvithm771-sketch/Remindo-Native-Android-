@@ -54,7 +54,7 @@ Source verification: both model files exist, the receiver imports both domain mo
 - Preserved GET method, 15-second connect/read timeouts, Accept header, non-2xx exception semantics, JSON decoding and connection disconnection.
 - `WeatherAlarmReceiver` now delegates HTTP transport and geocoding/forecast endpoint construction to `OpenMeteoWeatherDataSource`.
 - Both the one-day spoken report and two-day detailed forecast use the data source. Existing request fields, hourly inclusion, day counts and city-not-found errors are preserved.
-- JSON-to-`DetailedWeather` field mapping remains at the feature boundary pending a future dedicated mapper extraction.
+- Added `features/weather/data/mapper/DetailedWeatherMapper.kt` to own JSON-to-`DetailedWeather` mapping. `WeatherAlarmReceiver.fetchDetailedWeather()` remains as a compatibility delegate; the receiver no longer parses forecast JSON.
 
 ### Batch 3 — Weather domain/report policy (completed)
 - Added `features/weather/domain/WeatherReportPolicy.kt` for weather-code interpretation, time conversion, hourly summary and spoken advice/report composition.
