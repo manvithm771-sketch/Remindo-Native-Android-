@@ -32,4 +32,14 @@
 - No receiver class, permission, notification, PendingIntent, alarm action/request code, or scheduling behaviour was changed.
 
 ## Verification checklist
-Source-level verification is recorded after the final Phase 2.7 integration review. APK build and device verification are required before Phase 2.7 is considered device-verified.
+### Source-level integration review
+- Confirmed the Telecom service delegates preparation, playback and release to `ReminderSpeechController`; it no longer owns TTS listeners, fallback setup, audio focus or media-volume operations.
+- Confirmed the voice controller owns utterance callbacks, shared-engine attachment, connection-local fallback, audio focus, media-volume restoration and release.
+- Confirmed all four incoming-call producers (normal reminder, automation, weather and MainActivity test call) construct their payload through `ReminderCallContract.createExtras()`.
+- Confirmed the service reads the same canonical contract and the six literal extra strings are unchanged.
+- Confirmed the one-second post-answer delay and answer/reject/disconnect/abort handlers remain.
+- Confirmed the manifest still registers the original `.ReminderConnectionService`, `.ReminderAlarmReceiver`, `.AutomationAlarmReceiver` and `.WeatherAlarmReceiver` components.
+- No alarm scheduling, PendingIntent identity, receiver class, permission, notification or manifest changes were made.
+
+### Device verification
+Source-level checks passed. A new APK build and device test are still required for the final Phase 2.7 sign-off.
