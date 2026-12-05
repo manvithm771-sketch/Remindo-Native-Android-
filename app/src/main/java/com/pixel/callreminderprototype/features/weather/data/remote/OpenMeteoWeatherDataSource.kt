@@ -1,5 +1,8 @@
 package com.pixel.callreminderprototype.features.weather.data.remote
 
+import com.pixel.callreminderprototype.features.weather.data.mapper.DetailedWeatherMapper
+import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
+
 import org.json.JSONObject
 import java.net.URLEncoder
 
@@ -13,6 +16,12 @@ internal object OpenMeteoWeatherDataSource {
         val country: String,
         val forecast: JSONObject
     )
+
+    fun fetchDetailedWeather(city: String): DetailedWeather {
+        val trimmed = city.trim().ifBlank { "Bengaluru" }
+        val response = fetchForecast(trimmed, forecastDays = 2, includeHourly = true)
+        return DetailedWeatherMapper.map(response.city, response.country, response.forecast)
+    }
 
     fun fetchForecast(city: String, forecastDays: Int, includeHourly: Boolean): ForecastResponse {
         val encodedCity = URLEncoder.encode(city, "UTF-8")
