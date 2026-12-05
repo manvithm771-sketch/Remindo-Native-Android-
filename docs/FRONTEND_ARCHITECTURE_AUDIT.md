@@ -23,7 +23,7 @@ Batch 12 found that `src/shared/services/soundEffects.ts` still imported `TabId`
 
 | Finding | Evidence | Risk | Planned treatment |
 |---|---|---|---|
-| No `.gitignore` | No ignore file in the current repository tree | Local caches/build output can be accidentally committed | Add explicit Node, Gradle, Android and IDE ignore rules in a dedicated batch |
+| `.gitignore` added in Batch 13.1 | Root ignore file now excludes Gradle caches/build output, Android local/native intermediates, Node/Vite output, IDE metadata, local environment files and logs | New local generated files are less likely to enter source history; previously tracked files remain tracked until explicitly removed | Batch 13.2 will remove only verified tracked Gradle cache files after build verification |
 | Gradle cache is tracked | `.gradle/9.3.1/**` files exist in Git | Machine-specific generated state pollutes source history | First prove clean CI build; then remove tracked cache files and ignore `.gradle/` |
 | Generated WebView bundle is tracked | `app/src/main/assets/www/**` includes hashed JS/CSS output | Source and generated artifacts can drift | Decide whether to keep generated assets committed; verify clean build and packaging before changing policy |
 | Asset copy does not clean destination | `app/build.gradle.kts` uses Gradle `Copy` from `dist` into Android assets | Old hashed bundles may remain after newer builds | Replace with deterministic sync/clean strategy in a separately tested change |
@@ -35,6 +35,10 @@ Batch 12 found that `src/shared/services/soundEffects.ts` still imported `TabId`
 ## Android frontend packaging boundary
 
 The APK currently packages a Vite-built React application in `app/src/main/assets/www/`. Gradle's `preBuild` depends on the frontend-copy task. The React source remains authoritative; bundled files are generated output. Keep this boundary intact until the native Compose replacement is complete and tested.
+
+## Batch 13.1 — Ignore rules
+
+Added a root `.gitignore` with explicit rules for Gradle state/build output, Android local configuration and native intermediates, Node/Vite output, IDE metadata, OS files, local environment files and logs. The existing `app/src/main/assets/www/` directory is deliberately not ignored or removed: it remains part of the current WebView APK pipeline until deterministic packaging is implemented and verified. Adding ignore rules does not untrack existing `.gradle/` files; that is a separate next step.
 
 ## Explicitly not done in Batch 12
 
