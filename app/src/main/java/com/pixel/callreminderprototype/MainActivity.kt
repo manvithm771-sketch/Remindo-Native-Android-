@@ -5,6 +5,7 @@ import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStor
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
+import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.todo.data.TodoStore
@@ -414,122 +415,26 @@ class MainActivity : Activity() {
             }
         }
 
-        @JavascriptInterface
-        fun getRequiredPermissionStatus(): String {
-            val phoneStateGranted = android.os.Build.VERSION.SDK_INT < 23 ||
-                checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-            val notificationsGranted =
-                android.os.Build.VERSION.SDK_INT < 33 ||
-                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-            val exactAlarmsGranted =
-                android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
-                    (getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() == true)
-            // The enabled-account list is the authoritative user-enabled
-            // state for a call-provider account. Query it only after the
-            // required runtime permission has been granted; getPhoneAccount()
-            // can require a different phone-number permission on newer Android.
-            val callingAccountEnabled = if (!phoneStateGranted) {
-                false
-            } else {
-                try {
-                    telecom.callCapablePhoneAccounts.contains(accountHandle)
-                } catch (_: SecurityException) {
-                    false
-                } catch (_: Exception) {
-                    false
-                }
-            }
-            return JSONObject()
-                .put("notifications", notificationsGranted)
-                .put("exactAlarms", exactAlarmsGranted)
-                .put("phoneState", phoneStateGranted)
-                .put("callingAccount", callingAccountEnabled)
-                .toString()
+        private val permissionCoordinator by lazy {
+            PermissionCoordinator(this@MainActivity, telecom, accountHandle) { notifyPermissionStatusChanged() }
         }
 
         @JavascriptInterface
-        fun requestNotificationPermission(): Boolean {
-            runOnUiThread {
-                if (android.os.Build.VERSION.SDK_INT < 33 ||
-                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    notifyPermissionStatusChanged()
-                    return@runOnUiThread
-                }
-                val prefs = getSharedPreferences("remindo_permission_setup", MODE_PRIVATE)
-                if (!prefs.getBoolean("notification_prompt_attempted", false)) {
-                    prefs.edit().putBoolean("notification_prompt_attempted", true).apply()
-                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 913)
-                } else {
-                    try {
-                        startActivity(
-                            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
-                        )
-                    } catch (_: Exception) {
-                        openApplicationSettings()
-                    }
-                }
-            }
-            return true
-        }
+        fun getRequiredPermissionStatus(): String = permissionCoordinator.getRequiredPermissionStatus()
 
         @JavascriptInterface
-        fun requestPhoneStatePermission(): Boolean {
-            runOnUiThread {
-                if (android.os.Build.VERSION.SDK_INT < 23 ||
-                    checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    notifyPermissionStatusChanged()
-                } else {
-                    requestPermissions(arrayOf(android.Manifest.permission.READ_PHONE_STATE), 914)
-                }
-            }
-            return true
-        }
+        fun requestNotificationPermission(): Boolean = permissionCoordinator.requestNotificationPermission()
 
         @JavascriptInterface
-        fun openExactAlarmPermissionSettings(): Boolean {
-            runOnUiThread {
-                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
-                    notifyPermissionStatusChanged()
-                    return@runOnUiThread
-                }
-                try {
-                    startActivity(
-                        Intent(
-                            android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:$packageName")
-                        )
-                    )
-                } catch (_: Exception) {
-                    openApplicationSettings()
-                }
-            }
-            return true
-        }
+        fun requestPhoneStatePermission(): Boolean = permissionCoordinator.requestPhoneStatePermission()
+
+        @JavascriptInterface
+        fun openExactAlarmPermissionSettings(): Boolean = permissionCoordinator.openExactAlarmPermissionSettings()
 
         @JavascriptInterface
         fun openCallingAccountSetup(): Boolean {
             runOnUiThread { registerAccount(openSettings = true) }
             return true
-        }
-
-        private fun openApplicationSettings() {
-            try {
-                startActivity(
-                    Intent(
-                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:$packageName")
-                    )
-                )
-            } catch (error: Exception) {
-                android.util.Log.e("RemindoPermissions", "Could not open app settings", error)
-            }
         }
 
         @JavascriptInterface
