@@ -39,7 +39,7 @@ internal object RemindoWebViewFactory {
             settings.setSupportMultipleWindows(false)
             addJavascriptInterface(javascriptBridge, "RemindoNative")
             webChromeClient = object : WebChromeClient() {
-                override fun fileChooserHandler(
+                override fun onShowFileChooser(
                     view: WebView?,
                     callback: ValueCallback<Array<Uri>>?,
                     params: FileChooserParams?
