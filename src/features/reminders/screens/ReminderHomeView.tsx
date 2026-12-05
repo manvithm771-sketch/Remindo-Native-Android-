@@ -1,6 +1,6 @@
 import { CalendarDays, Plus } from "lucide-react";
-import type { ReminderItem } from "../types/reminder";
-import { BrushStrokeRow } from "./BrushStrokeRow";
+import type { ReminderItem } from "../../../types/reminder";
+import { BrushStrokeRow } from "../../../components/BrushStrokeRow";
 
 interface ReminderHomeViewProps {
   reminders: ReminderItem[];

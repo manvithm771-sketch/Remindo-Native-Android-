@@ -18,11 +18,11 @@ import {
 } from "../services/storage";
 import { useCallScheduler } from "../hooks/useCallScheduler";
 import { BottomNav } from "../components/BottomNav";
-import { ReminderHomeView } from "../components/ReminderHomeView";
-import { RemindersCalendarView } from "../components/RemindersCalendarView";
-import { RemindersListView } from "../components/RemindersListView";
-import { ReminderDetailView } from "../components/ReminderDetailView";
-import { ReminderEditorView } from "../components/ReminderEditorView";
+import { ReminderHomeView } from "../features/reminders/screens/ReminderHomeView";
+import { RemindersCalendarView } from "../features/reminders/screens/RemindersCalendarView";
+import { RemindersListView } from "../features/reminders/screens/RemindersListView";
+import { ReminderDetailView } from "../features/reminders/screens/ReminderDetailView";
+import { ReminderEditorView } from "../features/reminders/screens/ReminderEditorView";
 import { AutomationView } from "../components/AutomationView";
 import { AutomationEditorView } from "../components/AutomationEditorView";
 import { AutomationItemEditorView } from "../components/AutomationItemEditorView";

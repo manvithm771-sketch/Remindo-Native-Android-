@@ -1,8 +1,8 @@
 import { ChevronLeft } from "lucide-react";
-import type { ReminderItem } from "../types/reminder";
-import { BrushStrokeRow } from "./BrushStrokeRow";
-import { SwipeRightButton } from "./SwipeRightButton";
-import { SwipeDeleteButton } from "./SwipeDeleteButton";
+import type { ReminderItem } from "../../../types/reminder";
+import { BrushStrokeRow } from "../../../components/BrushStrokeRow";
+import { SwipeRightButton } from "../../../components/SwipeRightButton";
+import { SwipeDeleteButton } from "../../../components/SwipeDeleteButton";
 
 interface ReminderDetailViewProps {
   item: ReminderItem;

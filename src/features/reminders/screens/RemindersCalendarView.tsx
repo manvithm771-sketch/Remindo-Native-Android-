@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import type { AutomationItem, ReminderItem } from "../types/reminder";
-import { BrushStrokeRow } from "./BrushStrokeRow";
+import type { AutomationItem, ReminderItem } from "../../../types/reminder";
+import { BrushStrokeRow } from "../../../components/BrushStrokeRow";
 
 interface RemindersCalendarViewProps {
   reminders: ReminderItem[];
