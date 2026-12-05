@@ -1,6 +1,8 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
+import com.pixel.callreminderprototype.platform.tts.ReminderSpeechMessageFactory
 
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -179,18 +181,10 @@ class ReminderConnectionService : ConnectionService() {
                 if (connectionEnded || !answerDelayElapsed || !reminderTtsReady || reminderSpeechStarted) return
                 val engine = reminderTts ?: return
                 reminderSpeechStarted = true
-                val now = java.time.LocalTime.now()
-                val minuteOfDay = now.hour * 60 + now.minute
-                val greeting = when (minuteOfDay) {
-                    in 300..719 -> "Good morning!"
-                    in 720..929 -> "Good afternoon!"
-                    in 990..1229 -> "Good evening!"
-                    else -> ""
-                }
-                val spokenBody = customSpokenMessage?.takeIf { it.isNotBlank() } ?: title
-                val spokenText = (listOf("Hello boss.", greeting, spokenBody))
-                    .filter { it.isNotBlank() }
-                    .joinToString(" ")
+                val spokenText = ReminderSpeechMessageFactory.build(
+                    title = title,
+                    customSpokenMessage = customSpokenMessage
+                )
                 if (spokenText.isBlank()) {
                     Log.e(TAG, "Android TextToSpeech received an empty reminder message")
                     return

@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.todo.data.TodoStore

@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
