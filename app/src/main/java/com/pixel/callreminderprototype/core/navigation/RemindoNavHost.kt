@@ -48,7 +48,7 @@ fun RemindoNavHost(
 
     NavHost(
         navController = navController,
-        startDestination = RemindoDestination.Home.route,
+        startDestination = RemindoDestination.Reminders.route,
         modifier = modifier
     ) {
         composable(RemindoDestination.Reminders.route) {
