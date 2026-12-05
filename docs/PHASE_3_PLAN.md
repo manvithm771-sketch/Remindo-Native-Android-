@@ -129,7 +129,9 @@ Implementation records:
 ### 3.9 — Full native integration and WebView retirement review
 - [x] 3.9.1: audit the production launcher, Compose navigation, React asset build dependency, WebView/JavaScript bridge capabilities and cutover blockers; no production behaviour changed.
 - [ ] 3.9.1 integrated debug APK build succeeds.
-- [ ] 3.9.2: define shared native application-host startup and lifecycle ownership without switching the production launcher.
+- [x] 3.9.2: document shared host startup/resume ownership, Activity-bound responsibilities and initialization ordering; no runtime or launcher changes in this design subphase.
+- [ ] 3.9.2 design-branch integrated debug APK build succeeds.
+- [ ] 3.9.2 implementation subtask: add the shared context-only lifecycle coordinator and delegate duplicate host startup/resume work to it after design acceptance.
 - [ ] 3.9.3: establish notification/deep-link, permission and location routing parity.
 - [ ] 3.9.4: map every JavaScript bridge capability to a tested native replacement or explicit retained/retired decision.
 - [ ] 3.9.5: implement the production Compose host behind a reversible test entry; retain MainActivity/WebView as production launcher.
@@ -138,7 +140,9 @@ Implementation records:
 - Remove WebView/React only after all required feature replacements are accepted and the owner explicitly approves.
 - Keep a rollback path until final release acceptance.
 
-Implementation record: [PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md](PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md).
+Implementation records:
+- [PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md](PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md)
+- [PHASE_3_9_2_SHARED_NATIVE_HOST_LIFECYCLE_DESIGN.md](PHASE_3_9_2_SHARED_NATIVE_HOST_LIFECYCLE_DESIGN.md).
 
 ## Phase 2 prerequisite / acceptance note
 
