@@ -29,10 +29,15 @@ Introduce Jetpack Compose as the native Android UI technology and migrate Remind
 - Do not change MainActivity's WebView content, launcher, manifest, screens or runtime navigation.
 - Acceptance: GitHub Actions builds the APK; existing WebView UI and native integrations remain unchanged.
 
-### 3.2 — Reusable design-system components
-- Add buttons, cards, fields, top bars, dialogs, loading/empty states and spacing/shape tokens.
-- Components must be previewable and independent of feature data and Android service APIs.
-- Match existing Remindo visual language only after inspecting the current screen references; do not invent a redesign.
+### 3.2 — Reusable design-system components (implementation committed; CI verification running)
+- [x] Add buttons, cards, fields, top bars, dialogs, loading/empty states and spacing/shape tokens.
+- [x] Add Compose preview coverage for the foundational components.
+- [x] Keep components independent of feature data and Android service APIs.
+- [x] Inspect the existing frontend brand colours; use MaterialTheme roles rather than hard-coded screen styling.
+- [ ] Fresh GitHub Actions APK build succeeds.
+- [ ] Review Compose previews and complete device regression checks.
+
+Implementation record: [PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md](PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md).
 
 ### 3.3 — Native app shell and navigation
 - Define typed destinations and navigation ownership.
@@ -65,7 +70,11 @@ Introduce Jetpack Compose as the native Android UI technology and migrate Remind
 - Remove WebView/React only after all required feature replacements are accepted.
 - Keep a rollback path until final release acceptance.
 
-## Phase 3.2 implementation record\n\nImplementation details are recorded in [PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md](PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md). The component foundation does not replace the current WebView UI.\n\n## Phase 2 prerequisite / acceptance note
+## Phase 3.2 implementation record\n\nImplementation details are recorded in [PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md](PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md). The component foundation does not replace the current WebView UI.\n\n## Phase 3.2 implementation record
+
+The reusable component foundation is committed. It is not installed into MainActivity and does not replace or alter the current WebView UI. The fresh APK build and device regression are separate acceptance gates.
+
+## Phase 2 prerequisite / acceptance note
 
 Phase 2 implementation and CI build passed. Its final physical-device regression checklist was still pending when Phase 3 was opened. Phase 3.1 is deliberately additive and does not change the existing runtime UI. Before any launcher switch or behaviour-changing migration, the latest Phase 2 APK baseline must be device-accepted.
 
