@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoCard
@@ -60,7 +62,10 @@ fun RemindoNavHost(
             )
         }
 
-        composable(RemindoDestination.ReminderEditor.route + "?id={id}") { entry ->
+        composable(
+            route = RemindoDestination.ReminderEditor.route + "?id={id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null })
+        ) { entry ->
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Reminders.route)
             }
