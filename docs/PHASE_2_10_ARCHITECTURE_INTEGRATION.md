@@ -220,3 +220,10 @@ These are documented Phase 3 architectural targets, not unrecorded defects or bl
 - [ ] User installs the latest APK and confirms the full device regression checklist.
 
 **Phase 2 source implementation is substantially complete. Final Phase 2 sign-off remains conditional on latest-HEAD CI and physical-device regression. Phase 3 must not begin until those checks pass.**
+
+
+## Superseding final CI result (2026-12-05)
+
+The latest source state, including the AutomationSpeechMessageFactory extraction and WeatherSettingsStore scheduler boundary cleanup, passed GitHub Actions. Run `47501416103` completed successfully for commit `6c4acc68d7fecd25a59b4e78e53f30e9cb264e16`; the React build, wrapper bootstrap, Android debug APK build and artifact upload all passed. The workflow's repository permission is now read-only. Later branch commits update documentation only, so the compiled application source matches the current branch.
+
+The successful build closes the Phase 2.10 CI requirement. Device regression remains the final acceptance gate and is tracked in `docs/PHASE_2_FINAL_ACCEPTANCE.md`. Do not start Phase 3 until that checklist is confirmed by the user.
