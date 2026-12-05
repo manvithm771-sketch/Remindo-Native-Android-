@@ -58,7 +58,7 @@ internal fun ReminderCalendarScreen(
     val firstWeekday = monthStart.get(Calendar.DAY_OF_WEEK) - 1
     val daysInMonth = monthStart.getActualMaximum(Calendar.DAY_OF_MONTH)
     val reminders = (state.reminders as? RemindoUiState.Success)?.data.orEmpty()
-    val selectedReminders = reminders.filter { it.enabled && reminderOccursOn(it, selectedKey) }
+    val selectedReminders = reminders.filter { reminderOccursOn(it, selectedKey) }
 
     Column(
         modifier = Modifier.fillMaxSize().background(CalendarBlack).padding(horizontal = 16.dp, vertical = 12.dp)
@@ -83,9 +83,7 @@ internal fun ReminderCalendarScreen(
                         Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month", tint = Color.White)
                     }
                     Text(
-                        DateFormat.getDateInstance(DateFormat.LONG).format(monthStart.time).substringAfter(", ").let { monthName ->
-                            java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.US).format(monthStart.time)
-                        },
+                        java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.US).format(monthStart.time),
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium
                     )
@@ -106,7 +104,7 @@ internal fun ReminderCalendarScreen(
                                 Spacer(Modifier.weight(1f).padding(22.dp))
                             } else {
                                 val key = reminderDateKey(Calendar.getInstance().apply { set(year, month, day, 12, 0, 0) }.timeInMillis)
-                                val count = reminders.count { it.enabled && reminderOccursOn(it, key) }
+                                val count = reminders.count { reminderOccursOn(it, key) }
                                 val selected = key == selectedKey
                                 Surface(
                                     onClick = { selectedKey = key },
@@ -138,7 +136,7 @@ internal fun ReminderCalendarScreen(
                 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text(item.title, color = Color.White, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(item.timeMillis)) + " • " + item.repeat,
+                        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(item.timeMillis)) + " • " + (if (item.repeat == "None") "One-time" else item.repeat) + (if (item.enabled) "" else " • Paused"),
                         color = Color.White.copy(alpha = 0.68f),
                         style = MaterialTheme.typography.bodySmall
                     )
