@@ -82,7 +82,7 @@ Implementation record: [PHASE_3_6_REMINDER_NATIVE_MIGRATION.md](PHASE_3_6_REMIND
 
 ### 3.7 — Automation and weather native migration
 - [x] 3.7.1: define AutomationRepository and add IO-backed adapter around the existing AutomationStore.
-- [ ] 3.7.2: add Automation ViewModel, immutable feature state and one-time UI events.
+- [x] 3.7.2: add Automation ViewModel, immutable feature state, validation and one-time UI events.
 - [ ] 3.7.3: implement native Automation overview and editor for Auto, Tablets and Hydration.
 - [ ] 3.7.4: define WeatherRepository and settings boundary around the existing Open-Meteo source and preferences.
 - [ ] 3.7.5: add Weather ViewModel and native weather screen with loading/error/retry states.
@@ -94,6 +94,7 @@ Implementation record: [PHASE_3_6_REMINDER_NATIVE_MIGRATION.md](PHASE_3_6_REMIND
 Implementation records:
 - [PHASE_3_7_AUTOMATION_WEATHER_MIGRATION.md](PHASE_3_7_AUTOMATION_WEATHER_MIGRATION.md)
 - [PHASE_3_7_1_AUTOMATION_REPOSITORY.md](PHASE_3_7_1_AUTOMATION_REPOSITORY.md)
+- [PHASE_3_7_2_AUTOMATION_VIEWMODEL.md](PHASE_3_7_2_AUTOMATION_VIEWMODEL.md)
 
 ### 3.8 — Profile, onboarding and native integration
 - Migrate profile/account and permission-gate UI.
