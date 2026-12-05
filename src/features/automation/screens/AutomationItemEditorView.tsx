@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
-import { playWheelTickSound, warmUpAudio } from "../../../services/soundEffects";
+import { playWheelTickSound, warmUpAudio } from "../../../shared/services/soundEffects";
 import type { AutomationItem } from "../../../types/reminder";
 import { SwipeDeleteButton } from "../../../shared/components/SwipeDeleteButton";
 import { TimePickerField } from "../../../shared/inputs/TimePickerField";

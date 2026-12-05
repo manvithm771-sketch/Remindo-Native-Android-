@@ -1,6 +1,6 @@
 import { AlarmClock, ListTodo } from "lucide-react";
 import type { TabId } from "../../types/reminder";
-import { playNavTabSound } from "../../services/soundEffects";
+import { playNavTabSound } from "../services/soundEffects";
 
 interface BottomNavProps {
   selectedTab: TabId;

@@ -4,7 +4,7 @@ import { formatAutomationDaysLabel } from "../../../services/storage";
 import {
   fetchDetailedWeather,
   type DetailedWeather,
-} from "../../../services/weather";
+} from "../services/weather";
 import type { AutomationItem, WeatherSettings } from "../../../types/reminder";
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 
