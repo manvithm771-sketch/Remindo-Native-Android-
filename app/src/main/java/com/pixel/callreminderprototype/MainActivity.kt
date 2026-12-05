@@ -53,13 +53,13 @@ import org.json.JSONObject
  */
 class MainActivity : Activity() {
     private lateinit var webView: WebView
-    private lateinit var rootLayout: FrameLayout
-    private lateinit var telecom: TelecomManager
-    private lateinit var accountHandle: PhoneAccountHandle
+    internal lateinit var rootLayout: FrameLayout
+    internal lateinit var telecom: TelecomManager
+    internal lateinit var accountHandle: PhoneAccountHandle
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
-    private var waitingForCityPermission = false
+    internal var waitingForCityPermission = false
     private val fileChooserRequest = 7401
-    private val webSpeechCoordinator by lazy { WebSpeechCoordinator(this) { if (::webView.isInitialized) webView else null } }
+    internal val webSpeechCoordinator by lazy { WebSpeechCoordinator(this) { if (::webView.isInitialized) webView else null } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        webView = RemindoWebViewFactory.create(this, RemindoBridge()) { callback, params ->
+        webView = RemindoWebViewFactory.create(this, RemindoJavascriptBridge(this)) { callback, params ->
             showFileChooser(callback, params)
         }
         rootLayout = FrameLayout(this)
@@ -200,11 +200,11 @@ class MainActivity : Activity() {
 
     private val cityLocationCoordinator by lazy { CityLocationCoordinator(this) { if (::webView.isInitialized) webView else null } }
 
-    private fun dispatchCityError(message: String) = cityLocationCoordinator.dispatchError(message)
+    internal fun dispatchCityError(message: String) = cityLocationCoordinator.dispatchError(message)
 
-    private fun fetchCurrentCity() = cityLocationCoordinator.fetchCurrentCity()
+    internal fun fetchCurrentCity() = cityLocationCoordinator.fetchCurrentCity()
 
-    private fun notifyPermissionStatusChanged() {
+    internal fun notifyPermissionStatusChanged() {
         if (!::webView.isInitialized) return
         webView.post {
             webView.evaluateJavascript("window.dispatchEvent(new Event('remindo-permissions-updated'))", null)
@@ -237,334 +237,18 @@ class MainActivity : Activity() {
     }
 
 
+    internal val permissionCoordinator by lazy {
+        PermissionCoordinator(this, telecom, accountHandle) { notifyPermissionStatusChanged() }
+    }
+
     private val telecomAccountCoordinator by lazy { TelecomAccountCoordinator(this, telecom, accountHandle) }
 
-    private fun registerAccount(openSettings: Boolean) = telecomAccountCoordinator.registerAccount(openSettings)
+    internal fun registerAccount(openSettings: Boolean) = telecomAccountCoordinator.registerAccount(openSettings)
 
     private fun openCallingAccountsSettings() = telecomAccountCoordinator.openCallingAccountsSettings()
 
-    private fun requestReminderCall(title: String, message: String): Boolean =
+    internal fun requestReminderCall(title: String, message: String): Boolean =
         telecomAccountCoordinator.requestReminderCall(title, message)
 
-    inner class RemindoBridge {
-        @JavascriptInterface
-        fun requestCityLocation(): Boolean {
-            runOnUiThread {
-                val coarse = android.Manifest.permission.ACCESS_COARSE_LOCATION
-                val hasLocationPermission =
-                    checkSelfPermission(coarse) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (hasLocationPermission) {
-                    fetchCurrentCity()
-                } else {
-                    waitingForCityPermission = true
-                    requestPermissions(arrayOf(coarse), 915)
-                }
-            }
-            return true
-        }
 
-
-        @JavascriptInterface
-        fun setStatusBarBackground(colorHex: String) {
-            val value = colorHex.trim()
-            if (!Regex("^#[0-9A-Fa-f]{6}$").matches(value)) return
-            val color = try { android.graphics.Color.parseColor(value) } catch (_: Exception) { return }
-            runOnUiThread {
-                if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(color)
-                window.statusBarColor = color
-                WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-                    android.graphics.Color.luminance(color) > 0.5f
-            }
-        }
-
-        private val permissionCoordinator by lazy {
-            PermissionCoordinator(this@MainActivity, telecom, accountHandle) { notifyPermissionStatusChanged() }
-        }
-
-        @JavascriptInterface
-        fun getRequiredPermissionStatus(): String = permissionCoordinator.getRequiredPermissionStatus()
-
-        @JavascriptInterface
-        fun requestNotificationPermission(): Boolean = permissionCoordinator.requestNotificationPermission()
-
-        @JavascriptInterface
-        fun requestPhoneStatePermission(): Boolean = permissionCoordinator.requestPhoneStatePermission()
-
-        @JavascriptInterface
-        fun openExactAlarmPermissionSettings(): Boolean = permissionCoordinator.openExactAlarmPermissionSettings()
-
-        @JavascriptInterface
-        fun openCallingAccountSetup(): Boolean {
-            runOnUiThread { registerAccount(openSettings = true) }
-            return true
-        }
-
-        @JavascriptInterface
-        fun getInstallIdentity(): String {
-            val identity = InstallIdentity.get(this@MainActivity)
-            return JSONObject()
-                .put("installationId", identity.installationId)
-                .put("firstInstalledAt", identity.firstInstalledAt)
-                .put("appVersion", identity.appVersion)
-                .put("storageScope", "this-device-installation")
-                .toString()
-        }
-
-        @JavascriptInterface
-        fun getReminders(): String = JSONArray().also { array ->
-            ReminderStore.all(this@MainActivity).forEach { item ->
-                array.put(JSONObject().apply {
-                    put("id", item.id); put("title", item.title); put("timeMillis", item.timeMillis)
-                    if (item.startAt != null) put("startAt", item.startAt)
-                    put("language", item.language); put("repeat", item.repeat); put("enabled", item.enabled)
-                    put("description", item.description)
-                    if (item.completedOccurrenceAt != null) put("completedOccurrenceAt", item.completedOccurrenceAt)
-                    put("hiddenFromHome", item.hiddenFromHome)
-                })
-            }
-        }.toString()
-
-        @JavascriptInterface
-        fun replaceReminders(raw: String): String {
-            return try {
-                val old = ReminderStore.all(this@MainActivity)
-                val parsed = JSONArray(raw)
-                val next = mutableListOf<ReminderItem>()
-                for (i in 0 until parsed.length()) {
-                    val o = parsed.getJSONObject(i)
-                    next.add(ReminderItem(
-                        id = o.optString("id"),
-                        title = o.optString("title"),
-                        timeMillis = o.optLong("timeMillis"),
-                        language = o.optString("language", "en"),
-                        repeat = o.optString("repeat", "None"),
-                        enabled = o.optBoolean("enabled", true),
-                        description = o.optString("description", ""),
-                        completedOccurrenceAt = if (o.has("completedOccurrenceAt") && !o.isNull("completedOccurrenceAt")) o.optLong("completedOccurrenceAt") else null,
-                        hiddenFromHome = o.optBoolean("hiddenFromHome", false),
-                        startAt = if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
-                    ))
-                }
-                ReminderStore.saveAll(this@MainActivity, next)
-                old.filter { previous -> next.none { it.id == previous.id && it.enabled } }
-                    .forEach { ReminderStore.cancel(this@MainActivity, it.id) }
-                next.filter { it.enabled }.forEach { ReminderStore.schedule(this@MainActivity, it) }
-                getReminders()
-            } catch (error: Exception) {
-                JSONObject().put("error", error.message ?: "Unable to save reminders").toString()
-            }
-        }
-
-        @JavascriptInterface
-        fun getTodos(): String = JSONArray().also { array ->
-            TodoStore.all(this@MainActivity).forEach { item ->
-                array.put(JSONObject().apply {
-                    put("id", item.id)
-                    put("title", item.title)
-                    put("completed", item.completed)
-                    put("createdAt", item.createdAt)
-                    if (item.dueAt != null) put("dueAt", item.dueAt)
-                    put("missed", item.missed)
-                })
-            }
-        }.toString()
-
-        @JavascriptInterface
-        fun replaceTodos(raw: String): String {
-            return try {
-                val parsed = JSONArray(raw)
-                val normalized = mutableListOf<TodoItem>()
-                for (i in 0 until parsed.length()) {
-                    val item = parsed.getJSONObject(i)
-                    val id = item.optString("id").trim()
-                    val title = item.optString("title").trim()
-                    if (id.isNotBlank() && title.isNotBlank()) {
-                        normalized.add(
-                            TodoItem(
-                                id = id,
-                                title = title,
-                                completed = item.optBoolean("completed", false),
-                                createdAt = item.optLong("createdAt", System.currentTimeMillis()),
-                                dueAt = if (item.has("dueAt") && !item.isNull("dueAt")) item.optLong("dueAt") else null,
-                                missed = item.optBoolean("missed", false)
-                            )
-                        )
-                    }
-                }
-                TodoStore.saveAll(this@MainActivity, normalized)
-                getTodos()
-            } catch (error: Exception) {
-                JSONObject().put("error", error.message ?: "Unable to save tasks").toString()
-            }
-        }
-
-        @JavascriptInterface
-        fun getAutomations(): String = JSONArray().also { array ->
-            AutomationStore.all(this@MainActivity).forEach { item ->
-                array.put(JSONObject().apply {
-                    put("id", item.id); put("type", item.type); put("title", item.title)
-                    put("city", item.city); put("hour", item.hour); put("minute", item.minute)
-                    put("language", item.language); put("enabled", item.enabled)
-                    put("category", item.category); put("subtitle", item.subtitle)
-                    put("mealTiming", item.mealTiming)
-                    put("days", JSONArray(item.days))
-                    if (item.startAt != null) put("startAt", item.startAt)
-                })
-            }
-        }.toString()
-
-        @JavascriptInterface
-        fun replaceAutomations(raw: String): String {
-            return try {
-                val old = AutomationStore.all(this@MainActivity)
-                val parsed = JSONArray(raw)
-                val next = mutableListOf<AutomationItem>()
-                for (i in 0 until parsed.length()) {
-                    val o = parsed.getJSONObject(i)
-                    val days = mutableListOf<Int>()
-                    val dayArray = o.optJSONArray("days")
-                    if (dayArray != null) for (j in 0 until dayArray.length()) {
-                        val day = dayArray.optInt(j, -1)
-                        if (day in 0..6 && day !in days) days.add(day)
-                    }
-                    next.add(AutomationItem(
-                        id = o.optString("id"), type = o.optString("type", AutomationStore.TYPE_REMINDER),
-                        title = o.optString("title"), city = o.optString("city"),
-                        hour = o.optInt("hour", 8).coerceIn(0, 23),
-                        minute = o.optInt("minute", 0).coerceIn(0, 59),
-                        language = o.optString("language", "en"), enabled = o.optBoolean("enabled", true),
-                        category = o.optString("category", "auto"),
-                        subtitle = o.optString("subtitle", ""),
-                        mealTiming = o.optString("mealTiming", ""),
-                        days = days,
-                        startAt = if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
-                    ))
-                }
-                old.forEach { previous ->
-                    if (next.none { it.id == previous.id }) AutomationStore.delete(this@MainActivity, previous.id)
-                }
-                next.forEach { AutomationStore.save(this@MainActivity, it) }
-                getAutomations()
-            } catch (error: Exception) {
-                JSONObject().put("error", error.message ?: "Unable to save automations").toString()
-            }
-        }
-
-        @JavascriptInterface
-        fun getWeatherSettings(): String = WeatherSettingsStore.read(this@MainActivity).toJson().toString()
-
-        @JavascriptInterface
-        fun saveWeatherSettings(raw: String): String {
-            return try {
-                val o = JSONObject(raw)
-                val city = o.optString("city", "").trim()
-                val language = o.optString("language", "en")
-                val enabled = o.optBoolean("enabled", false)
-                WeatherSettingsStore.save(this@MainActivity, city, language, enabled)
-                if (enabled && city.isNotBlank()) WeatherAlarmScheduler.scheduleNext(this@MainActivity)
-                else WeatherAlarmScheduler.cancelScheduled(this@MainActivity)
-                getWeatherSettings()
-            } catch (error: Exception) {
-                JSONObject().put("error", error.message ?: "Unable to save weather settings").toString()
-            }
-        }
-
-        @SuppressLint("MissingPermission")
-        @JavascriptInterface
-        fun isCallingAccountEnabled(): Boolean {
-            return try {
-                telecom.callCapablePhoneAccounts.contains(accountHandle)
-            } catch (_: SecurityException) {
-                // Some Android builds restrict this Telecom status query.
-                // Treat unavailable Telecom status as not enabled.
-                false
-            } catch (_: Exception) {
-                false
-            }
-        }
-
-        @JavascriptInterface
-        fun speakText(text: String, rate: Float, pitch: Float, utteranceId: String): Boolean =
-            webSpeechCoordinator.speakText(text, rate, pitch, utteranceId)
-
-        @JavascriptInterface
-        fun stopSpeech() = webSpeechCoordinator.stop()
-
-        @JavascriptInterface
-        fun requestIncomingCall(title: String, spokenMessage: String): Boolean =
-            requestReminderCall(title, spokenMessage)
-
-        @JavascriptInterface
-        fun testWeatherCall(city: String): Boolean {
-            val trimmed = city.trim()
-            if (trimmed.isBlank()) return false
-            WeatherAlarmReceiver.fetchAndCall(this@MainActivity, trimmed, "en")
-            return true
-        }
-
-        @JavascriptInterface
-        fun getUserAccount(): String {
-            // Migrate the previous SharedPreferences account exactly once.
-            if (!DurableJsonStore.exists(this@MainActivity, "user-account")) {
-                val legacy = getSharedPreferences("call_reminder_user_account", MODE_PRIVATE)
-                val firstName = legacy.getString("first_name", "") ?: ""
-                val phoneNumber = legacy.getString("phone_number", "") ?: ""
-                val email = legacy.getString("email", "") ?: ""
-                if (firstName.isNotBlank() && phoneNumber.isNotBlank() && email.isNotBlank()) {
-                    val migrated = JSONObject()
-                        .put("firstName", firstName.trim())
-                        .put("phoneNumber", phoneNumber.trim())
-                        .put("email", email.trim().lowercase(Locale.ROOT))
-                        .put("createdAt", legacy.getLong("created_at", System.currentTimeMillis()))
-                    DurableJsonStore.write(this@MainActivity, "user-account", migrated.toString())
-                }
-            }
-
-            val raw = DurableJsonStore.read(this@MainActivity, "user-account", "")
-            if (raw.isBlank()) return ""
-            return try {
-                val account = JSONObject(raw)
-                val firstName = account.optString("firstName", "").trim()
-                val phoneNumber = account.optString("phoneNumber", "").trim()
-                val email = account.optString("email", "").trim().lowercase(Locale.ROOT)
-                val city = account.optString("city", "").trim()
-                if (firstName.isBlank() || phoneNumber.isBlank() || email.isBlank()) return ""
-                JSONObject()
-                    .put("firstName", firstName)
-                    .put("phoneNumber", phoneNumber)
-                    .put("email", email)
-                    .put("city", city)
-                    .put("createdAt", account.optLong("createdAt", System.currentTimeMillis()))
-                    .toString()
-            } catch (_: Exception) {
-                ""
-            }
-        }
-
-        @JavascriptInterface
-        fun saveUserAccount(raw: String): String {
-            return try {
-                val o = JSONObject(raw)
-                val firstName = o.optString("firstName", "").trim()
-                val phoneNumber = o.optString("phoneNumber", "").trim()
-                val email = o.optString("email", "").trim().lowercase(Locale.ROOT)
-                val city = o.optString("city", "").trim()
-                require(firstName.isNotBlank() && phoneNumber.isNotBlank() && email.isNotBlank() && city.isNotBlank()) {
-                    "Name, phone number, email and city are required"
-                }
-                val createdAt = o.optLong("createdAt", System.currentTimeMillis())
-                val account = JSONObject()
-                    .put("firstName", firstName)
-                    .put("phoneNumber", phoneNumber)
-                    .put("email", email)
-                    .put("city", city)
-                    .put("createdAt", createdAt)
-                // AtomicFile + fsync: do not report account creation until committed.
-                DurableJsonStore.write(this@MainActivity, "user-account", account.toString())
-                getUserAccount()
-            } catch (error: Exception) {
-                JSONObject().put("error", error.message ?: "Unable to save user account").toString()
-            }
-        }
-    }
 }
