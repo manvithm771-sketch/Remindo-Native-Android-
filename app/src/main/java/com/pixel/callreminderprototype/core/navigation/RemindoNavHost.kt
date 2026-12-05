@@ -1,6 +1,8 @@
 package com.pixel.callreminderprototype.core.navigation
 
 import android.net.Uri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -53,6 +56,11 @@ import com.pixel.callreminderprototype.features.profile.presentation.AccountSetu
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
+import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionsScreen
+import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingViewModel
+import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingFeatureEvent
+import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionAction
+import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionController
 
 /** Owns the native destination graph for migrated features. */
 @Composable
@@ -277,7 +285,8 @@ fun RemindoNavHost(
             val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
             ProfileScreen(
                 viewModel = profileViewModel,
-                onOpenAccountSetup = { navController.navigate(RemindoDestination.AccountSetup.route) }
+                onOpenAccountSetup = { navController.navigate(RemindoDestination.AccountSetup.route) },
+                onOpenPermissions = { navController.navigate(RemindoDestination.OnboardingPermissions.route) }
             )
         }
 
@@ -294,6 +303,49 @@ fun RemindoNavHost(
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }
             )
+        }
+
+        composable(RemindoDestination.OnboardingPermissions.route) {
+            val activity = remember(context) { NativeOnboardingPermissionController.findActivity(context) }
+            if (activity == null) {
+                Text("Unable to access Android permission settings from this screen.")
+            } else {
+                val controller = remember(activity) { NativeOnboardingPermissionController(activity) }
+                val onboardingViewModel: OnboardingViewModel = viewModel()
+                val lifecycleOwner = LocalLifecycleOwner.current
+
+                androidx.compose.runtime.DisposableEffect(lifecycleOwner, controller) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            onboardingViewModel.updatePermissionStatus(controller.readStatus())
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                }
+
+                LaunchedEffect(onboardingViewModel, controller) {
+                    onboardingViewModel.updatePermissionStatus(controller.readStatus())
+                    onboardingViewModel.uiEvents.collect { event ->
+                        when (event) {
+                            is OnboardingFeatureEvent.PerformPermissionAction -> {
+                                when (event.action) {
+                                    OnboardingPermissionAction.RequestNotifications -> controller.requestNotifications()
+                                    OnboardingPermissionAction.RequestPhoneState -> controller.requestPhoneState()
+                                    OnboardingPermissionAction.OpenExactAlarmSettings -> controller.openExactAlarmSettings()
+                                    OnboardingPermissionAction.OpenCallingAccountSettings -> controller.openCallingAccountSettings()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                OnboardingPermissionsScreen(
+                    viewModel = onboardingViewModel,
+                    onBack = { navController.popBackStack() },
+                    onContinue = { navController.popBackStack() }
+                )
+            }
         }
 
         RemindoDestination.all
