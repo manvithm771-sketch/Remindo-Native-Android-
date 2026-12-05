@@ -107,3 +107,8 @@ MainActivity remains the Android host and lifecycle owner. It still owns Activit
 ### Device verification
 
 The user previously device-tested Phase 2.9 Batch 1. The extracted bridge, permissions, location, Web Speech and Telecom account paths still require a fresh device regression test. Do not mark Phase 2.9 fully signed off until the latest HEAD builds and the user confirms the regression checklist.
+
+
+## Superseding final CI update (2026-12-05)
+
+The additional Phase 2.10 cleanups were included in the successful latest-source Actions build. Run `47501416103` built commit `6c4acc68d7fecd25a59b4e78e53f30e9cb264e16` and uploaded `Remindo-debug-apk`. The only later commits on this branch update documentation; no application source changed after the successful build. Phase 2.9 source and CI gates are complete. Physical-device regression remains required before final acceptance.
