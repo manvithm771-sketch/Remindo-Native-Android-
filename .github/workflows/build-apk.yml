@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - ".github/workflows/build-apk.yml"
+      - "gradlew"
+      - "gradlew.bat"
       - "**/*.gradle"
       - "**/*.gradle.kts"
       - "gradle.properties"
@@ -25,6 +27,8 @@ on:
       - main
     paths:
       - ".github/workflows/build-apk.yml"
+      - "gradlew"
+      - "gradlew.bat"
       - "**/*.gradle"
       - "**/*.gradle.kts"
       - "gradle.properties"
@@ -80,6 +84,21 @@ jobs:
 
       - name: Install Android SDK components
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      # One-time bootstrap: generate the official wrapper with the pinned Gradle
+      # distribution, verify its published JAR checksum, then commit it to this branch.
+      - name: Generate and commit Gradle 8.9 Wrapper (one-time bootstrap)
+        if: ${{ github.event_name == 'workflow_dispatch' && hashFiles('gradle/wrapper/gradle-wrapper.jar') == '' }}
+        run: |
+          gradle wrapper --gradle-version 8.9 --distribution-type bin --gradle-distribution-sha256-sum d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
+          echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add verified Gradle 8.9 wrapper"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace assembleDebug

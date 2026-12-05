@@ -438,7 +438,7 @@ This phase is split into independently reviewable changes. Keep generated WebVie
 | 13.2 | Remove only the 14 tracked Gradle cache files under .gradle/ | Committed; fresh APK verification pending |
 | 13.3 | Make Gradle WebView asset packaging deterministic using `Sync` | Implemented; clean APK and device verification pending |
 | 13.4 | Align push and pull-request workflow path filters | Complete; source verified; trigger behaviour awaits a matching PR test |
-| 13.5 | Evaluate and add a pinned Gradle wrapper if validated | Not started |
+| 13.5 | Generate and verify official Gradle 8.9 Wrapper, then switch CI to `./gradlew` | Bootstrap step committed; wrapper generation and APK verification pending |
 
 Batch 13.2 removes generated local Gradle state only. It does not remove app/src/main/assets/www/, alter the Gradle build scripts, or change application behaviour. The required next gate is a successful APK build from the updated branch.
 
@@ -449,3 +449,10 @@ Batch 13.4 changes only the pull-request path filter in `.github/workflows/build
 ### Batch 13.3 — Deterministic WebView asset packaging
 
 Changed `copyReactWebApp` from Gradle `Copy` to `Sync`, preserving its task name, `dist/` source, `app/src/main/assets/www/` destination and `preBuild` dependency. This ensures the Android assets directory is synchronised to the latest Vite output and stale hashed bundles are removed during builds. No WebView path, application source, UI, business logic, dependencies or workflow commands changed. Generated assets remain tracked until the clean APK and device checks pass.
+
+
+### Batch 13.5 — Gradle Wrapper bootstrap
+
+The build workflow contains a one-time `workflow_dispatch` bootstrap step. It runs the official Gradle 8.9 `wrapper` task, supplies the official distribution SHA-256, verifies the generated wrapper JAR against Gradle's published wrapper-JAR SHA-256, and commits the four wrapper files to the selected branch. The current APK build continues using the installed Gradle 8.9 during this bootstrap run. After the user runs this workflow, verify the committed files and checksum, then remove the temporary bootstrap step and change the build command to `./gradlew`. Root path filters now include `gradlew` and `gradlew.bat`.
+
+Compatibility basis: Android Gradle Plugin 8.7 requires Gradle 8.9; this project uses AGP 8.7.3. The Kotlin plugin remains unchanged at 2.0.21.

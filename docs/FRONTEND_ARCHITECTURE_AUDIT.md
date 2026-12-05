@@ -74,3 +74,10 @@ The pull-request trigger now includes `public/**`, matching the push trigger. Th
 The Gradle frontend task keeps its existing name, `copyReactWebApp`, and its existing source (`dist/`), destination (`app/src/main/assets/www/`) and `preBuild` dependency. Its task type is now Gradle `Sync` instead of `Copy`. `Sync` copies the current Vite build and removes destination files that are not present in the current `dist/`, preventing stale hashed JS/CSS bundles from accumulating across builds. The React/Vite build order and WebView asset URL remain unchanged.
 
 Generated WebView assets remain tracked in Git during this validation stage. This change does not delete tracked asset files directly or change `.gitignore`. A successful clean APK build and physical-device checks of HTML, JS, CSS, images and offline loading are required before deciding whether generated assets should remain tracked or be untracked.
+
+
+## Batch 13.5 — Gradle Wrapper bootstrap stage
+
+The repository does not yet contain wrapper files. To avoid manually fabricating the executable wrapper JAR, the build workflow now has a one-time manual-dispatch bootstrap step. It uses the already configured Gradle 8.9 installation to run the official `wrapper` task, pins the official Gradle 8.9 binary distribution and its published SHA-256, verifies the generated wrapper JAR against Gradle's published 8.9 wrapper-JAR SHA-256, and commits the generated wrapper files to the selected working branch. The existing APK build in that same run continues using the installed Gradle 8.9; switching the build command to `./gradlew` is a separate follow-up after the wrapper commit is verified.
+
+The wrapper launchers are also included in both push and pull-request path filters. This is an intentionally temporary bootstrap mechanism; remove it after the wrapper has been committed and switch CI to `./gradlew`.
