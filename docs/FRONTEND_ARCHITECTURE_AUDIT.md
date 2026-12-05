@@ -26,7 +26,7 @@ Batch 12 found that `src/shared/services/soundEffects.ts` still imported `TabId`
 | `.gitignore` added in Batch 13.1 | Root ignore file now excludes Gradle caches/build output, Android local/native intermediates, Node/Vite output, IDE metadata, local environment files and logs | New local generated files are less likely to enter source history; previously tracked files remain tracked until explicitly removed | Batch 13.2 will remove only verified tracked Gradle cache files after build verification |
 | Gradle cache cleanup completed in Batch 13.2 | The 14 tracked files under `.gradle/` were removed from Git; `.gitignore` excludes `.gradle/` and `**/.gradle/` | Gradle now regenerates local cache state on each clean environment; no machine-specific cache is part of source history | Verify fresh CI build after removal; retain ignore rule |
 | Generated WebView bundle is tracked | `app/src/main/assets/www/**` includes hashed JS/CSS output | Source and generated artifacts can drift | Decide whether to keep generated assets committed; verify clean build and packaging before changing policy |
-| Asset copy does not clean destination | `app/build.gradle.kts` uses Gradle `Copy` from `dist` into Android assets | Old hashed bundles may remain after newer builds | Replace with deterministic sync/clean strategy in a separately tested change |
+| Deterministic asset sync implemented in Batch 13.3 | `app/build.gradle.kts` now uses Gradle `Sync` from `dist` into Android assets | Stale files in the destination are removed during the build; source assets must still be present in `dist` | Verify APK packaging and runtime resource loading on a clean build; keep generated assets tracked for now |
 | Pull-request path filter now includes public assets | Batch 13.4 adds `public/**` to the pull-request filter, matching the push filter | Public-asset-only PRs now match the configured path filter | Verify trigger behaviour with a PR that changes only a public asset |
 | No Gradle wrapper | No `gradlew` or `gradle/wrapper/` files in tree | Local/CI Gradle version depends on environment setup | Consider adding wrapper with a pinned compatible Gradle version after validating current AGP setup |
 | Legacy project identifiers remain | Root project name and Android namespace/applicationId retain CallReminderPrototype/callreminderprototype identifiers | Renaming could affect install identity and integrations | Preserve until a deliberate migration decision; not a cosmetic cleanup |
@@ -34,7 +34,7 @@ Batch 12 found that `src/shared/services/soundEffects.ts` still imported `TabId`
 
 ## Android frontend packaging boundary
 
-The APK currently packages a Vite-built React application in `app/src/main/assets/www/`. Gradle's `preBuild` depends on the frontend-copy task. The React source remains authoritative; bundled files are generated output. Keep this boundary intact until the native Compose replacement is complete and tested.
+The APK currently packages a Vite-built React application in `app/src/main/assets/www/`. Gradle's `preBuild` depends on the frontend asset sync task. The React source remains authoritative; bundled files are generated output. Keep this boundary intact until the native Compose replacement is complete and tested.
 
 ## Batch 13.1 — Ignore rules
 
@@ -67,3 +67,10 @@ Acceptance gate: run the APK workflow from this commit to prove the build succee
 ## Batch 13.4 — Align workflow path filters
 
 The pull-request trigger now includes `public/**`, matching the push trigger. This closes the prior gap where a pull request changing only public assets could be skipped by the APK workflow. No build commands, dependencies, Android source, or application behaviour changed. A manual workflow run validates the build but does not prove path-filter matching; trigger behaviour requires a PR whose changed files are limited to `public/**`.
+
+
+## Batch 13.3 — Deterministic WebView asset packaging
+
+The Gradle frontend task keeps its existing name, `copyReactWebApp`, and its existing source (`dist/`), destination (`app/src/main/assets/www/`) and `preBuild` dependency. Its task type is now Gradle `Sync` instead of `Copy`. `Sync` copies the current Vite build and removes destination files that are not present in the current `dist/`, preventing stale hashed JS/CSS bundles from accumulating across builds. The React/Vite build order and WebView asset URL remain unchanged.
+
+Generated WebView assets remain tracked in Git during this validation stage. This change does not delete tracked asset files directly or change `.gitignore`. A successful clean APK build and physical-device checks of HTML, JS, CSS, images and offline loading are required before deciding whether generated assets should remain tracked or be untracked.
