@@ -165,3 +165,10 @@ The inventory above is a historical audit snapshot from its recorded HEAD. The f
 Source checks also confirm permission request codes `913`, `914`, `915`, file chooser code `7401`, Telecom account ID `call_reminder_managed_account`, and the district-first city fallback remain in source. The original repository and destination `main` branch were not modified.
 
 **Current verification status:** source-level inspection only. No successful fresh APK build or post-extraction device test has been recorded. The GitHub Actions workflow is configured to build automatically on `main` pushes, while this working branch requires manual workflow dispatch. Phase 2.9 implementation is present, but Phase 2.9/2.10 sign-off remains pending until the manual APK build and the device regression checklist pass.
+
+
+## CI bootstrap correction (2026-12-05)
+
+Inspection of workflow run `47497895838` (for the older commit `71cd5c994c07e2946ad97c081aa38743edaeae28`) showed that the React frontend build succeeded. The job failed in the Gradle wrapper bootstrap step because it attempted to push generated wrapper files to the working branch and GitHub rejected the push as non-fast-forward while the branch had advanced. The Android compile task was skipped; this run did not test the new Kotlin extraction.
+
+The workflow was corrected in commit `899f939807af10592c6ef50faedb33ac90b6d034`: the pinned Gradle 8.9 wrapper is now generated and checksum-verified only inside the ephemeral Actions runner, with no git commit or push. The build then runs through `./gradlew --no-daemon --stacktrace assembleDebug`. This removes the workflow's branch-mutation race. A new manual `workflow_dispatch` run on `native-architecture-foundation` is still required to establish whether the current Kotlin source compiles and to produce the APK.
