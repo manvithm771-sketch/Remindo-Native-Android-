@@ -4,8 +4,8 @@ import {
   MOTIVATION_QUOTES,
   pickNextQuoteIndex,
 } from "../data/motivationQuotes";
-import type { TodoItem } from "../types/reminder";
-import { TodoTaskCard } from "./TodoTaskCard";
+import type { TodoItem } from "../../../types/reminder";
+import { TodoTaskCard } from "../components/TodoTaskCard";
 
 interface TodoListViewProps {
   todos: TodoItem[];

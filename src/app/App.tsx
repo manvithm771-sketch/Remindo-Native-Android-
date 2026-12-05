@@ -28,10 +28,10 @@ import { AutomationEditorView } from "../features/automation/screens/AutomationE
 import { AutomationItemEditorView } from "../features/automation/screens/AutomationItemEditorView";
 import { WeatherReportView } from "../components/WeatherReportView";
 import { AddWeatherView } from "../components/AddWeatherView";
-import { TodoListView } from "../components/TodoListView";
-import { TodoEditorView } from "../components/TodoEditorView";
-import { TodoCalendarView } from "../components/TodoCalendarView";
-import { TodoProgressView } from "../components/TodoProgressView";
+import { TodoListView } from "../features/todo/screens/TodoListView";
+import { TodoEditorView } from "../features/todo/screens/TodoEditorView";
+import { TodoCalendarView } from "../features/todo/screens/TodoCalendarView";
+import { TodoProgressView } from "../features/todo/screens/TodoProgressView";
 import { IncomingCallOverlay } from "../components/IncomingCallOverlay";
 import { OnboardingAccountView } from "../components/OnboardingAccountView";
 import { UserAccountStore } from "../services/storage";

@@ -1,7 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
-import type { TodoItem } from "../types/reminder";
-import { TodoTaskCard, type TodoCardStatus } from "./TodoTaskCard";
+import type { TodoItem } from "../../../types/reminder";
+import { TodoTaskCard, type TodoCardStatus } from "../components/TodoTaskCard";
 
 interface TodoProgressViewProps {
   todos: TodoItem[];
