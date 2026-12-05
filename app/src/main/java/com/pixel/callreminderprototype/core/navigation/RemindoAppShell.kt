@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -140,6 +141,15 @@ private fun TodoBottomNavigation(
                 onSelect = onSelect
             ) {
                 Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(23.dp))
+            }
+            TodoNavigationItem(
+                modifier = Modifier.weight(1f),
+                label = "Profile",
+                destination = RemindoDestination.Profile,
+                selected = false,
+                onSelect = onSelect
+            ) {
+                Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(23.dp))
             }
         }
     }
