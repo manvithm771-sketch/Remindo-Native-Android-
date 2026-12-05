@@ -17,7 +17,7 @@ import {
   type RequiredPermissionStatus,
 } from "../services/storage";
 import { useCallScheduler } from "../hooks/useCallScheduler";
-import { BottomNav } from "../components/BottomNav";
+import { BottomNav } from "../shared/navigation/BottomNav";
 import { ReminderHomeView } from "../features/reminders/screens/ReminderHomeView";
 import { RemindersCalendarView } from "../features/reminders/screens/RemindersCalendarView";
 import { RemindersListView } from "../features/reminders/screens/RemindersListView";
@@ -32,7 +32,7 @@ import { TodoListView } from "../features/todo/screens/TodoListView";
 import { TodoEditorView } from "../features/todo/screens/TodoEditorView";
 import { TodoCalendarView } from "../features/todo/screens/TodoCalendarView";
 import { TodoProgressView } from "../features/todo/screens/TodoProgressView";
-import { IncomingCallOverlay } from "../components/IncomingCallOverlay";
+import { IncomingCallOverlay } from "../shared/components/IncomingCallOverlay";
 import { OnboardingAccountView } from "../features/onboarding/screens/OnboardingAccountView";
 import { UserAccountStore } from "../services/storage";
 import { PermissionsOnboardingView } from "../features/onboarding/screens/PermissionsOnboardingView";
