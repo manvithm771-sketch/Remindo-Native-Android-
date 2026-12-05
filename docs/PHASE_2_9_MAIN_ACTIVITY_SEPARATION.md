@@ -83,3 +83,27 @@ Every batch requires source-level checks and a focused diff review. Run the APK 
 All six planned responsibility areas now have implementation in place: WebView factory (Batch 1), standalone JavaScript bridge (Batch 2), permission coordinator (Batch 3), location coordinator (Batch 4), Web Speech coordinator (Batch 5), and Telecom account coordinator (Batch 6). Source-level contract scans confirm the 23 bridge method names and request codes `913`, `914`, `915`, and `7401` remain present, along with the Telecom account ID and district-first geocoder fallback.
 
 This is an implementation checkpoint, not final sign-off. The current branch is not covered by the workflow's automatic `push` trigger (it is configured for `main`); use the workflow's manual dispatch on this branch to build the APK. Device verification is still required for permissions, city detection, Web Speech, Telecom incoming calls, file chooser, existing reminders, automations and to-do data. Do not merge or declare the phase complete until build and device tests pass.
+
+
+## Final implementation and CI checkpoint (2026-12-05)
+
+The six planned responsibility areas are implemented on `native-architecture-foundation`:
+
+- `platform/webview/RemindoWebViewFactory.kt` owns WebView construction, settings, asset loading, navigation and JavaScript interface registration.
+- `RemindoJavascriptBridge.kt` is a standalone top-level bridge with the original 23 annotated methods.
+- `platform/permission/PermissionCoordinator.kt` owns permission status serialization, permission prompts and settings navigation.
+- `platform/location/CityLocationCoordinator.kt` owns location lookup, reverse geocoding and city/error events.
+- `platform/tts/WebSpeechCoordinator.kt` owns Web Speech TTS initialization, voice selection, utterance callbacks, queueing and shutdown.
+- `platform/telecom/TelecomAccountCoordinator.kt` owns PhoneAccount registration, settings navigation and incoming-call request dispatch.
+
+MainActivity remains the Android host and lifecycle owner. It still owns Activity permission-result callbacks, file chooser Activity result handling, root window/insets, PhoneAccountHandle construction, resume-time alarm rescheduling and the composition of the extracted coordinators. This is intentional for the current hybrid stage; Phase 2 does not claim a Compose/ViewModel architecture.
+
+### Build verification
+
+- A fresh pull-request Actions run for commit `2dea9a2e45204bc08f62c0b4afecd11bd2c012db` completed successfully and uploaded the `Remindo-debug-apk` artifact.
+- The build run exposed and led to correction of two integration defects: the missing `RemindoWebViewFactory` import and the `WeatherAlarmReceiver.onReceive` method being left inside its companion object.
+- Additional Phase 2.10 cleanup subsequently moved automation speech composition into `features/automation/domain/AutomationSpeechMessageFactory.kt` and made the weather alarm scheduler read through `WeatherSettingsStore`. A new Actions run for that newer HEAD is required before those latest edits are considered build-verified.
+
+### Device verification
+
+The user previously device-tested Phase 2.9 Batch 1. The extracted bridge, permissions, location, Web Speech and Telecom account paths still require a fresh device regression test. Do not mark Phase 2.9 fully signed off until the latest HEAD builds and the user confirms the regression checklist.
