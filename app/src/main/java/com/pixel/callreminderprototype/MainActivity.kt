@@ -2,8 +2,8 @@ package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
-import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
+import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.todo.data.TodoStore
@@ -373,42 +373,14 @@ class MainActivity : Activity() {
         runOnUiThread { webSpeechTts?.stop() }
     }
 
-    private fun registerAccount(openSettings: Boolean) {
-        try {
-            val account = PhoneAccount.builder(accountHandle, "Call Reminder - Reminder Alerts")
-                .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
-                .build()
-            telecom.registerPhoneAccount(account)
-            if (openSettings) openCallingAccountsSettings()
-        } catch (error: Exception) {
-            Toast.makeText(this, "Calling account setup error: ${error.message}", Toast.LENGTH_LONG).show()
-        }
-    }
+    private val telecomAccountCoordinator by lazy { TelecomAccountCoordinator(this, telecom, accountHandle) }
 
-    private fun openCallingAccountsSettings() {
-        try {
-            startActivity(Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS))
-        } catch (_: Exception) {
-            Toast.makeText(this, "Open Phone settings and find Calling Accounts.", Toast.LENGTH_LONG).show()
-        }
-    }
+    private fun registerAccount(openSettings: Boolean) = telecomAccountCoordinator.registerAccount(openSettings)
 
-    private fun requestReminderCall(title: String, message: String): Boolean {
-        return try {
-            val extras = ReminderCallContract.createExtras(
-                title = title.ifBlank { "Reminder" },
-                speechLanguage = "en",
-                spokenMessage = message
-            )
-            telecom.addNewIncomingCall(accountHandle, extras)
-            true
-        } catch (error: Exception) {
-            runOnUiThread {
-                Toast.makeText(this, "Could not start reminder call: ${error.message}", Toast.LENGTH_LONG).show()
-            }
-            false
-        }
-    }
+    private fun openCallingAccountsSettings() = telecomAccountCoordinator.openCallingAccountsSettings()
+
+    private fun requestReminderCall(title: String, message: String): Boolean =
+        telecomAccountCoordinator.requestReminderCall(title, message)
 
     inner class RemindoBridge {
         @JavascriptInterface
