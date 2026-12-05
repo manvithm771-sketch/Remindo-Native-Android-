@@ -18,7 +18,8 @@ class ReminderViewModel(
         viewModelScope.launch {
             updateUiState { it.copy(reminders = RemindoUiState.Loading) }
             try {
-                updateUiState { it.copy(reminders = RemindoUiState.Success(repository.getAll())) }
+                val reminders = repository.getAll()
+                updateUiState { it.copy(reminders = RemindoUiState.Success(reminders)) }
             } catch (_: Exception) {
                 updateUiState { it.copy(reminders = RemindoUiState.Error("Unable to load reminders.")) }
                 sendUiEvent(ReminderFeatureEvent.ShowMessage("Unable to load reminders."))
@@ -54,7 +55,8 @@ class ReminderViewModel(
         viewModelScope.launch {
             try {
                 operation()
-                updateUiState { it.copy(reminders = RemindoUiState.Success(repository.getAll())) }
+                val reminders = repository.getAll()
+                updateUiState { it.copy(reminders = RemindoUiState.Success(reminders)) }
                 sendUiEvent(ReminderFeatureEvent.ShowMessage("Reminder updated."))
             } catch (_: Exception) {
                 sendUiEvent(ReminderFeatureEvent.ShowMessage(message))
