@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.features.todo.presentation
 import androidx.lifecycle.viewModelScope
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.core.presentation.state.RemindoViewModel
+import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.todo.domain.repository.TodoRepository
 import kotlinx.coroutines.launch
 
@@ -43,10 +44,12 @@ class TodoViewModel(
     }
 
     fun markCompleted(id: String) {
+        if (!isTaskEligibleForOutcome(id)) return
         mutate("Unable to update task.") { repository.markCompleted(id) }
     }
 
     fun markMissed(id: String) {
+        if (!isTaskEligibleForOutcome(id)) return
         mutate("Unable to update task.") { repository.markMissed(id) }
     }
 
@@ -65,6 +68,18 @@ class TodoViewModel(
 
     fun clearCompleted() {
         mutate("Unable to clear completed tasks.") { repository.clearCompleted() }
+    }
+
+    private fun isTaskEligibleForOutcome(id: String): Boolean {
+        val items = (uiState.value.todos as? RemindoUiState.Success)?.data.orEmpty()
+        val item: TodoItem = items.firstOrNull { it.id == id } ?: return false
+        val taskDay = todoStartOfDay(item.dueAt ?: item.createdAt)
+        val today = todoStartOfDay(System.currentTimeMillis())
+        if (taskDay > today) {
+            emitMessage("This task is not due yet.")
+            return false
+        }
+        return true
     }
 
     private fun mutate(
