@@ -12,6 +12,7 @@ on:
       - phase-3.6-native-reminder-migration
       - phase-3.7-automation-weather-migration
       - phase-3.8.1-profile-domain-repository
+      - phase-3.8.2-profile-persistence-compatibility
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
