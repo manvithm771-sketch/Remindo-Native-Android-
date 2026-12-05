@@ -15,7 +15,7 @@ import {
   WeatherSettingsStore,
   RequiredPermissionsStore,
   type RequiredPermissionStatus,
-} from "../services/storage";
+} from "./services/storage";
 import { useCallScheduler } from "./hooks/useCallScheduler";
 import { BottomNav } from "../shared/navigation/BottomNav";
 import { ReminderHomeView } from "../features/reminders/screens/ReminderHomeView";
@@ -34,7 +34,7 @@ import { TodoCalendarView } from "../features/todo/screens/TodoCalendarView";
 import { TodoProgressView } from "../features/todo/screens/TodoProgressView";
 import { IncomingCallOverlay } from "../shared/components/IncomingCallOverlay";
 import { OnboardingAccountView } from "../features/onboarding/screens/OnboardingAccountView";
-import { UserAccountStore } from "../services/storage";
+import { UserAccountStore } from "./services/storage";
 import { PermissionsOnboardingView } from "../features/onboarding/screens/PermissionsOnboardingView";
 
 function resolveTab(screen: ActiveScreen): TabId {

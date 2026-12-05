@@ -5,7 +5,7 @@ import type {
   TodoItem,
   UserAccount,
   WeatherSettings,
-} from "../types/reminder";
+} from "../../types/reminder";
 
 const REMINDERS_KEY = "pixel_call_reminders_items";
 const AUTOMATIONS_KEY = "pixel_daily_automations_items";

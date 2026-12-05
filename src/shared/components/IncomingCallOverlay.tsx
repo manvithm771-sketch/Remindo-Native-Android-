@@ -6,7 +6,7 @@ import {
   ringtonePlayer,
   speakText,
   stopSpeech,
-} from "../../services/speech";
+} from "../../features/reminders/services/speech";
 
 interface IncomingCallOverlayProps {
   call: IncomingCallPayload;

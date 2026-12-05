@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
-import { formatAutomationDaysLabel } from "../../../services/storage";
+import { formatAutomationDaysLabel } from "../../../app/services/storage";
 import type { AutomationItem } from "../../../types/reminder";
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 

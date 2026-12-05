@@ -5,8 +5,8 @@ import type {
   ReminderItem,
   WeatherSettings,
 } from "../../types/reminder";
-import { advanceOccurrence } from "../../services/storage";
-import { buildWeatherReport } from "../../services/weather";
+import { advanceOccurrence } from "../services/storage";
+import { buildWeatherReport } from "../../features/weather/services/weather";
 
 interface UseCallSchedulerParams {
   reminders: ReminderItem[];

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, MapPin, Pencil, RefreshCw, X } from "lucide-react";
-import { formatAutomationDaysLabel } from "../../../services/storage";
+import { formatAutomationDaysLabel } from "../../../app/services/storage";
 import {
   fetchDetailedWeather,
   type DetailedWeather,
