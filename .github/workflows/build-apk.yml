@@ -10,6 +10,7 @@ on:
       - phase-3.4-viewmodel-ui-state
       - phase-3.5-todo-native-migration
       - phase-3.6-native-reminder-migration
+      - phase-3.7-automation-weather-migration
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
