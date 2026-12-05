@@ -154,7 +154,7 @@ The current implementation is materially better organised than the initial root-
 
 The inventory above is a historical audit snapshot from its recorded HEAD. The following newer implementation is now present on `native-architecture-foundation`:
 
-- `MainActivity.kt` is now 264 lines in the current source snapshot (down from the 921-line audited baseline).
+- `MainActivity.kt` is now 247 lines in the current source snapshot (down from the 921-line audited baseline).
 - The standalone `RemindoJavascriptBridge.kt` contains all 23 JavaScript methods; MainActivity registers it through the unchanged WebView factory. A source scan confirms the method names and method count are unchanged.
 - `platform/permission/PermissionCoordinator.kt` owns permission status serialization and notification/phone-state/exact-alarm settings flows. MainActivity still owns Android permission-result callbacks and the location permission state.
 - `platform/location/CityLocationCoordinator.kt` owns location provider lookup, reverse geocoding and city/error WebView event dispatch.
