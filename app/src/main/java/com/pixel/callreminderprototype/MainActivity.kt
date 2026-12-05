@@ -1,5 +1,7 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
+
 import com.pixel.callreminderprototype.data.local.DurableJsonStore
 
 import android.annotation.SuppressLint

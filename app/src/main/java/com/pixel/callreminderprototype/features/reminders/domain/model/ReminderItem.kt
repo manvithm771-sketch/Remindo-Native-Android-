@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype
+package com.pixel.callreminderprototype.features.reminders.domain.model
 
 /** Native reminder record persisted by ReminderStore and shared with the JS bridge. */
 data class ReminderItem(
