@@ -30,7 +30,8 @@ import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel,
-    onOpenAccountSetup: () -> Unit
+    onOpenAccountSetup: () -> Unit,
+    onOpenPermissions: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -107,6 +108,12 @@ fun ProfileScreen(
                 }
             }
         }
+        RemindoButton(
+            label = "Review permissions",
+            onClick = onOpenPermissions,
+            modifier = Modifier.fillMaxWidth(),
+            style = RemindoButtonStyle.Secondary
+        )
     }
 }
 
