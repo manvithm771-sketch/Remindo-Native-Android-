@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype.features.todo.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,9 +61,7 @@ internal fun TodoListScreen(
         )
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(TodoPaper)
-    ) {
+    Column(modifier = Modifier.fillMaxSize().background(TodoPaper)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 22.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -92,30 +91,24 @@ internal fun TodoListScreen(
         }
 
         Column(
-            modifier = Modifier.fillMaxWidth().background(Color(0xFFEBD2AE)).padding(horizontal = 20.dp, vertical = 14.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFEBD2AE))
+                .clickable { quoteIndex = (quoteIndex + 1) % quotes.size }
+                .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             Text(
-                text = "“${quotes[quoteIndex % quotes.size]}”",
+                text = "“${quotes[quoteIndex]}”",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color(0xFF3B1A08),
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Text(
-                    text = "Remindo",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF5B4938)
-                )
+                Text("Remindo", style = MaterialTheme.typography.labelSmall, color = Color(0xFF5B4938))
             }
-            Spacer(Modifier.size(4.dp))
-            Text(
-                text = "Tap for another thought",
-                modifier = Modifier.align(Alignment.End),
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF5B4938)
-            )
         }
+
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             when (val todos = state.todos) {
                 RemindoUiState.Loading -> RemindoLoadingState(
@@ -154,8 +147,5 @@ internal fun TodoListScreen(
                 }
             }
         }
-        // The quote is intentionally a low-profile tap target so it does not
-        // compete with task actions or alter the list's existing hierarchy.
-        androidx.compose.foundation.clickable
     }
 }
