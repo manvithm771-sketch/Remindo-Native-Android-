@@ -16,6 +16,7 @@ sealed class RemindoDestination(
     data object TodoCalendar : RemindoDestination("todo/calendar", "To do list Calendar", "", "")
     data object TodoProgress : RemindoDestination("todo/progress", "Progress", "", "")
     data object Automation : RemindoDestination("automation", "Automation", "Auto", "A")
+    data object AutomationEditor : RemindoDestination("automation/editor", "Automation Editor", "", "")
     data object Weather : RemindoDestination("weather", "Weather", "Weather", "W")
 
     data object Tablets : RemindoDestination("tablets", "Tablets", "Tablets", "Tb")
@@ -30,7 +31,7 @@ sealed class RemindoDestination(
 
         val all: List<RemindoDestination> = listOf(
             Home, Reminders, ReminderEditor, ReminderCalendar, Todo, TodoEditor, TodoCalendar, TodoProgress,
-            Automation, Weather, Tablets, AutoReminder, Hydration, Profile
+            Automation, AutomationEditor, Weather, Tablets, AutoReminder, Hydration, Profile
         )
 
         fun fromRoute(route: String?): RemindoDestination? =
