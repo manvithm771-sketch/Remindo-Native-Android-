@@ -112,8 +112,8 @@ Implementation records:
 - [x] 3.8.3 integrated debug APK build succeeds (GitHub Actions run 47581052784).
 - [ ] Owner confirms profile load, validation, save, reload and timestamp preservation on device.
 - [x] 3.8.4: native profile overview and account setup/edit Compose screens implemented; integrated CI APK build passed (run 47581623908); device acceptance pending.
-- [x] 3.8.5: permission status model, ViewModel, native permission setup screen and existing-platform-coordinator adapter implemented; CI/device validation pending.
-- [ ] 3.8.6: connect native onboarding to app navigation.
+- [x] 3.8.5: permission status model, ViewModel, native permission setup screen and existing-platform-coordinator adapter implemented; CI build pending on run 47581977702; device acceptance pending.
+- [x] 3.8.6: add native startup gate, account setup → permissions → Reminders routing, existing-profile permission routing and manual Profile permission review return; CI/device validation pending.
 - [ ] 3.8.7: full integration and compatibility review.
 - Preserve install identity, profile data, permission request behaviour, location fallback and Telecom setup.
 
@@ -123,6 +123,7 @@ Implementation records:
 - [PHASE_3_8_3_PROFILE_VIEWMODEL_UI_STATE.md](PHASE_3_8_3_PROFILE_VIEWMODEL_UI_STATE.md)
 - [PHASE_3_8_4_NATIVE_PROFILE_ACCOUNT_SCREENS.md](PHASE_3_8_4_NATIVE_PROFILE_ACCOUNT_SCREENS.md)
 - [PHASE_3_8_5_PERMISSIONS_ONBOARDING.md](PHASE_3_8_5_PERMISSIONS_ONBOARDING.md)
+- [PHASE_3_8_6_NATIVE_ONBOARDING_NAVIGATION.md](PHASE_3_8_6_NATIVE_ONBOARDING_NAVIGATION.md)
 
 ### 3.9 — Full native integration and WebView retirement review
 - Run full regression tests across persistence, reminders, automations, weather, voice, Telecom, permissions, offline launch and lifecycle.

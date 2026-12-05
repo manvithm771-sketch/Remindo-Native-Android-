@@ -24,7 +24,8 @@ import com.pixel.callreminderprototype.features.onboarding.domain.model.Onboardi
 fun OnboardingPermissionsScreen(
     viewModel: OnboardingViewModel,
     onBack: () -> Unit,
-    onContinue: () -> Unit
+    onContinue: () -> Unit,
+    showBack: Boolean = true
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val status = state.permissionStatus
@@ -98,12 +99,14 @@ fun OnboardingPermissionsScreen(
                 enabled = status.isComplete
             )
         }
-        RemindoButton(
-            label = "Back",
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth(),
-            style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Text
-        )
+        if (showBack) {
+            RemindoButton(
+                label = "Back",
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Text
+            )
+        }
     }
 }
 
