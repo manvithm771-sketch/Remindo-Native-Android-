@@ -36,14 +36,11 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
 import android.widget.Toast
 import android.util.Log
 import android.widget.FrameLayout
-import androidx.webkit.WebViewAssetLoader
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -103,70 +100,8 @@ class MainActivity : Activity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
-
-        webView = WebView(this).apply {
-            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = true
-            settings.allowContentAccess = true
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.setSupportMultipleWindows(false)
-            addJavascriptInterface(RemindoBridge(), "RemindoNative")
-            webChromeClient = object : WebChromeClient() {
-                override fun onShowFileChooser(
-                    view: WebView?,
-                    callback: ValueCallback<Array<Uri>>?,
-                    params: FileChooserParams?
-                ): Boolean {
-                    fileChooserCallback?.onReceiveValue(null)
-                    fileChooserCallback = callback
-                    return try {
-                        val intent = params?.createIntent()
-                            ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                                type = "image/*"
-                                addCategory(Intent.CATEGORY_OPENABLE)
-                            }
-                        startActivityForResult(intent, fileChooserRequest)
-                        true
-                    } catch (_: Exception) {
-                        fileChooserCallback?.onReceiveValue(null)
-                        fileChooserCallback = null
-                        false
-                    }
-                }
-            }
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    super.onPageFinished(view, url)
-                }
-
-                override fun shouldInterceptRequest(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                ): android.webkit.WebResourceResponse? {
-                    val requestUrl = request?.url ?: return null
-                    return assetLoader.shouldInterceptRequest(requestUrl)
-                }
-
-                override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                ): Boolean {
-                    val uri = request?.url ?: return false
-                    return if (uri.scheme == "https" || uri.scheme == "http") {
-                        try {
-                            startActivity(Intent(Intent.ACTION_VIEW, uri))
-                            true
-                        } catch (_: Exception) {
-                            false
-                        }
-                    } else false
-                }
-            }
+        webView = RemindoWebViewFactory.create(this, RemindoBridge()) { callback, params ->
+            showFileChooser(callback, params)
         }
         rootLayout = FrameLayout(this)
         rootLayout.setBackgroundColor(remindoBlack)
@@ -196,6 +131,27 @@ class MainActivity : Activity() {
 
         // Load the bundled app directly. Core Remindo screens and local storage work offline.
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+    }
+
+    private fun showFileChooser(
+        callback: ValueCallback<Array<Uri>>?,
+        params: WebChromeClient.FileChooserParams?
+    ): Boolean {
+        fileChooserCallback?.onReceiveValue(null)
+        fileChooserCallback = callback
+        return try {
+            val intent = params?.createIntent()
+                ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "image/*"
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                }
+            startActivityForResult(intent, fileChooserRequest)
+            true
+        } catch (_: Exception) {
+            fileChooserCallback?.onReceiveValue(null)
+            fileChooserCallback = null
+            false
+        }
     }
 
     private fun hideSystemNavigationBar() {
