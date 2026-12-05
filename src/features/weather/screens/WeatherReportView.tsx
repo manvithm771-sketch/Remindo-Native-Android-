@@ -6,7 +6,7 @@ import {
   type DetailedWeather,
 } from "../../../services/weather";
 import type { AutomationItem, WeatherSettings } from "../../../types/reminder";
-import { BrushStrokeRow } from "../../../components/BrushStrokeRow";
+import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 
 interface WeatherReportViewProps {
   weatherSettings: WeatherSettings;
