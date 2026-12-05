@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Phone, PhoneOff, Volume2 } from "lucide-react";
-import type { IncomingCallPayload } from "../types/reminder";
+import type { IncomingCallPayload } from "../../types/reminder";
 import {
   buildAnnouncementText,
   ringtonePlayer,
   speakText,
   stopSpeech,
-} from "../services/speech";
+} from "../../services/speech";
 
 interface IncomingCallOverlayProps {
   call: IncomingCallPayload;
