@@ -51,6 +51,7 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
         val isReminderRoute = route?.startsWith("reminders") == true
         val isReminderRoot = route == RemindoDestination.Reminders.route
         val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
+        val isOnboardingRoute = route?.startsWith("onboarding") == true
         val isAutomationRoute = route?.startsWith("automation") == true ||
             route == RemindoDestination.Tablets.route ||
             route == RemindoDestination.AutoReminder.route ||
@@ -61,7 +62,7 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
             modifier = modifier,
             containerColor = when { isTodoRoute -> TodoNavTan; isReminderCalendar -> Color(0xFF050506); isReminderRoute -> TodoNavTan; else -> Color(0xFF0F0F10) },
             topBar = {
-                if (!isTodoRoute && !isReminderRoute && !isAutomationRoute) {
+                if (!isTodoRoute && !isReminderRoute && !isAutomationRoute && !isOnboardingRoute) {
                     RemindoTopAppBar(title = currentDestination.title)
                 }
             },
