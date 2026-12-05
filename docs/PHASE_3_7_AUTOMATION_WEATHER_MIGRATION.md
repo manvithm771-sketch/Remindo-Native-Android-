@@ -80,6 +80,14 @@ See [PHASE_3_7_4_WEATHER_REPOSITORY.md](PHASE_3_7_4_WEATHER_REPOSITORY.md).
 
 Added the WeatherSettings domain model, WeatherRepository contract and IO-backed WeatherRepositoryImpl. Existing preference keys/defaults, Open-Meteo source/mapper and daily alarm rule are preserved. The 3.7.4 integrated APK build and device acceptance are pending.
 
+## Phase 3.7.6 integration review
+
+See [PHASE_3_7_6_WEATHER_INTEGRATION_REVIEW.md](PHASE_3_7_6_WEATHER_INTEGRATION_REVIEW.md).
+
+The source-level review confirms native Weather navigation is connected while the production WebView launcher, existing weather preferences, daily alarm identity, boot receiver, Open-Meteo source, spoken-report policy and Telecom delivery path remain in place. The review also records a pre-existing language limitation: the weather call coordinator receives the saved language but continues to send the literal `en` TTS language value. This was not changed as part of compatibility review.
+
+CI build and owner device acceptance remain pending. Automation and Weather device regression tests are still required before Phase 3.7 can be accepted.
+
 ## Acceptance checklist
 
 - [ ] Existing automation records load without data loss.
