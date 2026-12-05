@@ -60,12 +60,12 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
                 }
             },
             bottomBar = {
-                if (isTodoRoot) {
+                if (isTodoRoot || isReminderRoot) {
                     TodoBottomNavigation(
-                        selected = RemindoDestination.Todo,
+                        selected = if (isTodoRoot) RemindoDestination.Todo else RemindoDestination.Reminders,
                         onSelect = { destination -> navController.navigateTo(destination) }
                     )
-                } else if (showBottomBar && !isReminderRoot) {
+                } else if (showBottomBar) {
                     androidx.compose.material3.NavigationBar {
                         RemindoDestination.bottomBar.forEach { destination ->
                             androidx.compose.material3.NavigationBarItem(
