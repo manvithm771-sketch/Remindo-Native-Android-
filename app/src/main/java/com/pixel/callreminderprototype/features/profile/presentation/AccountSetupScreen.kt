@@ -35,7 +35,8 @@ fun AccountSetupScreen(
     viewModel: ProfileViewModel,
     isEditing: Boolean,
     onBack: () -> Unit,
-    onSaved: () -> Unit
+    onSaved: () -> Unit,
+    showCancel: Boolean = true
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -116,12 +117,14 @@ fun AccountSetupScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = !state.isSaving && !isLoading
         )
-        RemindoButton(
-            label = "Cancel",
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !state.isSaving,
-            style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Text
-        )
+        if (showCancel) {
+            RemindoButton(
+                label = "Cancel",
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isSaving,
+                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Text
+            )
+        }
     }
 }
