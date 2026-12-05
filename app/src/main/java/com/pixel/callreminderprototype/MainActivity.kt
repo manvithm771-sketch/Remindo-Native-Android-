@@ -200,6 +200,15 @@ class MainActivity : Activity() {
 
     private val cityLocationCoordinator by lazy { CityLocationCoordinator(this) { if (::webView.isInitialized) webView else null } }
 
+    internal fun applyStatusBarBackground(color: Int) {
+        runOnUiThread {
+            if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(color)
+            window.statusBarColor = color
+            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
+                android.graphics.Color.luminance(color) > 0.5f
+        }
+    }
+
     internal fun dispatchCityError(message: String) = cityLocationCoordinator.dispatchError(message)
 
     internal fun fetchCurrentCity() = cityLocationCoordinator.fetchCurrentCity()
