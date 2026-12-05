@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype.platform.permission
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -19,6 +20,7 @@ internal class PermissionCoordinator(
     private val accountHandle: PhoneAccountHandle,
     private val onPermissionStatusChanged: () -> Unit
 ) {
+    @SuppressLint("MissingPermission")
     fun getRequiredPermissionStatus(): String {
         val phoneStateGranted = Build.VERSION.SDK_INT < 23 ||
             activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == android.content.pm.PackageManager.PERMISSION_GRANTED
