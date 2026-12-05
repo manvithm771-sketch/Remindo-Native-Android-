@@ -1,18 +1,11 @@
 package com.pixel.callreminderprototype
 
-import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
+import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 import com.pixel.callreminderprototype.platform.tts.WebSpeechCoordinator
 import com.pixel.callreminderprototype.platform.webview.RemindoWebViewFactory
-
-
-import com.pixel.callreminderprototype.features.automation.data.AutomationStore
-
-import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
-
-
 
 import android.app.Activity
 import android.content.ComponentName
@@ -47,10 +40,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Keep the shared reminder voice engine warm well before scheduled calls.
-        ReminderTtsPreloader.prepare(this)
-        // Create/read the per-install identity before any local data store is accessed.
-        InstallIdentity.initialize(this)
+        // Shared app-wide identity, TTS warm-up and notification channel setup.
+        RemindoHostLifecycle.initialize(this)
         telecom = getSystemService(TelecomManager::class.java)
         accountHandle = PhoneAccountHandle(
             ComponentName(this, ReminderConnectionService::class.java),
@@ -99,7 +90,6 @@ class MainActivity : Activity() {
             insets
         }
         ViewCompat.requestApplyInsets(rootLayout)
-        ReminderNotification.createChannel(this)
         webSpeechCoordinator.initialize()
 
         // Load the bundled app directly. Core Remindo screens and local storage work offline.
@@ -160,9 +150,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        RemindoHostLifecycle.onHostResumed(this)
         if (::webView.isInitialized) {
-            ReminderStore.scheduleAll(this)
-            AutomationStore.scheduleAll(this)
             // Telecom settings on some Android builds persist the enabled
             // PhoneAccount shortly after the settings Activity returns.
             // Re-read status more than once so the WebView does not remain
@@ -229,7 +218,6 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-
     internal val permissionCoordinator by lazy {
         PermissionCoordinator(this, telecom, accountHandle) { notifyPermissionStatusChanged() }
     }
@@ -242,6 +230,4 @@ class MainActivity : Activity() {
 
     internal fun requestReminderCall(title: String, message: String): Boolean =
         telecomAccountCoordinator.requestReminderCall(title, message)
-
-
 }

@@ -1,122 +1,73 @@
-# Phase 3.9.2 — Shared Native Application Host and Lifecycle Design
+# Phase 3.9.2 — Shared Native Application Host and Lifecycle
 
 ## Status
 
-- Existing host responsibilities inspected: complete.
-- Shared ownership design: complete.
-- Production code changes: none.
-- Production launcher / manifest: unchanged.
-- Build validation: required for this branch.
-- Device validation: no runtime behaviour changed in this design-only subphase.
+- [x] Existing host responsibilities inspected.
+- [x] Shared ownership design documented.
+- [x] Context-only lifecycle coordinator implemented.
+- [x] MainActivity and NativePreviewActivity delegate shared startup and resume work.
+- [x] Activity-bound responsibilities remain in their existing hosts.
+- [x] Production launcher, main manifest and notification destination unchanged.
+- [ ] Integrated debug APK build succeeds on the implementation branch.
+- [ ] Owner device-tests both launcher entries and persisted alarm behaviour.
 
 ## Objective
 
-Define one reusable native host lifecycle contract so the current WebView production Activity and the debug-only Compose preview cannot drift in their shared startup and resume responsibilities. This is a design boundary, not the production Compose cutover.
+Use one reusable lifecycle coordinator so the production WebView Activity and debug-only Compose Activity cannot drift in shared app startup and resume responsibilities. This is not the production Compose cutover.
 
-## Existing responsibilities verified
+## Implemented coordinator
 
-### MainActivity.onCreate
+File: `app/src/main/java/com/pixel/callreminderprototype/platform/lifecycle/RemindoHostLifecycle.kt`
 
-- Warms the shared reminder TTS engine using `ReminderTtsPreloader.prepare`.
-- Initializes the per-install identity using `InstallIdentity.initialize`.
-- Creates the existing TelecomManager and PhoneAccountHandle using component `ReminderConnectionService` and ID `call_reminder_managed_account`.
-- Creates the existing reminder notification channel.
-- Initializes WebView-only `WebSpeechCoordinator`.
-- Creates the WebView through `RemindoWebViewFactory` and attaches `RemindoJavascriptBridge`.
-- Configures existing edge-to-edge/status/navigation bar behaviour and file chooser handling.
+- `initialize(context)` immediately normalizes to `applicationContext`, then initializes the existing install identity, warms the existing shared TTS engine and creates the existing notification channel.
+- `onHostResumed(context)` normalizes to `applicationContext`, then restores reminder and automation alarms through the existing feature stores.
+- The coordinator is a stateless Kotlin object. It retains no Activity, View, Window, navigation controller or Activity Result launcher.
+- No new repository, store, scheduler, receiver, PendingIntent, notification channel or Telecom account was introduced.
 
-### MainActivity.onResume
+## Host integration
 
-- Calls `ReminderStore.scheduleAll`.
-- Calls `AutomationStore.scheduleAll`.
-- Dispatches permission status refresh events to the WebView after returning from system settings.
+### MainActivity
 
-### NativePreviewActivity.onCreate
+- Calls `RemindoHostLifecycle.initialize(this)` immediately after `super.onCreate`.
+- Calls `RemindoHostLifecycle.onHostResumed(this)` on every resume.
+- Keeps TelecomManager/PhoneAccountHandle setup, Window/insets, WebView creation, JavaScript bridge, WebSpeech, file chooser, location and permission-result dispatch in MainActivity.
+- Keeps the existing delayed WebView permission-refresh events on resume.
 
-- Initializes the same install identity.
-- Warms the same reminder TTS engine.
-- Creates the same reminder notification channel.
-- Installs the Compose `RemindoAppShell`.
+### NativePreviewActivity
 
-### NativePreviewActivity.onResume
+- Calls the same shared initialize method before Compose content is installed.
+- Calls the same shared resume method on every resume.
+- Keeps only Compose window configuration and `RemindoAppShell` setup locally.
 
-- Calls the same reminder and automation alarm restoration methods.
+## Compatibility invariants
 
-## Target ownership model
-
-The shared lifecycle coordinator will be a small Android platform-layer component, tentatively named:
-
-`platform/lifecycle/RemindoHostLifecycle.kt`
-
-It will expose only context-based, host-neutral operations:
-
-1. `initialize(context)`
-   - Normalize to `applicationContext`.
-   - Initialize `InstallIdentity`.
-   - Call `ReminderTtsPreloader.prepare`.
-   - Call `ReminderNotification.createChannel`.
-2. `onHostResumed(context)`
-   - Normalize to `applicationContext`.
-   - Restore reminder alarms through the existing `ReminderStore.scheduleAll`.
-   - Restore automation alarms through the existing `AutomationStore.scheduleAll`.
-
-Both MainActivity and NativePreviewActivity will delegate these shared responsibilities to this coordinator when implementation is approved in a subsequent implementation task. The coordinator will not own a View, Activity, Window, navigation controller or Activity Result launcher.
-
-## Responsibility boundaries
-
-| Responsibility | Correct owner | Reason |
-|---|---|---|
-| Install identity initialization | Shared host lifecycle coordinator | Identical app-wide startup prerequisite |
-| Reminder TTS warm-up | Shared host lifecycle coordinator | Existing application-scoped TTS engine |
-| Notification channel creation | Shared host lifecycle coordinator | Context-based app-wide platform setup |
-| Reminder/automation alarm restoration | Shared host lifecycle coordinator | Same persisted data and schedulers for both hosts |
-| Compose content and navigation | Compose host Activity | UI and navigation lifecycle |
-| Window insets/system bars | Each host Activity or shared window helper | Requires an Activity Window |
-| Telecom PhoneAccountHandle and account settings | Activity-scoped Telecom coordinator | Requires Activity/settings interaction and exact existing component/ID |
-| Runtime permission prompts/results | Activity-scoped permission coordinator/controller | Requires Activity request/result lifecycle |
-| City lookup | Retain current coordinator until native location parity phase | Current result delivery is WebView-coupled |
-| WebView speech bridge | MainActivity/WebView adapter only | Depends on WebView and JavaScript callbacks |
-| File chooser | MainActivity/WebView adapter only | Depends on WebChromeClient callback |
-| Notification tap/deep-link destination | Existing MainActivity until Phase 3.9.3 | Changing it before native routing parity risks breaking notifications |
-| Reminder/automation persistence and scheduling algorithms | Existing feature stores and platform alarm schedulers | Host lifecycle must orchestrate, not duplicate domain/data logic |
-
-## Initialization ordering contract
-
-For both hosts:
-
-1. Call shared `initialize(context)` before any host reads install identity or feature data.
-2. Initialize host-specific dependencies.
-3. Attach the selected UI host (WebView or Compose).
-4. On every `onResume`, call shared `onHostResumed(context)` to restore persisted reminder and automation alarms.
-5. Host-specific permission/settings refresh remains in the Activity that owns the relevant UI result channel.
-
-The coordinator must use `applicationContext` and must not retain an Activity reference. It must not start a second TTS engine or introduce a second scheduler.
+- Application ID and namespace unchanged.
+- `InstallIdentity` still uses `remindo-install.json`.
+- TTS still uses the existing `ReminderTtsPreloader`; no second engine is created.
+- Notification channel remains `remindo_reminder_alerts`.
+- Reminder and automation JSON files, SharedPreferences migration keys, stores, alarm schedulers, receiver classes, actions and request-code identities are unchanged.
+- Telecom component remains `ReminderConnectionService`; account ID remains `call_reminder_managed_account`.
+- Permission request codes remain 913, 914 and 915.
+- Notification taps still target `MainActivity`.
+- Production MainActivity remains the only launcher in `src/main/AndroidManifest.xml`; the Compose preview remains debug-only.
+- Original RemindoX repository is untouched.
 
 ## Explicit non-goals
 
-- Do not add an Application subclass or move all initialization into `Application.onCreate` in this phase. TTS initialization and scheduling currently have an established host lifecycle; moving them to process startup would change timing and needs separate evidence.
-- Do not create a new repository, store, alarm receiver, PendingIntent, scheduler, notification channel or Telecom account.
-- Do not change app ID, manifest declarations, alarm actions/request codes, receiver/service classes, PhoneAccount component/ID, JSON schemas, SharedPreferences names/keys, install identity file or permission request codes.
-- Do not change notification PendingIntent target from MainActivity in this phase.
-- Do not move Activity-bound coordinators into an application singleton.
-- Do not remove WebView, React assets, JavaScript bridge or MainActivity.
-- Do not alter UI, onboarding routing, reminder wording, TTS voice selection or permission prompts.
+- No Application subclass or process-startup migration.
+- No production Compose launcher switch.
+- No notification/deep-link destination change.
+- No WebView, React asset, JavaScript bridge or location compatibility removal.
+- No UI redesign or feature behaviour change.
 
-## Implementation sequence after design review
+## Validation checklist
 
-1. Add the context-only `RemindoHostLifecycle` coordinator.
-2. Replace duplicated shared initialization in MainActivity and NativePreviewActivity with calls to the coordinator, preserving the current order relative to host-specific setup.
-3. Replace duplicated resume alarm restoration with the shared resume method.
-4. Keep permission refresh, Telecom setup, WebSpeech, location and file chooser in their existing Activity-specific owners.
-5. Run the debug APK build and inspect the manifest/diff for accidental production changes.
-6. User device-tests both launcher entries and verifies persisted alarms, profile, permissions and reminder-call behaviour before Phase 3.9.2 is accepted.
-
-## Acceptance criteria
-
-- [x] MainActivity and NativePreviewActivity shared lifecycle responsibilities inventoried.
-- [x] Host-neutral vs Activity-bound responsibilities explicitly separated.
-- [x] Initialization order and resume contract documented.
-- [x] Existing identities, stores, schedulers and permission codes recorded as invariants.
-- [x] No runtime code or production manifest changed in this design subphase.
-- [ ] Integrated debug APK build succeeds on the design branch.
-- [ ] Design accepted before implementing the coordinator.
+- [x] Source diff confirms duplicated lifecycle calls are centralized.
+- [x] MainActivity still owns WebView-only and Activity-bound work.
+- [x] NativePreviewActivity still remains debug-only.
+- [x] Main manifest and notification target are unchanged.
+- [ ] CI debug APK build passes.
+- [ ] Device test: original Remindo launcher opens as before.
+- [ ] Device test: Native Preview opens the Compose app shell.
+- [ ] Device test: existing reminders and automations survive host switches and are restored on resume.
+- [ ] Device test: permissions, Telecom reminder calls and TTS remain functional.
