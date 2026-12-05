@@ -7,15 +7,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-data class TodoItem(
-    val id: String,
-    val title: String,
-    val completed: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis(),
-    val dueAt: Long? = null,
-    val missed: Boolean = false
-)
-
 object TodoStore {
     private const val PREFS = "pixel_call_todos"
     private const val KEY_ITEMS = "items"

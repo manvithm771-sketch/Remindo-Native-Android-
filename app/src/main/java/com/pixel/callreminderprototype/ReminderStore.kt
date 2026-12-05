@@ -10,19 +10,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 
-data class ReminderItem(
-    val id: String,
-    val title: String,
-    val timeMillis: Long,
-    val language: String,
-    val repeat: String,
-    val enabled: Boolean = true,
-    val description: String = "",
-    val completedOccurrenceAt: Long? = null,
-    val hiddenFromHome: Boolean = false,
-    val startAt: Long? = null
-)
-
 object ReminderStore {
     private const val PREFS = "pixel_call_reminders"
     private const val KEY_ITEMS = "items"

@@ -17,22 +17,6 @@ import java.util.Calendar
  * local device time until the user deletes them. The legacy days field is
  * intentionally ignored so older weekday-only records become daily too.
  */
-data class AutomationItem(
-    val id: String,
-    val type: String,
-    val title: String,
-    val city: String,
-    val hour: Int,
-    val minute: Int,
-    val language: String,
-    val enabled: Boolean = true,
-    val category: String = "auto",
-    val subtitle: String = "",
-    val mealTiming: String = "",
-    val days: List<Int> = emptyList(),
-    val startAt: Long? = null
-)
-
 object AutomationStore {
     private const val PREFS = "pixel_daily_automations"
     private const val KEY_ITEMS = "items"
