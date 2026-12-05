@@ -20,7 +20,7 @@ internal object RemindoWebViewFactory {
     fun create(
         activity: Activity,
         javascriptBridge: Any,
-        onShowFileChooser: (
+        fileChooserHandler: (
             ValueCallback<Array<Uri>>?,
             WebChromeClient.FileChooserParams?
         ) -> Boolean
@@ -39,11 +39,11 @@ internal object RemindoWebViewFactory {
             settings.setSupportMultipleWindows(false)
             addJavascriptInterface(javascriptBridge, "RemindoNative")
             webChromeClient = object : WebChromeClient() {
-                override fun onShowFileChooser(
+                override fun fileChooserHandler(
                     view: WebView?,
                     callback: ValueCallback<Array<Uri>>?,
                     params: FileChooserParams?
-                ): Boolean = onShowFileChooser(callback, params)
+                ): Boolean = fileChooserHandler(callback, params)
             }
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
