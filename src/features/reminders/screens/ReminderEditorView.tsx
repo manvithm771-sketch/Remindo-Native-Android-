@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { playWheelTickSound, warmUpAudio } from "../../../services/soundEffects";
 import type { ReminderItem } from "../../../types/reminder";
-import { TimePickerField } from "../../../components/TimePickerField";
+import { TimePickerField } from "../../../shared/inputs/TimePickerField";
 
 interface ReminderEditorViewProps {
   item: ReminderItem | null;

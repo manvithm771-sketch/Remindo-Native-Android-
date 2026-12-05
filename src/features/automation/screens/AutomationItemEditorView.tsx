@@ -3,8 +3,8 @@ import { ArrowRight, Check, ChevronLeft } from "lucide-react";
 import { playWheelTickSound, warmUpAudio } from "../../../services/soundEffects";
 import type { AutomationItem } from "../../../types/reminder";
 import { SwipeDeleteButton } from "../../../shared/components/SwipeDeleteButton";
-import { TimePickerField } from "../../../components/TimePickerField";
-import { WaterQuantityField } from "../../../components/WaterQuantityField";
+import { TimePickerField } from "../../../shared/inputs/TimePickerField";
+import { WaterQuantityField } from "../../../shared/inputs/WaterQuantityField";
 
 interface AutomationItemEditorViewProps {
   presetKind: "tablets" | "auto" | "hydration";

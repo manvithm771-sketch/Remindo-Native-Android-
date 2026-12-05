@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { playWheelTickSound, warmUpAudio } from "../services/soundEffects";
+import { playWheelTickSound, warmUpAudio } from "../../services/soundEffects";
 
 interface TimePickerFieldProps {
   label: string;
