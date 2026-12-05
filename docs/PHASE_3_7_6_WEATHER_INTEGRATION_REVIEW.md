@@ -11,6 +11,7 @@ This is an integration/compatibility review, not a redesign or a replacement of 
 ### Native presentation and navigation
 
 - `RemindoDestination.Weather` is connected to `WeatherScreen` in `RemindoNavHost`.
+- Weather is included in the shared bottom-navigation destination list; the user can reach it from the standard navigation bar after entering the native Automation/Weather navigation flow.
 - The Weather route is excluded from the generic destination-placeholder loop.
 - `WeatherViewModelFactory` creates the ViewModel using the application context and the data-layer repository adapter.
 - The screen observes ViewModel state and sends user actions to the ViewModel; it does not directly call SharedPreferences, HTTP, AlarmManager, receivers or Telecom.
@@ -33,6 +34,7 @@ This is an integration/compatibility review, not a redesign or a replacement of 
 - On boot it delegates to `WeatherAlarmScheduler.scheduleNext`.
 - On a weather alarm it checks the saved enabled flag and nonblank city, schedules the next occurrence before network delivery, then uses `goAsync()` while the established coordinator fetches and delivers the report.
 - The receiver and manifest declarations are unchanged by the native screen integration.
+- The separate Auto/Tablets/Hydration automation scheduler remains in `AutomationStore` and `AutomationAlarmReceiver`; a Weather-type automation delegates to the same `WeatherAlarmReceiver.fetchAndCall` / `WeatherCallCoordinator` delivery path. The Weather settings alarm and a Weather-type automation retain their distinct existing alarm identities.
 
 ### Forecast and spoken-report compatibility
 
@@ -59,6 +61,7 @@ This is a pre-existing behaviour in the established call-delivery path, not a re
 ## Validation status
 
 - [x] Source-level native Weather navigation integration reviewed.
+- [x] Corrected the 3.7.5 retry action to invoke suspend forecast loading inside `viewModelScope`; the first CI attempt had identified this compile error.
 - [x] Settings keys/defaults and alarm scheduling identity reviewed.
 - [x] Weather receiver and boot-rescheduling path reviewed.
 - [x] Open-Meteo source, report policy and Telecom call contract reviewed.
