@@ -27,7 +27,7 @@ Batch 12 found that `src/shared/services/soundEffects.ts` still imported `TabId`
 | Gradle cache cleanup completed in Batch 13.2 | The 14 tracked files under `.gradle/` were removed from Git; `.gitignore` excludes `.gradle/` and `**/.gradle/` | Gradle now regenerates local cache state on each clean environment; no machine-specific cache is part of source history | Verify fresh CI build after removal; retain ignore rule |
 | Generated WebView bundle is tracked | `app/src/main/assets/www/**` includes hashed JS/CSS output | Source and generated artifacts can drift | Decide whether to keep generated assets committed; verify clean build and packaging before changing policy |
 | Asset copy does not clean destination | `app/build.gradle.kts` uses Gradle `Copy` from `dist` into Android assets | Old hashed bundles may remain after newer builds | Replace with deterministic sync/clean strategy in a separately tested change |
-| Pull-request path filter omits public assets | Push filter includes `public/**`; pull-request filter does not | A PR changing only public assets may not trigger APK build | Align filters and test workflow triggers |
+| Pull-request path filter now includes public assets | Batch 13.4 adds `public/**` to the pull-request filter, matching the push filter | Public-asset-only PRs now match the configured path filter | Verify trigger behaviour with a PR that changes only a public asset |
 | No Gradle wrapper | No `gradlew` or `gradle/wrapper/` files in tree | Local/CI Gradle version depends on environment setup | Consider adding wrapper with a pinned compatible Gradle version after validating current AGP setup |
 | Legacy project identifiers remain | Root project name and Android namespace/applicationId retain CallReminderPrototype/callreminderprototype identifiers | Renaming could affect install identity and integrations | Preserve until a deliberate migration decision; not a cosmetic cleanup |
 | Web fonts use external Google Fonts | `index.html` references fonts.googleapis.com | Font loading depends on network availability | Decide whether offline font packaging is required; no change in this batch |
@@ -62,3 +62,8 @@ Acceptance gate: run the APK workflow from this commit to prove the build succee
 3. Build output packaging is made deterministic and verified from a clean checkout.
 4. Git ignores and generated-file policy are implemented without losing required source assets.
 5. APK workflow succeeds and a physical-device smoke test passes.
+
+
+## Batch 13.4 — Align workflow path filters
+
+The pull-request trigger now includes `public/**`, matching the push trigger. This closes the prior gap where a pull request changing only public assets could be skipped by the APK workflow. No build commands, dependencies, Android source, or application behaviour changed. A manual workflow run validates the build but does not prove path-filter matching; trigger behaviour requires a PR whose changed files are limited to `public/**`.

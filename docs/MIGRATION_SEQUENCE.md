@@ -437,7 +437,10 @@ This phase is split into independently reviewable changes. Keep generated WebVie
 | 13.1 | Add explicit .gitignore rules; retain tracked WebView assets | Complete; user confirmed APK success |
 | 13.2 | Remove only the 14 tracked Gradle cache files under .gradle/ | Committed; fresh APK verification pending |
 | 13.3 | Make Gradle WebView asset packaging deterministic | Not started |
-| 13.4 | Align push and pull-request workflow path filters | Not started |
+| 13.4 | Align push and pull-request workflow path filters | Complete; source verified; trigger behaviour awaits a matching PR test |
 | 13.5 | Evaluate and add a pinned Gradle wrapper if validated | Not started |
 
 Batch 13.2 removes generated local Gradle state only. It does not remove app/src/main/assets/www/, alter the Gradle build scripts, or change application behaviour. The required next gate is a successful APK build from the updated branch.
+
+
+Batch 13.4 changes only the pull-request path filter in `.github/workflows/build-apk.yml`: `public/**` is now included, matching the push filter. Build execution steps are unchanged. Validate the path-trigger behaviour separately with a public-assets-only PR; `workflow_dispatch` is not a substitute for that test.
