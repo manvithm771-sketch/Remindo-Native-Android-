@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype
+package com.pixel.callreminderprototype.features.todo.domain.model
 
 /** Native to-do record persisted by TodoStore and serialized through the JS bridge. */
 data class TodoItem(

@@ -1,5 +1,8 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
+import com.pixel.callreminderprototype.features.todo.data.TodoStore
+
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 
@@ -740,23 +743,25 @@ class MainActivity : Activity() {
         fun replaceTodos(raw: String): String {
             return try {
                 val parsed = JSONArray(raw)
-                val normalized = JSONArray()
+                val normalized = mutableListOf<TodoItem>()
                 for (i in 0 until parsed.length()) {
                     val item = parsed.getJSONObject(i)
                     val id = item.optString("id").trim()
                     val title = item.optString("title").trim()
                     if (id.isNotBlank() && title.isNotBlank()) {
-                        normalized.put(JSONObject().apply {
-                            put("id", id)
-                            put("title", title)
-                            put("completed", item.optBoolean("completed", false))
-                            put("createdAt", item.optLong("createdAt", System.currentTimeMillis()))
-                            if (item.has("dueAt") && !item.isNull("dueAt")) put("dueAt", item.optLong("dueAt"))
-                            put("missed", item.optBoolean("missed", false))
-                        })
+                        normalized.add(
+                            TodoItem(
+                                id = id,
+                                title = title,
+                                completed = item.optBoolean("completed", false),
+                                createdAt = item.optLong("createdAt", System.currentTimeMillis()),
+                                dueAt = if (item.has("dueAt") && !item.isNull("dueAt")) item.optLong("dueAt") else null,
+                                missed = item.optBoolean("missed", false)
+                            )
+                        )
                     }
                 }
-                DurableJsonStore.write(this@MainActivity, "todos", normalized.toString())
+                TodoStore.saveAll(this@MainActivity, normalized)
                 getTodos()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save tasks").toString()
