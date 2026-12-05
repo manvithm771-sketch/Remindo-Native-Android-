@@ -27,7 +27,7 @@ import { AutomationView } from "../features/automation/screens/AutomationView";
 import { AutomationEditorView } from "../features/automation/screens/AutomationEditorView";
 import { AutomationItemEditorView } from "../features/automation/screens/AutomationItemEditorView";
 import { WeatherReportView } from "../features/weather/screens/WeatherReportView";
-import { AddWeatherView } from "../components/AddWeatherView";
+import { AddWeatherView } from "../features/weather/screens/AddWeatherView";
 import { TodoListView } from "../features/todo/screens/TodoListView";
 import { TodoEditorView } from "../features/todo/screens/TodoEditorView";
 import { TodoCalendarView } from "../features/todo/screens/TodoCalendarView";
