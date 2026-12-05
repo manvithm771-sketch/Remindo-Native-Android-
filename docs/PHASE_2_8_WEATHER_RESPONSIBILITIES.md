@@ -49,10 +49,11 @@ Other weather responsibilities are already separated:
 
 Source verification: both model files exist, the receiver imports both domain models, the old nested declarations are absent, and `fetchDetailedWeather()` still returns `DetailedWeather`.
 
-### Batch 2 — Open-Meteo data access
-- Extract HTTP transport, geocoding and forecast retrieval into the weather data layer.
-- Preserve endpoints, query parameters, timeouts, response handling and current fallback/error semantics.
-- Keep Android receiver APIs and current consumers stable while migrating.
+### Batch 2 — Open-Meteo data access (in progress)
+- Added `features/weather/data/remote/OpenMeteoHttpClient.kt` and moved the existing HTTP GET/JSON transport out of the Android receiver.
+- Preserved GET method, 15-second connect/read timeouts, Accept header, non-2xx exception semantics, JSON decoding and connection disconnection.
+- `WeatherAlarmReceiver` now delegates HTTP transport to the data-layer client.
+- Remaining in this batch: move Open-Meteo endpoint construction, geocoding/forecast request methods and response-to-model parsing into a weather data repository. Keep all existing endpoints, query parameters, timeouts and error semantics.
 
 ### Batch 3 — Weather domain/report policy
 - Separate weather-code interpretation, time conversion, hourly summary and spoken advice/report composition from Android APIs.
