@@ -263,3 +263,21 @@ The following paths are now implemented on `native-architecture-foundation`. Ear
 | `src/features/{reminders,automation,weather,todo,onboarding}/` | Feature-owned screens and components |
 
 Batch 10 moved existing service files and updated imports only. It did not intentionally change service logic, persistence keys, bridge methods, scheduling semantics or UI.
+
+
+## 8. Verified type and static-data ownership update — Batch 11
+
+The current TypeScript model owners are now:
+
+| Current path | Owned model/data |
+|---|---|
+| `src/features/reminders/types.ts` | `ReminderItem`, `RepeatMode`, `IncomingCallPayload` |
+| `src/features/automation/types.ts` | `AutomationItem`, `AutomationType` |
+| `src/features/weather/types.ts` | `WeatherSettings` |
+| `src/features/todo/types.ts` | `TodoItem` |
+| `src/features/onboarding/types.ts` | `UserAccount` |
+| `src/shared/navigation/types.ts` | `TabId` |
+| `src/app/types.ts` | `ActiveScreen`, the application-level screen state union |
+| `src/features/todo/data/motivationQuotes.ts` | To-do motivation quote records and quote selection helper |
+
+The previous `src/types/reminder.ts` remains as a compatibility barrel that re-exports the canonical types. New code should import from the owning feature/shared/app file. This avoids a flag-day migration and gives future refactors a stable transition point.

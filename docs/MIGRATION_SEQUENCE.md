@@ -400,3 +400,20 @@ Batch 10 was committed in two source commits, followed by this documentation upd
 - Removal of React/WebView hybrid infrastructure.
 
 Do not mark any of these complete until implemented and verified.
+
+
+## 9. Live execution status — Batch 11 update
+
+### Phase 2B — Frontend organisation
+
+| Batch | Scope | Source migration | APK gate |
+|---|---|---|---|
+| 1–7 | Styles, app root, feature screens and onboarding | Complete | User confirmed success for each batch |
+| 8 | Shared UI components, inputs and navigation | Complete | Pending explicit confirmation |
+| 9 | App-level scheduler hook | Complete | Pending explicit confirmation |
+| 10 | Application, shared and feature services | Complete; imports audited | Pending APK/device verification |
+| 11 | Feature-owned TypeScript models and To-do static data | Complete; imports audited | Pending APK/device verification |
+
+Batch 11 creates canonical feature model owners and keeps `src/types/reminder.ts` as a compatibility re-export barrel. Existing model fields and optionality were copied unchanged. Motivation quote data/helper moved unchanged into the To-do feature. No Kotlin contract, persistence key, JSON schema or UI behaviour was intentionally changed.
+
+Before starting the next batch, run the frontend/Android build workflow and test the APK. Phase 2B is not complete yet: the remaining frontend source, generated assets/build hygiene and full dependency audit still need their own controlled work. Kotlin package architecture and Compose have not started.

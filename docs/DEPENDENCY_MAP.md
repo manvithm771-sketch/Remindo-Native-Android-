@@ -290,3 +290,12 @@ Current service ownership and dependency edges after Batch 10:
 | `src/shared/services/soundEffects.ts` | Used by reminder/automation/weather editors, swipe controls, time/water inputs and bottom navigation |
 
 All 19 audited relative imports affected by Batch 10 resolve to existing files in the current Git tree. The former `src/services/{storage,soundEffects,speech,weather}.ts` paths are absent. This is path-level verification; APK compilation and device behaviour remain separate test gates.
+
+
+## 7. Verified TypeScript model dependency update — Batch 11
+
+Feature-owned model files now define the canonical TypeScript contracts. The application-level `ActiveScreen` union imports the reminder and automation models it references. The app composition root and storage facade import models from their owning feature modules. Shared navigation imports `TabId` from the shared navigation owner.
+
+The compatibility barrel `src/types/reminder.ts` re-exports the canonical model definitions; it does not define duplicate interfaces. The motivation quote dataset/helper is owned by the To-do feature and consumed by `TodoListView`.
+
+Path-level verification checked 42 relative type/data import edges against the current Git tree; all resolve. The original `src/data/motivationQuotes.ts` path is removed. This does not replace the TypeScript compiler or APK workflow gate.
