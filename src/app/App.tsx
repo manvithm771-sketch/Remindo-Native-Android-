@@ -16,7 +16,7 @@ import {
   RequiredPermissionsStore,
   type RequiredPermissionStatus,
 } from "../services/storage";
-import { useCallScheduler } from "../hooks/useCallScheduler";
+import { useCallScheduler } from "./hooks/useCallScheduler";
 import { BottomNav } from "../shared/navigation/BottomNav";
 import { ReminderHomeView } from "../features/reminders/screens/ReminderHomeView";
 import { RemindersCalendarView } from "../features/reminders/screens/RemindersCalendarView";
