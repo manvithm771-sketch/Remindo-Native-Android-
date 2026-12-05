@@ -2,19 +2,15 @@ package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+import com.pixel.callreminderprototype.platform.telecom.WeatherCallCoordinator
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
 
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.telecom.PhoneAccountHandle
-import android.telecom.TelecomManager
-import android.util.Log
-import org.json.JSONObject
 
 /**
  * Fetches a forecast for the city explicitly entered by the user.
@@ -30,34 +26,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         private const val TAG = "WeatherBriefing"
 
         fun fetchAndCall(context: Context, city: String, language: String, pendingResult: PendingResult? = null) {
-            Thread {
-                try {
-                    val report = buildReport(city)
-                    val handle = PhoneAccountHandle(
-                        ComponentName(context, ReminderConnectionService::class.java),
-                        "call_reminder_managed_account"
-                    )
-                    val extras = ReminderCallContract.createExtras(
-                        title = "Weather",
-                        callerName = "Weather",
-                        speechLanguage = "en",
-                        spokenMessage = report
-                    )
-                    ReminderNotification.show(
-                        context,
-                        "Weather update",
-                        "Your weather update is ready. Answer the reminder call to hear it.",
-                        "weather:${System.currentTimeMillis()}"
-                    )
-                    context.getSystemService(TelecomManager::class.java)
-                        .addNewIncomingCall(handle, extras)
-                    Log.i(TAG, "Weather reminder call requested for $city")
-                } catch (error: Exception) {
-                    Log.e(TAG, "Could not fetch or deliver weather for $city", error)
-                } finally {
-                    pendingResult?.finish()
-                }
-            }.start()
+            WeatherCallCoordinator.fetchAndCall(context, city, language, pendingResult)
         }
 
         private fun buildReport(city: String): String {
