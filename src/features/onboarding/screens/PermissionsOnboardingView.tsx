@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import type { RequiredPermissionStatus } from "../services/storage";
-import { RequiredPermissionsStore } from "../services/storage";
+import type { RequiredPermissionStatus } from "../../../services/storage";
+import { RequiredPermissionsStore } from "../../../services/storage";
 
 interface Props {
   status: RequiredPermissionStatus;

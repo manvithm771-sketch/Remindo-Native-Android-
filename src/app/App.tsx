@@ -33,9 +33,9 @@ import { TodoEditorView } from "../features/todo/screens/TodoEditorView";
 import { TodoCalendarView } from "../features/todo/screens/TodoCalendarView";
 import { TodoProgressView } from "../features/todo/screens/TodoProgressView";
 import { IncomingCallOverlay } from "../components/IncomingCallOverlay";
-import { OnboardingAccountView } from "../components/OnboardingAccountView";
+import { OnboardingAccountView } from "../features/onboarding/screens/OnboardingAccountView";
 import { UserAccountStore } from "../services/storage";
-import { PermissionsOnboardingView } from "../components/PermissionsOnboardingView";
+import { PermissionsOnboardingView } from "../features/onboarding/screens/PermissionsOnboardingView";
 
 function resolveTab(screen: ActiveScreen): TabId {
   if (
