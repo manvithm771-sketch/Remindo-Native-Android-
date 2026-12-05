@@ -33,16 +33,20 @@ Reduce `MainActivity` to the Android application host by moving platform integra
 - The bridge remains an inner class in MainActivity. Its 23 methods still couple directly to Activity state and feature stores.
 - Next step: define a narrow host/dependency contract, then move the bridge without changing JavaScript method names or schemas.
 
-### Batch 3 — Permission management (pending)
-- Permission status queries, request flows and settings intents remain in the bridge/MainActivity.
+### Batch 3 — Permission management (implementation committed; device verification pending)
+- Added `platform/permission/PermissionCoordinator.kt` for permission status serialization, notification/phone-state requests and exact-alarm/app-settings navigation.
+- The bridge retains the same five permission-related method names and delegates to the coordinator. MainActivity retains permission-result callbacks and city-permission state.
+- Preserved request codes `913` and `914`, preference file/key `remindo_permission_setup` / `notification_prompt_attempted`, and JSON keys `notifications`, `exactAlarms`, `phoneState`, `callingAccount`.
 
 ### Batch 4 — Location detection (implementation committed; device verification pending)
 - Added `platform/location/CityLocationCoordinator.kt` for provider selection, single location update, reverse geocoding and city/error WebView events.
 - MainActivity now delegates location lookup and error dispatch to the coordinator; permission request code `915` and the permission-result gate remain in MainActivity.
 - Preserved district-first fallback (`subAdminArea`, `locality`, `subLocality`, `adminArea`), existing user-facing error messages and event names/payload keys.
 
-### Batch 5 — Web speech lifecycle (pending)
-- Web Speech TTS engine setup, voice selection, queueing and cleanup remain in MainActivity.
+### Batch 5 — Web speech lifecycle (implementation committed; device verification pending)
+- Added `platform/tts/WebSpeechCoordinator.kt` to own TextToSpeech initialization, voice selection, utterance callbacks, queueing, stop and shutdown.
+- MainActivity now delegates initialization and destruction; bridge methods `speakText` and `stopSpeech` delegate to the coordinator.
+- Preserved text/rate/pitch/utterance-ID normalization, male offline English voice preference, locale fallback, pitch/rate/audio attributes, `remindo-native-speech` event and callback states.
 
 ### Batch 6 — Telecom account setup (implementation committed; device verification pending)
 - Added `platform/telecom/TelecomAccountCoordinator.kt` for PhoneAccount registration, Calling Accounts settings navigation and incoming-call request dispatch.
@@ -68,3 +72,6 @@ Every batch requires source-level checks and a focused diff review. Run the APK 
 - Batch 4: extracted to `CityLocationCoordinator`; source reviewed, APK/device verification pending.
 - Batch 6 account setup: extracted to `TelecomAccountCoordinator`; source reviewed, APK/device verification pending.
 - Batches 2, 3 and 5 remain pending. Phase 2.9 is not complete.
+
+- Batch 3: extracted to `PermissionCoordinator`; source-level contract scan passed, APK/device verification pending.
+- Batch 5: extracted to `WebSpeechCoordinator`; source-level contract scan passed, APK/device verification pending.
