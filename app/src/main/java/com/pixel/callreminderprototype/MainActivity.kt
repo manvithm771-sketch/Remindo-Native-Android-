@@ -1,5 +1,8 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.features.automation.data.AutomationStore
+
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
