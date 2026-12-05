@@ -4,7 +4,7 @@ import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
-import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoHttpClient
+import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -14,7 +14,6 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.util.Log
 import org.json.JSONObject
-import java.net.URLEncoder
 import java.util.Calendar
 
 /**
@@ -62,26 +61,11 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         }
 
         private fun buildReport(city: String): String {
-            val encodedCity = URLEncoder.encode(city, "UTF-8")
-            val geo = OpenMeteoHttpClient.getJson(
-                "https://geocoding-api.open-meteo.com/v1/search?name=$encodedCity&count=1&language=en&format=json"
-            )
-            val results = geo.optJSONArray("results")
-                ?: throw IllegalArgumentException("City not found. Check the spelling.")
-            if (results.length() == 0) throw IllegalArgumentException("City not found. Check the spelling.")
-            val place = results.getJSONObject(0)
-            val latitude = place.getDouble("latitude")
-            val longitude = place.getDouble("longitude")
-            val resolvedCity = place.optString("name", city)
-
-            val forecast = getJson(
-                "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude" +
-                    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
-                    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
-                    "&timezone=auto&forecast_days=1"
-            )
-            val current = forecast.getJSONObject("current")
-            val daily = forecast.getJSONObject("daily")
+            val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
+            val resolvedCity = forecast.city
+            val forecastJson = forecast.forecast
+            val current = forecastJson.getJSONObject("current")
+            val daily = forecastJson.getJSONObject("daily")
             val high = daily.getJSONArray("temperature_2m_max").optDouble(0)
             val low = daily.getJSONArray("temperature_2m_min").optDouble(0)
             val rain = daily.getJSONArray("precipitation_probability_max").optInt(0)
@@ -157,28 +141,12 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
 
         fun fetchDetailedWeather(city: String): DetailedWeather {
             val trimmed = city.trim().ifBlank { "Bengaluru" }
-            val encodedCity = URLEncoder.encode(trimmed, "UTF-8")
-            val geo = getJson(
-                "https://geocoding-api.open-meteo.com/v1/search?name=$encodedCity&count=1&language=en&format=json"
-            )
-            val results = geo.optJSONArray("results")
-                ?: throw IllegalArgumentException("City not found. Check the spelling.")
-            if (results.length() == 0) throw IllegalArgumentException("City not found. Check the spelling.")
-            val place = results.getJSONObject(0)
-            val latitude = place.getDouble("latitude")
-            val longitude = place.getDouble("longitude")
-            val resolvedCity = place.optString("name", trimmed)
-            val country = place.optString("country", "")
-
-            val forecast = getJson(
-                "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude" +
-                    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
-                    "&hourly=temperature_2m,weather_code" +
-                    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
-                    "&timezone=auto&forecast_days=2"
-            )
-            val current = forecast.getJSONObject("current")
-            val daily = forecast.getJSONObject("daily")
+            val forecastResponse = OpenMeteoWeatherDataSource.fetchForecast(trimmed, forecastDays = 2, includeHourly = true)
+            val resolvedCity = forecastResponse.city
+            val country = forecastResponse.country
+            val forecastJson = forecastResponse.forecast
+            val current = forecastJson.getJSONObject("current")
+            val daily = forecastJson.getJSONObject("daily")
             val high = kotlin.math.round(daily.getJSONArray("temperature_2m_max").optDouble(0)).toInt()
             val low = kotlin.math.round(daily.getJSONArray("temperature_2m_min").optDouble(0)).toInt()
             val rain = daily.getJSONArray("precipitation_probability_max").optInt(0)
@@ -196,7 +164,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
 
             val currentIso = current.optString("time", "")
             val nowMin = if (currentIso.isNotBlank()) toLocalMinutesKey(currentIso) else 0L
-            val hourlyObj = forecast.optJSONObject("hourly")
+            val hourlyObj = forecastJson.optJSONObject("hourly")
             val hTimes = hourlyObj?.optJSONArray("time")
             val hTemps = hourlyObj?.optJSONArray("temperature_2m")
             val hCodes = hourlyObj?.optJSONArray("weather_code")
