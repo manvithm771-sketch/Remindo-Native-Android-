@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - phase-3-compose-foundation
+      - phase-3.3-native-app-shell
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
