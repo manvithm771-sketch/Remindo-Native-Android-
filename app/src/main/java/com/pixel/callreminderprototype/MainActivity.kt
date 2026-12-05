@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 
@@ -825,23 +826,16 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun getWeatherSettings(): String {
-            val prefs = getSharedPreferences(WeatherAlarmReceiver.PREFS, MODE_PRIVATE)
-            return JSONObject().put("city", prefs.getString(WeatherAlarmReceiver.KEY_CITY, "") ?: "")
-                .put("language", prefs.getString(WeatherAlarmReceiver.KEY_LANGUAGE, "en") ?: "en")
-                .put("enabled", prefs.getBoolean(WeatherAlarmReceiver.KEY_ENABLED, false)).toString()
-        }
+        fun getWeatherSettings(): String = WeatherSettingsStore.read(this@MainActivity).toJson().toString()
 
         @JavascriptInterface
         fun saveWeatherSettings(raw: String): String {
             return try {
                 val o = JSONObject(raw)
                 val city = o.optString("city", "").trim()
+                val language = o.optString("language", "en")
                 val enabled = o.optBoolean("enabled", false)
-                val prefs = getSharedPreferences(WeatherAlarmReceiver.PREFS, MODE_PRIVATE)
-                prefs.edit().putString(WeatherAlarmReceiver.KEY_CITY, city)
-                    .putString(WeatherAlarmReceiver.KEY_LANGUAGE, o.optString("language", "en"))
-                    .putBoolean(WeatherAlarmReceiver.KEY_ENABLED, enabled).apply()
+                WeatherSettingsStore.save(this@MainActivity, city, language, enabled)
                 if (enabled && city.isNotBlank()) WeatherAlarmScheduler.scheduleNext(this@MainActivity)
                 else WeatherAlarmScheduler.cancelScheduled(this@MainActivity)
                 getWeatherSettings()

@@ -2,6 +2,7 @@ package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
@@ -22,10 +23,10 @@ import org.json.JSONObject
  */
 class WeatherAlarmReceiver : BroadcastReceiver() {
     companion object {
-        const val PREFS = "call_reminder_weather"
-        const val KEY_CITY = "weather_city"
-        const val KEY_LANGUAGE = "weather_language"
-        const val KEY_ENABLED = "weather_enabled"
+        const val PREFS = WeatherSettingsStore.PREFS
+        const val KEY_CITY = WeatherSettingsStore.KEY_CITY
+        const val KEY_LANGUAGE = WeatherSettingsStore.KEY_LANGUAGE
+        const val KEY_ENABLED = WeatherSettingsStore.KEY_ENABLED
         private const val TAG = "WeatherBriefing"
 
         fun fetchAndCall(context: Context, city: String, language: String, pendingResult: PendingResult? = null) {
@@ -174,10 +175,10 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             return
         }
 
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(KEY_ENABLED, false)) return
-        val city = prefs.getString(KEY_CITY, null) ?: return
-        val language = "en"
+        val settings = WeatherSettingsStore.read(context)
+        if (!settings.enabled) return
+        val city = settings.city.takeIf { it.isNotBlank() } ?: return
+        val language = settings.language
 
         // Schedule tomorrow first, so a network failure does not stop future reports.
         WeatherAlarmScheduler.scheduleNext(context)
