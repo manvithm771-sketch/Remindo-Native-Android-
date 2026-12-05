@@ -1,7 +1,6 @@
 package com.pixel.callreminderprototype.platform.telecom
 
 import com.pixel.callreminderprototype.ReminderConnectionService
-import com.pixel.callreminderprototype.ReminderCallContract
 import com.pixel.callreminderprototype.ReminderNotification
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
 import com.pixel.callreminderprototype.features.weather.domain.WeatherReportPolicy

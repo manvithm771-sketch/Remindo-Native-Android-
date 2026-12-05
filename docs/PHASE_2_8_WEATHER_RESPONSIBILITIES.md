@@ -4,7 +4,7 @@
 
 Branch: `native-architecture-foundation`
 
-The current native weather implementation is concentrated in `WeatherAlarmReceiver.kt`. That class currently combines several different responsibilities:
+The initial implementation was concentrated in `WeatherAlarmReceiver.kt`. The migration now assigns those responsibilities to separate weather and Android platform owners:
 
 - Android broadcast handling, including boot recovery.
 - Reading weather automation preferences.
@@ -19,7 +19,7 @@ Other weather responsibilities are already separated:
 
 - `platform/alarm/WeatherAlarmScheduler.kt` owns the daily 08:00 local alarm and its existing PendingIntent identity.
 - `platform/telecom/ReminderCallContract.kt` owns the stable incoming-call Bundle keys.
-- `MainActivity.RemindoBridge` currently reads and writes the weather SharedPreferences directly and invokes the weather test-call entry point.
+- `MainActivity.RemindoBridge` routes weather preferences through `WeatherSettingsStore` and retains the existing test-call entry point.
 - The React weather screens and service remain under `src/features/weather/`; this phase is focused on the Kotlin/native boundary and does not redesign the frontend.
 
 ## Existing contracts to preserve
@@ -49,25 +49,28 @@ Other weather responsibilities are already separated:
 
 Source verification: both model files exist, the receiver imports both domain models, the old nested declarations are absent, and `fetchDetailedWeather()` still returns `DetailedWeather`.
 
-### Batch 2 — Open-Meteo data access (in progress)
+### Batch 2 — Open-Meteo data access (completed)
 - Added `features/weather/data/remote/OpenMeteoHttpClient.kt` and moved the existing HTTP GET/JSON transport out of the Android receiver.
 - Preserved GET method, 15-second connect/read timeouts, Accept header, non-2xx exception semantics, JSON decoding and connection disconnection.
-- `WeatherAlarmReceiver` now delegates HTTP transport to the data-layer client.
-- Remaining in this batch: move Open-Meteo endpoint construction, geocoding/forecast request methods and response-to-model parsing into a weather data repository. Keep all existing endpoints, query parameters, timeouts and error semantics.
+- `WeatherAlarmReceiver` now delegates HTTP transport and geocoding/forecast endpoint construction to `OpenMeteoWeatherDataSource`.
+- Both the one-day spoken report and two-day detailed forecast use the data source. Existing request fields, hourly inclusion, day counts and city-not-found errors are preserved.
+- JSON-to-`DetailedWeather` field mapping remains at the feature boundary pending a future dedicated mapper extraction.
 
-### Batch 3 — Weather domain/report policy
-- Separate weather-code interpretation, time conversion, hourly summary and spoken advice/report composition from Android APIs.
-- Preserve existing thresholds and exact current output wording unless a separate product change is explicitly approved.
+### Batch 3 — Weather domain/report policy (completed)
+- Added `features/weather/domain/WeatherReportPolicy.kt` for weather-code interpretation, time conversion, hourly summary and spoken advice/report composition.
+- Both detailed forecast interpretation and spoken report generation delegate policy decisions to this class.
+- Preserved the 60% rain threshold, existing temperature bands, current spoken copy, time formatting and hourly summary rules.
 
-### Batch 4 — Thin Android receiver and integration
-- Reduce `WeatherAlarmReceiver` to broadcast orchestration and delivery coordination.
-- Keep boot recovery, `goAsync()` completion, notification and Telecom call behaviour intact.
-- Keep `WeatherAlarmScheduler` as the sole owner of weather alarm scheduling.
+### Batch 4 — Thin Android receiver and integration (completed)
+- Added `platform/telecom/WeatherCallCoordinator.kt` to own asynchronous forecast retrieval, notification and incoming Telecom call delivery.
+- `WeatherAlarmReceiver` now handles boot recovery, reads enabled weather settings, schedules the next alarm before network work, obtains `goAsync()` and delegates delivery.
+- Kept the existing `fetchAndCall()` entry point as a compatibility delegate for the JavaScript test-call bridge.
+- `WeatherAlarmScheduler` remains the sole owner of weather alarm scheduling and its PendingIntent identity.
 
-### Batch 5 — MainActivity boundary cleanup
-- Route weather settings reads/writes through the weather feature owner.
-- Keep the JavaScript bridge method names and serialized response shape unchanged.
-- Keep the test-weather-call bridge method working.
+### Batch 5 — MainActivity boundary cleanup (completed)
+- Added `features/weather/data/WeatherSettingsStore.kt` to own the existing SharedPreferences file and keys.
+- MainActivity bridge reads and writes weather settings through this owner; alarm schedule/cancel orchestration remains in the Android host.
+- Preserved `getWeatherSettings`, `saveWeatherSettings` and `testWeatherCall` bridge names and JSON response fields.
 
 ## Explicit non-goals
 

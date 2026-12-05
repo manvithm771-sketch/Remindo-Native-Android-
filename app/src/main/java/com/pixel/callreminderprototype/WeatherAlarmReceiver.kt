@@ -1,7 +1,6 @@
 package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
-import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.platform.telecom.WeatherCallCoordinator
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
@@ -23,15 +22,8 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         const val KEY_CITY = WeatherSettingsStore.KEY_CITY
         const val KEY_LANGUAGE = WeatherSettingsStore.KEY_LANGUAGE
         const val KEY_ENABLED = WeatherSettingsStore.KEY_ENABLED
-        private const val TAG = "WeatherBriefing"
-
         fun fetchAndCall(context: Context, city: String, language: String, pendingResult: PendingResult? = null) {
             WeatherCallCoordinator.fetchAndCall(context, city, language, pendingResult)
-        }
-
-        private fun buildReport(city: String): String {
-            val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
-            return WeatherReportPolicy.buildSpokenReport(forecast.city, forecast.forecast)
         }
 
         fun fetchDetailedWeather(city: String): DetailedWeather {
@@ -58,7 +50,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             }
 
             val currentIso = current.optString("time", "")
-            val nowMin = if (currentIso.isNotBlank()) WeatherReportPolicy.toLocalMinutesKey(currentIso) else 0L
+            val nowMin = if (currentIso.isNotBlank()) WeatherReportPolicy.WeatherReportPolicy.toLocalMinutesKey(currentIso) else 0L
             val hourlyObj = forecastJson.optJSONObject("hourly")
             val hTimes = hourlyObj?.optJSONArray("time")
             val hTemps = hourlyObj?.optJSONArray("temperature_2m")
@@ -70,7 +62,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             if (hTimes != null) {
                 for (i in 0 until hTimes.length()) {
                     val tStr = hTimes.optString(i)
-                    val tMin = toLocalMinutesKey(tStr)
+                    val tMin = WeatherReportPolicy.toLocalMinutesKey(tStr)
                     if (nowMin > 0L && tMin < nowMin - 30L) continue
                     if (pickedCodes.size >= 24) break
                     val code = hCodes?.optInt(i, currentCode) ?: currentCode
@@ -79,7 +71,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
                     pickedCodes.add(code)
                     rawSlots.add(
                         tMin to HourlyWeatherSlot(
-                            timeLabel = WeatherReportPolicy.format12Hour(tStr),
+                            timeLabel = WeatherReportPolicy.WeatherReportPolicy.format12Hour(tStr),
                             kind = "weather",
                             weatherCode = code,
                             temperatureC = hTemp,
@@ -97,18 +89,18 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
                 if (srArr != null) {
                     for (i in 0 until srArr.length()) {
                         val sr = srArr.optString(i)
-                        val m = toLocalMinutesKey(sr)
+                        val m = WeatherReportPolicy.toLocalMinutesKey(sr)
                         if (m in minW..maxW) {
-                            rawSlots.add(m to HourlyWeatherSlot(format12Hour(sr), "sunrise", 0, null, false))
+                            rawSlots.add(m to HourlyWeatherSlot(WeatherReportPolicy.format12Hour(sr), "sunrise", 0, null, false))
                         }
                     }
                 }
                 if (ssArr != null) {
                     for (i in 0 until ssArr.length()) {
                         val ss = ssArr.optString(i)
-                        val m = toLocalMinutesKey(ss)
+                        val m = WeatherReportPolicy.toLocalMinutesKey(ss)
                         if (m in minW..maxW) {
-                            rawSlots.add(m to HourlyWeatherSlot(format12Hour(ss), "sunset", 0, null, false))
+                            rawSlots.add(m to HourlyWeatherSlot(WeatherReportPolicy.format12Hour(ss), "sunset", 0, null, false))
                         }
                     }
                 }
