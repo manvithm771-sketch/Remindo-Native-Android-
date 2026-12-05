@@ -1,4 +1,4 @@
-import type { TabId } from "../../types/reminder";
+import type { TabId } from "../navigation/types";
 
 let sharedAudioCtx: AudioContext | null = null;
 

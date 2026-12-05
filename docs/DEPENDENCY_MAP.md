@@ -299,3 +299,12 @@ Feature-owned model files now define the canonical TypeScript contracts. The app
 The compatibility barrel `src/types/reminder.ts` re-exports the canonical model definitions; it does not define duplicate interfaces. The motivation quote dataset/helper is owned by the To-do feature and consumed by `TodoListView`.
 
 Path-level verification checked 42 relative type/data import edges against the current Git tree; all resolve. The original `src/data/motivationQuotes.ts` path is removed. This does not replace the TypeScript compiler or APK workflow gate.
+
+
+## 8. Frontend dependency audit — Batch 12
+
+The feature and shared source folders now have direct ownership boundaries. One remaining legacy type edge was found in `src/shared/services/soundEffects.ts`: its `TabId` import passed through the compatibility barrel. It now imports from `src/shared/navigation/types.ts` directly.
+
+The compatibility barrel remains for transition safety. Do not delete it until a repository-wide search proves there are no consumers and the TypeScript build passes.
+
+Build-system observations requiring separate changes: the APK workflow builds `dist/` and copies it into the Android assets directory using a Gradle `Copy` task; the task does not clean stale destination files. The workflow's pull-request path filter omits `public/**`, unlike its push path filter. The repository tracks generated `.gradle/` cache files and currently has no `.gitignore`. See `docs/FRONTEND_ARCHITECTURE_AUDIT.md` for remediation order. Do not clean generated assets or caches until a reproducible build gate is established.

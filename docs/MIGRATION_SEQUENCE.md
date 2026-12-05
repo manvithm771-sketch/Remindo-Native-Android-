@@ -417,3 +417,12 @@ Do not mark any of these complete until implemented and verified.
 Batch 11 creates canonical feature model owners and keeps `src/types/reminder.ts` as a compatibility re-export barrel. Existing model fields and optionality were copied unchanged. Motivation quote data/helper moved unchanged into the To-do feature. No Kotlin contract, persistence key, JSON schema or UI behaviour was intentionally changed.
 
 Before starting the next batch, run the frontend/Android build workflow and test the APK. Phase 2B is not complete yet: the remaining frontend source, generated assets/build hygiene and full dependency audit still need their own controlled work. Kotlin package architecture and Compose have not started.
+
+
+## 10. Batch 12 — Remaining frontend architecture audit
+
+Batch 12 is an audit and boundary-cleanup checkpoint, not a large code rewrite. It confirms the frontend feature structure is in place and records build/repository hygiene work separately. One remaining import of `TabId` through the compatibility barrel was redirected to the canonical shared navigation model.
+
+Next steps should address build reproducibility and repository hygiene in isolation: add ignore rules, stop tracking generated Gradle cache state, make Android web-asset packaging deterministic, align workflow path filters, and consider adding a Gradle wrapper. Each change needs its own review and APK workflow verification. Do not combine these with Kotlin package moves.
+
+The frontend organisation stage is structurally near completion, but do not mark it fully complete until the remaining compatibility imports are searched, the TypeScript build passes, generated web assets are deterministic, and a clean CI build succeeds.

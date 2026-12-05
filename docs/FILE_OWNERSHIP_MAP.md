@@ -281,3 +281,12 @@ The current TypeScript model owners are now:
 | `src/features/todo/data/motivationQuotes.ts` | To-do motivation quote records and quote selection helper |
 
 The previous `src/types/reminder.ts` remains as a compatibility barrel that re-exports the canonical types. New code should import from the owning feature/shared/app file. This avoids a flag-day migration and gives future refactors a stable transition point.
+
+
+## 9. Frontend structure audit — Batch 12
+
+The frontend tree now has no remaining root-level `src/components/`, `src/hooks/`, `src/services/`, or `src/data/` directories. Feature screens, feature services, feature-owned models, shared UI/services, app coordination and styles have explicit locations.
+
+The remaining `src/types/reminder.ts` is an intentional compatibility re-export barrel, not the canonical model owner. Batch 12 found and corrected a remaining shared sound-effects dependency that imported `TabId` through this legacy barrel; it now imports directly from `src/shared/navigation/types.ts`.
+
+Configuration, build output and native platform files are not being mixed into feature moves. Their outstanding hygiene work is recorded in `docs/FRONTEND_ARCHITECTURE_AUDIT.md` and must be handled in dedicated, build-verified steps.
