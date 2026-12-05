@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
-import { playWheelTickSound, warmUpAudio } from "../services/soundEffects";
-import type { AutomationItem } from "../types/reminder";
-import { SwipeDeleteButton } from "./SwipeDeleteButton";
-import { TimePickerField } from "./TimePickerField";
+import { playWheelTickSound, warmUpAudio } from "../../../services/soundEffects";
+import type { AutomationItem } from "../../../types/reminder";
+import { SwipeDeleteButton } from "../../../components/SwipeDeleteButton";
+import { TimePickerField } from "../../../components/TimePickerField";
 
 interface AddWeatherViewProps {
   defaultCity: string;

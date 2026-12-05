@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, MapPin, Pencil, RefreshCw, X } from "lucide-react";
-import { formatAutomationDaysLabel } from "../services/storage";
+import { formatAutomationDaysLabel } from "../../../services/storage";
 import {
   fetchDetailedWeather,
   type DetailedWeather,
 } from "../services/weather";
-import type { AutomationItem, WeatherSettings } from "../types/reminder";
-import { BrushStrokeRow } from "./BrushStrokeRow";
+import type { AutomationItem, WeatherSettings } from "../../../types/reminder";
+import { BrushStrokeRow } from "../../../components/BrushStrokeRow";
 
 interface WeatherReportViewProps {
   weatherSettings: WeatherSettings;
