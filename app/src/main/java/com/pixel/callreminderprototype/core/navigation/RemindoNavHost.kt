@@ -45,6 +45,10 @@ import com.pixel.callreminderprototype.features.todo.presentation.TodoListScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoProgressScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModel
 import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModelFactory
+import com.pixel.callreminderprototype.features.weather.presentation.WeatherFeatureEvent
+import com.pixel.callreminderprototype.features.weather.presentation.WeatherScreen
+import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModel
+import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
 
 /** Owns the native destination graph for migrated features. */
 @Composable
@@ -56,6 +60,7 @@ fun RemindoNavHost(
     val todoFactory = remember(context) { TodoViewModelFactory(context.applicationContext) }
     val reminderFactory = remember(context) { ReminderViewModelFactory(context.applicationContext) }
     val automationFactory = remember(context) { AutomationViewModelFactory(context.applicationContext) }
+    val weatherFactory = remember(context) { WeatherViewModelFactory(context.applicationContext) }
 
     NavHost(
         navController = navController,
@@ -146,6 +151,12 @@ fun RemindoNavHost(
             val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = todoFactory)
             TodoEventEffect(todoViewModel)
             TodoProgressScreen(todoViewModel, onBack = { navController.popBackStack() })
+        }
+
+        composable(RemindoDestination.Weather.route) {
+            val weatherViewModel: WeatherViewModel = viewModel(factory = weatherFactory)
+            WeatherEventEffect(weatherViewModel)
+            WeatherScreen(weatherViewModel)
         }
 
         composable(RemindoDestination.Automation.route) {
@@ -266,6 +277,7 @@ fun RemindoNavHost(
                     it == RemindoDestination.TodoEditor ||
                     it == RemindoDestination.TodoCalendar ||
                     it == RemindoDestination.TodoProgress ||
+                    it == RemindoDestination.Weather ||
                     it == RemindoDestination.Automation ||
                     it == RemindoDestination.AutomationEditor ||
                     it == RemindoDestination.Tablets ||
@@ -311,6 +323,19 @@ private fun AutomationEventEffect(viewModel: AutomationViewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is AutomationFeatureEvent.ShowMessage ->
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherEventEffect(viewModel: WeatherViewModel) {
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.uiEvents.collect { event ->
+            when (event) {
+                is WeatherFeatureEvent.ShowMessage ->
                     Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
             }
         }
