@@ -19,45 +19,45 @@ The target is a native Kotlin + Jetpack Compose application. Feature UI and feat
 Proposed package layout:
 
 ```
-com.remindo.app/
+com.pixel.callreminderprototype/
   MainActivity.kt
   core/
+    common/
+    navigation/
     designsystem/
       theme/
       components/
-      icons/
-    navigation/
-    common/
-    utils/
   features/
-    dashboard/
-    normalreminder/
+    reminders/
+      domain/
+      data/
+    automation/
+      domain/
+      data/
+    todo/
+      domain/
+      data/
+    weather/
+      domain/
+      data/
+    voice/
+    onboarding/
     tablets/
     auto/
     hydration/
-    weather/
-    calendar/
-    todo/
-    account/
-    settings/
-    voice/
   data/
     local/
-    database/
-    preferences/
-    repository/
-  domain/
-    model/
-    repository/
-    usecase/
+    identity/
   platform/
+    webview/
+    bridge/
     alarm/
-    notification/
-    permission/
-    background/
+      receiver/
     telecom/
+    notification/
     tts/
-  di/
+    permission/
+    location/
 ```
 
 This is a target layout, not a claim that these packages already exist.
@@ -86,7 +86,7 @@ This is a target layout, not a claim that these packages already exist.
 
 ## Non-negotiable compatibility rules
 
-- Preserve the application ID unless a deliberate migration plan is approved.
+- Preserve the application ID and namespace `com.pixel.callreminderprototype`; the target package root remains unchanged.
 - Preserve existing reminder records and install identity.
 - Preserve alarm scheduling and rescheduling behavior.
 - Preserve Telecom call presentation and answer-time speech behavior.

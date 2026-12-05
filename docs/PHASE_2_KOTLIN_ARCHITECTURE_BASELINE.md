@@ -7,7 +7,7 @@
 
 ## 1. Current Kotlin source inventory
 
-All 13 Kotlin source files currently reside in:
+At the Phase 2.1 inspection baseline, all 13 Kotlin source files resided in:
 
 ```
 app/src/main/java/com/pixel/callreminderprototype/
@@ -27,7 +27,7 @@ app/src/main/java/com/pixel/callreminderprototype/
 | `AutomationAlarmReceiver.kt` | 125 | Automation alarm delivery and schedule recovery |
 | `ReminderAlarmReceiver.kt` | 90 | Reminder alarm delivery and boot recovery |
 | `ReminderNotification.kt` | 72 | Notification channel creation and reminder notification display |
-| `DurableJsonStore.kt` | 55 | Atomic JSON file read/write helper |
+| `data/local/DurableJsonStore.kt` | 55 | Atomic JSON file read/write helper; moved in Phase 2.2 |
 
 Line counts are approximate and are intended to show relative responsibility concentration, not to establish file-size limits.
 
@@ -214,3 +214,15 @@ Every production batch must include source review, a successful APK build, manif
 - [ ] Begin Phase 2.2 only after the baseline is accepted.
 
 **Status:** Architecture baseline documented. No production Kotlin source files have been moved or modified by Phase 2.1.
+
+
+## 10. Phase 2.2 update — shared persistence helper move
+
+The first Phase 2 source move was completed in commit `3f1c53b`.
+
+- `DurableJsonStore.kt` now declares package `com.pixel.callreminderprototype.data.local`.
+- The file now resides at `app/src/main/java/com/pixel/callreminderprototype/data/local/DurableJsonStore.kt`.
+- Imports were updated in `MainActivity.kt`, `ReminderStore.kt`, `AutomationStore.kt` and `TodoStore.kt`.
+- The original root-package file was removed in the same commit.
+
+No persistence implementation, file path, JSON key, fallback value, migration rule, lock, or AtomicFile write sequence was intentionally changed. APK compilation and device verification are still required before calling the move runtime-verified.

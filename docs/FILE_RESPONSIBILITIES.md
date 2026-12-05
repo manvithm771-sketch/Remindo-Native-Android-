@@ -2,7 +2,7 @@
 
 ## Current Android Kotlin files
 
-All current Kotlin files are under `app/src/main/java/com/pixel/callreminderprototype/`.
+Most current Kotlin files are under `app/src/main/java/com/pixel/callreminderprototype/`. The shared JSON helper now resides under `app/src/main/java/com/pixel/callreminderprototype/data/local/`.
 
 | File | Current responsibility |
 |---|---|
@@ -16,7 +16,7 @@ All current Kotlin files are under `app/src/main/java/com/pixel/callreminderprot
 | `AutomationAlarmReceiver.kt` | Receives automation alarms and delivers automation reminders |
 | `WeatherAlarmReceiver.kt` | Weather reminder scheduling, weather data retrieval, and spoken weather report construction |
 | `TodoStore.kt` | To-do item persistence and task state operations |
-| `DurableJsonStore.kt` | Durable JSON file read/write helper |
+| `data/local/DurableJsonStore.kt` | Durable JSON file read/write helper |
 | `InstallIdentity.kt` | Per-install identity initialization and persistence |
 | `MotivationQuotes.kt` | Native motivation quote data/helper |
 
