@@ -5,6 +5,7 @@ import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 import com.pixel.callreminderprototype.platform.tts.WebSpeechCoordinator
+import com.pixel.callreminderprototype.platform.webview.RemindoWebViewFactory
 
 
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
