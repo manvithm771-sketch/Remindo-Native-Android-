@@ -148,3 +148,20 @@ This is a source and contract audit. It does not prove a fresh build, runtime co
 **Audit baseline documented. Integration sign-off is pending.**
 
 The current implementation is materially better organised than the initial root-package layout, but it is not yet a fully layered Kotlin architecture. The remaining dependencies above are explicit next-work items, not reasons to perform a risky all-at-once rewrite.
+
+
+## Post-Phase-2.9 extraction update (2026-12-05)
+
+The inventory above is a historical audit snapshot from its recorded HEAD. The following newer implementation is now present on `native-architecture-foundation`:
+
+- `MainActivity.kt` is now 264 lines in the current source snapshot (down from the 921-line audited baseline).
+- The standalone `RemindoJavascriptBridge.kt` contains all 23 JavaScript methods; MainActivity registers it through the unchanged WebView factory. A source scan confirms the method names and method count are unchanged.
+- `platform/permission/PermissionCoordinator.kt` owns permission status serialization and notification/phone-state/exact-alarm settings flows. MainActivity still owns Android permission-result callbacks and the location permission state.
+- `platform/location/CityLocationCoordinator.kt` owns location provider lookup, reverse geocoding and city/error WebView event dispatch.
+- `platform/tts/WebSpeechCoordinator.kt` owns Web Speech TTS initialization, voice selection, utterance callbacks, queueing, stop and shutdown.
+- `platform/telecom/TelecomAccountCoordinator.kt` owns PhoneAccount registration, settings navigation and reminder incoming-call requests. MainActivity still creates the stable PhoneAccountHandle.
+- `platform/webview/RemindoWebViewFactory.kt` remains responsible for WebView construction/configuration.
+
+Source checks also confirm permission request codes `913`, `914`, `915`, file chooser code `7401`, Telecom account ID `call_reminder_managed_account`, and the district-first city fallback remain in source. The original repository and destination `main` branch were not modified.
+
+**Current verification status:** source-level inspection only. No successful fresh APK build or post-extraction device test has been recorded. The GitHub Actions workflow is configured to build automatically on `main` pushes, while this working branch requires manual workflow dispatch. Phase 2.9 implementation is present, but Phase 2.9/2.10 sign-off remains pending until the manual APK build and the device regression checklist pass.
