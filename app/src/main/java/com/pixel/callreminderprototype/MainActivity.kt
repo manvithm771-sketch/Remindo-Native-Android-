@@ -1,50 +1,33 @@
 package com.pixel.callreminderprototype
 
-import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
-import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 import com.pixel.callreminderprototype.platform.tts.WebSpeechCoordinator
 
-import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
-import com.pixel.callreminderprototype.features.todo.data.TodoStore
 
-import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 
-import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
-import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebView
 import android.webkit.WebChromeClient
-import android.widget.Toast
-import android.util.Log
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import java.util.Locale
-import org.json.JSONArray
-import org.json.JSONObject
 
 /**
  * Android host for the React frontend built from the Google AI Studio UI.
