@@ -309,9 +309,14 @@ Therefore the reported successful APK is acknowledged, but it does not yet prove
 | Manifest components and platform contracts mapped | Complete |
 | Alarm/Telecom/PendingIntent contracts mapped | Complete |
 | Asset source/runtime boundary mapped | Complete; physical resource checklist not fully recorded |
-| TypeScript/native schema differences traced | Complete; decisions still required |
+| TypeScript/native schema differences traced | Complete; three approved fields now implemented; device round-trip verification pending |
 | Frontend target tree and mechanical move sequence | Approved and executed |
 | Final Kotlin package map | Awaiting user approval |
 | Gradle Wrapper bootstrap and wrapper-based APK run | Awaiting correct-commit workflow evidence |
 
 **Phase 1 conclusion:** the audit work is now documented. Formal Phase 1 closure still requires the user to approve the three data-contract decisions and the Kotlin package map, plus the Wrapper build gate. No production source code was changed by this audit.
+
+
+## 13. Approved native data-contract alignment (commit `2bae677` and follow-up)
+
+The user approved preserving the three optional frontend fields across native Kotlin models, durable JSON storage and the JavaScript bridge. Implementation is recorded in `docs/DATA_CONTRACT_ALIGNMENT.md`. This supersedes the earlier statement in Section 10 that the three decisions were still pending. The implementation has been committed on `native-architecture-foundation`; it is not yet considered device-verified. The remaining proof is a clean APK build plus on-device create/read/update/restart round-trip checks for each field.
