@@ -119,6 +119,7 @@ object TodoStore {
             if (it.id == id) {
                 it.copy(
                     completed = false,
+                    missed = true,
                     createdAt = missedTime,
                     dueAt = if (it.dueAt != null) missedTime else null
                 )
