@@ -14,30 +14,38 @@ import com.pixel.callreminderprototype.core.designsystem.components.RemindoTopAp
 import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
 
 /**
- * Standalone Compose shell for upcoming native feature screens.
- * It is intentionally not installed in MainActivity during Phase 3.3.
+ * Standalone Compose shell for native feature screens.
+ * MainActivity remains on the existing WebView during incremental migration.
  */
 @Composable
 fun RemindoAppShell(modifier: Modifier = Modifier) {
     RemindoTheme {
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
+        val route = backStackEntry?.destination?.route
         val currentDestination =
-            RemindoDestination.fromRoute(backStackEntry?.destination?.route)
-                ?: RemindoDestination.Home
+            RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
+        val isTodoRoute = route?.startsWith("todo") == true
+        val showBottomBar = RemindoDestination.bottomBar.any { it.route == route }
 
         Scaffold(
             modifier = modifier,
-            topBar = { RemindoTopAppBar(title = currentDestination.title) },
+            topBar = {
+                if (!isTodoRoute) {
+                    RemindoTopAppBar(title = currentDestination.title)
+                }
+            },
             bottomBar = {
-                NavigationBar {
-                    RemindoDestination.bottomBar.forEach { destination ->
-                        NavigationBarItem(
-                            selected = currentDestination.route == destination.route,
-                            onClick = { navController.navigateTo(destination) },
-                            icon = { Text(destination.navigationMark) },
-                            label = { Text(destination.navigationLabel) }
-                        )
+                if (showBottomBar) {
+                    NavigationBar {
+                        RemindoDestination.bottomBar.forEach { destination ->
+                            NavigationBarItem(
+                                selected = currentDestination.route == destination.route,
+                                onClick = { navController.navigateTo(destination) },
+                                icon = { Text(destination.navigationMark) },
+                                label = { Text(destination.navigationLabel) }
+                            )
+                        }
                     }
                 }
             }
