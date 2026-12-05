@@ -242,7 +242,7 @@ private fun TodoBrushDivider(topEdge: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .height(12.dp)
-            .background(TodoQuotePaper)
+            .background(if (topEdge) TodoQuotePaper else TodoPaper)
     ) {
         val w = size.width
         val h = size.height
