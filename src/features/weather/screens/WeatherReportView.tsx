@@ -1,3 +1,5 @@
+import type { AutomationItem } from "../../automation/types.ts";
+import type { WeatherSettings } from "../types.ts";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, MapPin, Pencil, RefreshCw, X } from "lucide-react";
 import { formatAutomationDaysLabel } from "../../../app/services/storage";
@@ -5,7 +7,7 @@ import {
   fetchDetailedWeather,
   type DetailedWeather,
 } from "../services/weather";
-import type { AutomationItem, WeatherSettings } from "../../../types/reminder";
+
 import { BrushStrokeRow } from "../../../shared/components/BrushStrokeRow";
 
 interface WeatherReportViewProps {

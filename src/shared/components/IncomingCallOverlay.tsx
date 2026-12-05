@@ -1,6 +1,7 @@
+import type { IncomingCallPayload } from "../../features/reminders/types.ts";
 import { useEffect, useState } from "react";
 import { Phone, PhoneOff, Volume2 } from "lucide-react";
-import type { IncomingCallPayload } from "../../types/reminder";
+
 import {
   buildAnnouncementText,
   ringtonePlayer,

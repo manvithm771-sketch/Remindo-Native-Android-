@@ -1,10 +1,11 @@
+import type { TodoItem } from "../types.ts";
 import { BarChart3, CalendarDays, Plus } from "lucide-react";
 import { useState } from "react";
 import {
   MOTIVATION_QUOTES,
   pickNextQuoteIndex,
 } from "../data/motivationQuotes";
-import type { TodoItem } from "../../../types/reminder";
+
 import { TodoTaskCard } from "../components/TodoTaskCard";
 
 interface TodoListViewProps {

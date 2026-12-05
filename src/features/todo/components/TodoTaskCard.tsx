@@ -1,5 +1,6 @@
+import type { TodoItem } from "../types.ts";
 import { useState } from "react";
-import type { TodoItem } from "../../../types/reminder";
+
 
 export type TodoCardStatus = "Completed" | "Pending" | "Missed";
 
