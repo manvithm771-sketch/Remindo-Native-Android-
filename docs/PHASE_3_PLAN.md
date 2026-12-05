@@ -48,15 +48,20 @@ Implementation record: [PHASE_3_3_NATIVE_APP_SHELL.md](PHASE_3_3_NATIVE_APP_SHEL
 - [x] Shared ViewModel base exposing StateFlow and one-time UI events.
 - [x] Lifecycle-aware Compose collection dependencies.
 - [x] State ownership, saved-state, event and dependency-boundary rules documented.
-- [ ] Fresh GitHub Actions APK build succeeds.
-- [ ] User confirms device regression test.
+- [x] Fresh GitHub Actions APK build succeeds.
+- [x] User confirms device regression test.
 
 Implementation record: [PHASE_3_4_VIEWMODELS_UI_STATE.md](PHASE_3_4_VIEWMODELS_UI_STATE.md).
 
 ### 3.5 — To-do native migration
-- Migrate To-do UI first as a relatively low-risk feature.
-- Reuse existing TodoItem/TodoStore persistence and preserve JSON compatibility.
-- Compare add/edit/complete/delete/clear-completed and restart persistence against WebView implementation.
+- [x] 3.5.1: inspect existing To-do behaviour and establish repository/ViewModel state boundary.
+- [ ] 3.5.1: CI build succeeds and repository/ViewModel compile verification passes.
+- [ ] 3.5.2: implement native To-do list and editor Compose screens.
+- [ ] 3.5.3: implement native To-do calendar and progress screens.
+- [ ] 3.5.4: connect native To-do navigation and verify CRUD, completion, missed-state and restart persistence on device.
+- [ ] Keep WebView To-do implementation available until native device acceptance.
+
+Implementation record: [PHASE_3_5_1_TODO_DATA_AND_STATE_FOUNDATION.md](PHASE_3_5_1_TODO_DATA_AND_STATE_FOUNDATION.md).
 
 ### 3.6 — Reminder native migration
 - Migrate reminder list, create/edit forms and calendar-facing UI in controlled batches.
