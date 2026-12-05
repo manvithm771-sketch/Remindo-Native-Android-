@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,9 +68,9 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
                         onSelect = { destination -> navController.navigateTo(destination) }
                     )
                 } else if (showBottomBar) {
-                    androidx.compose.material3.NavigationBar {
+                    NavigationBar {
                         RemindoDestination.bottomBar.forEach { destination ->
-                            androidx.compose.material3.NavigationBarItem(
+                            NavigationBarItem(
                                 selected = currentDestination.route == destination.route,
                                 onClick = { navController.navigateTo(destination) },
                                 icon = { Text(destination.navigationMark) },
