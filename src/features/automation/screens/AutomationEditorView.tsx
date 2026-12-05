@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
-import { formatAutomationDaysLabel } from "../services/storage";
-import type { AutomationItem } from "../types/reminder";
-import { BrushStrokeRow } from "./BrushStrokeRow";
+import { formatAutomationDaysLabel } from "../../../services/storage";
+import type { AutomationItem } from "../../../types/reminder";
+import { BrushStrokeRow } from "../../../components/BrushStrokeRow";
 
 interface AutomationEditorViewProps {
   presetKind: "tablets" | "auto" | "hydration";

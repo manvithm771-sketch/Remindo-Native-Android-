@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
-import { fetchWeatherSnapshot } from "../services/weather";
+import { fetchWeatherSnapshot } from "../../../services/weather";
 
 interface AutomationViewProps {
   defaultCity?: string;

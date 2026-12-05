@@ -23,9 +23,9 @@ import { RemindersCalendarView } from "../features/reminders/screens/RemindersCa
 import { RemindersListView } from "../features/reminders/screens/RemindersListView";
 import { ReminderDetailView } from "../features/reminders/screens/ReminderDetailView";
 import { ReminderEditorView } from "../features/reminders/screens/ReminderEditorView";
-import { AutomationView } from "../components/AutomationView";
-import { AutomationEditorView } from "../components/AutomationEditorView";
-import { AutomationItemEditorView } from "../components/AutomationItemEditorView";
+import { AutomationView } from "../features/automation/screens/AutomationView";
+import { AutomationEditorView } from "../features/automation/screens/AutomationEditorView";
+import { AutomationItemEditorView } from "../features/automation/screens/AutomationItemEditorView";
 import { WeatherReportView } from "../components/WeatherReportView";
 import { AddWeatherView } from "../components/AddWeatherView";
 import { TodoListView } from "../components/TodoListView";
