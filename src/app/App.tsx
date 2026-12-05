@@ -7,7 +7,7 @@ import type {
   TodoItem,
   TabId,
   WeatherSettings,
-} from "./types/reminder";
+} from "../types/reminder";
 import {
   AutomationStore,
   ReminderStore,
@@ -15,27 +15,27 @@ import {
   WeatherSettingsStore,
   RequiredPermissionsStore,
   type RequiredPermissionStatus,
-} from "./services/storage";
-import { useCallScheduler } from "./hooks/useCallScheduler";
-import { BottomNav } from "./components/BottomNav";
-import { ReminderHomeView } from "./components/ReminderHomeView";
-import { RemindersCalendarView } from "./components/RemindersCalendarView";
-import { RemindersListView } from "./components/RemindersListView";
-import { ReminderDetailView } from "./components/ReminderDetailView";
-import { ReminderEditorView } from "./components/ReminderEditorView";
-import { AutomationView } from "./components/AutomationView";
-import { AutomationEditorView } from "./components/AutomationEditorView";
-import { AutomationItemEditorView } from "./components/AutomationItemEditorView";
-import { WeatherReportView } from "./components/WeatherReportView";
-import { AddWeatherView } from "./components/AddWeatherView";
-import { TodoListView } from "./components/TodoListView";
-import { TodoEditorView } from "./components/TodoEditorView";
-import { TodoCalendarView } from "./components/TodoCalendarView";
-import { TodoProgressView } from "./components/TodoProgressView";
-import { IncomingCallOverlay } from "./components/IncomingCallOverlay";
-import { OnboardingAccountView } from "./components/OnboardingAccountView";
-import { UserAccountStore } from "./services/storage";
-import { PermissionsOnboardingView } from "./components/PermissionsOnboardingView";
+} from "../services/storage";
+import { useCallScheduler } from "../hooks/useCallScheduler";
+import { BottomNav } from "../components/BottomNav";
+import { ReminderHomeView } from "../components/ReminderHomeView";
+import { RemindersCalendarView } from "../components/RemindersCalendarView";
+import { RemindersListView } from "../components/RemindersListView";
+import { ReminderDetailView } from "../components/ReminderDetailView";
+import { ReminderEditorView } from "../components/ReminderEditorView";
+import { AutomationView } from "../components/AutomationView";
+import { AutomationEditorView } from "../components/AutomationEditorView";
+import { AutomationItemEditorView } from "../components/AutomationItemEditorView";
+import { WeatherReportView } from "../components/WeatherReportView";
+import { AddWeatherView } from "../components/AddWeatherView";
+import { TodoListView } from "../components/TodoListView";
+import { TodoEditorView } from "../components/TodoEditorView";
+import { TodoCalendarView } from "../components/TodoCalendarView";
+import { TodoProgressView } from "../components/TodoProgressView";
+import { IncomingCallOverlay } from "../components/IncomingCallOverlay";
+import { OnboardingAccountView } from "../components/OnboardingAccountView";
+import { UserAccountStore } from "../services/storage";
+import { PermissionsOnboardingView } from "../components/PermissionsOnboardingView";
 
 function resolveTab(screen: ActiveScreen): TabId {
   if (
