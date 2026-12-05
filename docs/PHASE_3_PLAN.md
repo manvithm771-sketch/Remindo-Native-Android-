@@ -68,8 +68,17 @@ Implementation records:
 - [PHASE_3_5_TODO_NATIVE_MIGRATION.md](PHASE_3_5_TODO_NATIVE_MIGRATION.md)
 
 ### 3.6 — Reminder native migration
-- Migrate reminder list, create/edit forms and calendar-facing UI in controlled batches.
-- Keep reminder scheduling through existing platform adapters and preserve alarm identity and call behaviour.
+- [ ] 3.6.1: reminder repository contract and IO-backed adapter around the existing ReminderStore.
+- [ ] 3.6.2: reminder ViewModel, immutable feature state and one-time UI events.
+- [ ] 3.6.3: native reminder home/list, enabled/paused controls and deletion confirmation.
+- [ ] 3.6.4: native create/edit form with title, description, date, time and repeat selection.
+- [ ] 3.6.5: native reminder calendar with one-time/daily/weekly occurrence projection.
+- [ ] 3.6.6: native navigation integration and debug preview launcher flow.
+- [ ] Fresh integrated debug APK build succeeds.
+- [ ] Owner confirms reminder creation, edit, persistence, repeat scheduling, pause/resume, delete and calendar behaviour on device.
+- Keep WebView reminder screens and JS bridge available until native device acceptance.
+
+Implementation record: [PHASE_3_6_REMINDER_NATIVE_MIGRATION.md](PHASE_3_6_REMINDER_NATIVE_MIGRATION.md).
 
 ### 3.7 — Automation and weather native migration
 - Migrate Auto, Tablets, Hydration and Weather screens individually.
