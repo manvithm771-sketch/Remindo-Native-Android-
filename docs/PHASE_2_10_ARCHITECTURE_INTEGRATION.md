@@ -1,0 +1,150 @@
+# Phase 2.10 — Architecture integration and dependency verification
+
+**Branch:** `native-architecture-foundation`  
+**Audited HEAD:** `cbf557244087122058057ad1981198a07148fb7b`  
+**Original repository:** untouched  
+**Destination default branch:** untouched
+
+## 1. Purpose
+
+Phase 2.10 verifies that the Kotlin work from Phases 2.1–2.9 forms a coherent architecture. It records real package ownership, dependency direction, Android component registration, persistent-data boundaries, scheduling/call integration and the remaining MainActivity responsibilities.
+
+This is an audit and integration-contract phase. It does not authorize a broad rewrite, UI redesign, Compose migration, manifest rename or behavioural change.
+
+## 2. Audited implementation inventory
+
+The destination branch currently contains 29 Kotlin source files:
+
+- Application/root Android components: `MainActivity`, `ReminderAlarmReceiver`, `AutomationAlarmReceiver`, `WeatherAlarmReceiver`, `ReminderConnectionService`, `ReminderNotification`, `InstallIdentity`, `MotivationQuotes`.
+- Shared persistence: `data/local/DurableJsonStore`.
+- Feature data and models: reminder, automation, to-do and weather packages.
+- Platform integrations: alarm schedulers, Telecom contract/coordinator, TTS controllers/preloader/message factory and WebView factory.
+
+The app is still hybrid: React/TypeScript renders the UI in a bundled WebView. The Kotlin architecture is being prepared for a later feature-by-feature Compose migration; it is not yet a native Compose UI.
+
+## 3. Verified dependency map
+
+### Current relationships
+
+| Caller / owner | Dependency | Audit result |
+|---|---|---|
+| ReminderStore | DurableJsonStore, ReminderAlarmScheduler, ReminderItem | Works as the current compatibility implementation, but feature data directly depends on Android/platform scheduling |
+| AutomationStore | DurableJsonStore, AutomationAlarmScheduler, AutomationItem | Same dependency-direction concern as ReminderStore |
+| TodoStore | DurableJsonStore, TodoItem | Data ownership is comparatively isolated; Android Context remains part of the current store API |
+| ReminderAlarmScheduler | ReminderAlarmReceiver, ReminderItem, Android AlarmManager/PendingIntent | Platform implementation owns alarm mechanics, but imports a feature model and concrete receiver |
+| AutomationAlarmScheduler | AutomationAlarmReceiver, AutomationItem, Android AlarmManager/PendingIntent | Same platform-to-feature/component coupling |
+| WeatherAlarmScheduler | WeatherAlarmReceiver constants/preferences, Android AlarmManager/PendingIntent | Platform scheduler currently reaches into receiver-owned settings identifiers |
+| ReminderConnectionService | ReminderStore, ReminderSpeechMessageFactory, ReminderSpeechController, ReminderCallContract | Telecom lifecycle delegates speech playback and message construction; it still reads reminder completion state |
+| WeatherCallCoordinator | Weather data source, weather report policy, ReminderConnectionService, ReminderNotification, Telecom contract | Crosses weather feature and Telecom/platform boundaries; preserve as an explicit integration seam for now |
+| AutomationAlarmReceiver | AutomationStore, Telecom contract and category-specific speech text | Receiver still owns category-specific message composition for Auto, Tablets and Hydration |
+| MainActivity | WebView, bridge, stores, alarm scheduler, permissions, location, Web Speech TTS, Telecom, account storage and system bars | Remains a large integration hub; Phase 2.9 extraction is only partially implemented |
+
+### Dependency-direction findings
+
+The package layout is improved, but the dependency graph is not yet clean/fully layered.
+
+1. **Feature data -> platform:** ReminderStore and AutomationStore directly call platform alarm schedulers. A later boundary should let feature/application orchestration request scheduling through a narrow contract, with Android implementations in `platform/alarm`.
+2. **Platform -> feature models:** ReminderAlarmScheduler and AutomationAlarmScheduler accept feature domain models. This is a practical current seam, but the final dependency rule should avoid making low-level platform code depend on broad feature implementation packages.
+3. **Platform scheduler -> receiver settings:** WeatherAlarmScheduler reads constants and preferences through WeatherAlarmReceiver. Settings ownership should eventually be independent of the BroadcastReceiver class.
+4. **Telecom -> weather feature:** WeatherCallCoordinator currently knows the Open-Meteo data source and WeatherReportPolicy. Weather report preparation should remain feature-owned; delivery should depend on a narrow call-delivery contract.
+5. **Receiver -> feature speech policy:** AutomationAlarmReceiver builds Auto, Tablets and Hydration speech text. That policy should eventually move to feature-owned message factories without changing wording or timing.
+6. **MainActivity -> multiple layers:** MainActivity still directly coordinates multiple feature stores and platform services. Remaining Phase 2.9 batches must complete before MainActivity can be treated as a thin host.
+
+These are confirmed source-level relationships, not speculative package-name concerns. They are recorded for deliberate future correction; this audit does not change them.
+
+## 4. MainActivity integration baseline
+
+At the audited HEAD:
+
+- `MainActivity.kt` is 921 lines.
+- It exposes exactly 23 `@JavascriptInterface` methods.
+- The WebView creation/settings/client setup is delegated to `platform/webview/RemindoWebViewFactory.kt`.
+- The JavaScript bridge remains an inner `RemindoBridge` class in MainActivity.
+- Location detection and its WebView event dispatch remain in MainActivity.
+- Runtime permission requests/results remain in MainActivity.
+- Web Speech TTS engine setup, voice selection, queueing and cleanup remain in MainActivity.
+- Telecom PhoneAccount registration and call requests remain in MainActivity.
+- Feature JSON conversion and store delegation remain inside the bridge.
+- Window/system-bar handling, file chooser ownership, WebView lifecycle and resume scheduling remain in MainActivity.
+
+The 23 bridge method names are:
+
+`requestCityLocation`, `setStatusBarBackground`, `getRequiredPermissionStatus`, `requestNotificationPermission`, `requestPhoneStatePermission`, `openExactAlarmPermissionSettings`, `openCallingAccountSetup`, `getInstallIdentity`, `getReminders`, `replaceReminders`, `getTodos`, `replaceTodos`, `getAutomations`, `replaceAutomations`, `getWeatherSettings`, `saveWeatherSettings`, `isCallingAccountEnabled`, `speakText`, `stopSpeech`, `requestIncomingCall`, `testWeatherCall`, `getUserAccount`, `saveUserAccount`.
+
+**Compatibility rule:** no bridge method, parameter type, return type, JSON field, event name or WebView interface name may change during extraction without a separately documented frontend/native contract migration.
+
+## 5. Android registration and integration contracts
+
+The current manifest still registers:
+
+- Launcher Activity: `.MainActivity`.
+- Telecom ConnectionService: `.ReminderConnectionService`.
+- BroadcastReceivers: `.WeatherAlarmReceiver`, `.AutomationAlarmReceiver`, `.ReminderAlarmReceiver`.
+
+The manifest permission set includes Internet, boot completed, exact alarms, notifications, phone state, coarse location and audio settings.
+
+The following contracts remain fixed during architecture work:
+
+| Contract | Current value |
+|---|---|
+| JavaScript interface | `RemindoNative` |
+| WebView asset path | `/assets/` |
+| Bundled page | `https://appassets.androidplatform.net/assets/www/index.html` |
+| File chooser request code | `7401` |
+| Permission request codes | Notifications `913`, phone state `914`, location `915` |
+| Telecom account ID | `call_reminder_managed_account` |
+| Reminder alarm action | `com.pixel.callreminderprototype.REMINDER_<id>` |
+| Automation alarm action | `com.pixel.callreminderprototype.AUTOMATION_<id>` |
+| Weather alarm action/request code | `com.pixel.callreminderprototype.WEATHER_CALL` / `8021` |
+| Reminder/automation PendingIntent request code | `id.hashCode()` |
+| Weather daily schedule | 08:00 local time |
+
+Do not move a manifest component merely to make folders look cleaner. Component class names, PendingIntent identity and boot/time-change handling must be reviewed together.
+
+## 6. Persistence integration baseline
+
+| Data | Current native owner | Compatibility items |
+|---|---|---|
+| Reminders | ReminderStore + DurableJsonStore | File `reminders`; legacy SharedPreferences `pixel_call_reminders/items`; reminder JSON fields and occurrence state |
+| Automations | AutomationStore + DurableJsonStore | File `automations`; legacy SharedPreferences `pixel_daily_automations/items`; daily semantics and `startAt` |
+| To-do | TodoStore + DurableJsonStore | File `todos`; legacy SharedPreferences `pixel_call_todos/items`; `dueAt` and `missed` defaults |
+| Weather settings | WeatherSettingsStore | SharedPreferences `call_reminder_weather`; keys `weather_city`, `weather_language`, `weather_enabled` |
+| User account | MainActivity bridge + DurableJsonStore | File `user-account`; legacy preferences `call_reminder_user_account`; one-time migration |
+| Install identity | InstallIdentity | Existing per-install identity must remain stable |
+
+No data schema, preference key, file name, default or migration behaviour is changed by Phase 2.10 audit documentation.
+
+## 7. Integration verification results
+
+### Source-level checks completed
+
+- [x] Audited the destination branch HEAD and Kotlin source inventory.
+- [x] Confirmed WebView creation is delegated to RemindoWebViewFactory.
+- [x] Counted and recorded all 23 JavaScript bridge methods.
+- [x] Inspected the manifest Activity, service, receiver and permission declarations.
+- [x] Traced reminder, automation and to-do stores to shared persistence.
+- [x] Traced reminder, automation and weather alarm scheduler ownership.
+- [x] Traced reminder Telecom speech delegation and weather call coordination.
+- [x] Identified remaining cross-layer dependencies and MainActivity responsibilities.
+- [ ] Complete remaining Phase 2.9 extractions (bridge, permissions, location, Web Speech and Telecom account setup).
+- [ ] Run a fresh GitHub Actions APK build from the post-Phase-2.10 commit.
+- [ ] Re-test reminder creation/editing, automation delivery, to-do persistence, weather call, permissions, city detection, file chooser, Web Speech, incoming Telecom calls and resume/boot scheduling on device.
+- [ ] Mark the integrated Kotlin baseline approved only after those tests pass.
+
+### What this audit does not prove
+
+This is a source and contract audit. It does not prove a fresh build, runtime correctness of every receiver, device-specific permission behaviour, exact alarm delivery under battery restrictions, or every Telecom/TTS provider behaviour. APK and physical-device verification remain mandatory.
+
+## 8. Follow-up implementation order
+
+1. Finish Phase 2.9 Batch 2: extract the JavaScript bridge with all 23 methods and contracts unchanged.
+2. Finish Phase 2.9 Batches 3–6: permission, location, Web Speech and Telecom account boundaries.
+3. Re-run this integration audit against the new branch HEAD and update the dependency findings.
+4. Correct dependency direction in small, independently testable steps. First isolate alarm scheduling requests from feature data stores; then isolate weather report preparation from Telecom delivery; then move automation speech composition out of the receiver.
+5. Only after this baseline is stable, begin Compose foundations and migrate one feature at a time.
+
+## 9. Phase 2.10 status
+
+**Audit baseline documented. Integration sign-off is pending.**
+
+The current implementation is materially better organised than the initial root-package layout, but it is not yet a fully layered Kotlin architecture. The remaining dependencies above are explicit next-work items, not reasons to perform a risky all-at-once rewrite.
