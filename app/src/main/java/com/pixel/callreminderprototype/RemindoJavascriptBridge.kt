@@ -43,15 +43,11 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
             if (!Regex("^#[0-9A-Fa-f]{6}$").matches(value)) return
             val color = try { android.graphics.Color.parseColor(value) } catch (_: Exception) { return }
             activity.runOnUiThread {
-                if (::activity.rootLayout.isInitialized) activity.rootLayout.setBackgroundColor(color)
+                if (activity::rootLayout.isInitialized) activity.rootLayout.setBackgroundColor(color)
                 activity.window.statusBarColor = color
-                WindowInsetsControllerCompat(window, activity.window.decorView).isAppearanceLightStatusBars =
+                WindowInsetsControllerCompat(activity.window, activity.window.decorView).isAppearanceLightStatusBars =
                     android.graphics.Color.luminance(color) > 0.5f
             }
-        }
-
-        private val activity.permissionCoordinator by lazy {
-            PermissionCoordinator(activity, telecom, activity.accountHandle) { activity.notifyPermissionStatusChanged() }
         }
 
         @JavascriptInterface
