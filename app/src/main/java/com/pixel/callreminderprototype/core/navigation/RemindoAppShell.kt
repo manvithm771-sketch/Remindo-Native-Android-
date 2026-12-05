@@ -46,13 +46,16 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
             RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
         val isTodoRoute = route?.startsWith("todo") == true
         val isTodoRoot = route == RemindoDestination.Todo.route
+        val isReminderRoute = route?.startsWith("reminders") == true
+        val isReminderRoot = route == RemindoDestination.Reminders.route
+        val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
         val showBottomBar = RemindoDestination.bottomBar.any { it.route == route }
 
         Scaffold(
             modifier = modifier,
-            containerColor = if (isTodoRoute) TodoNavTan else Color(0xFF0F0F10),
+            containerColor = when { isTodoRoute -> TodoNavTan; isReminderCalendar -> Color(0xFF050506); isReminderRoute -> TodoNavTan; else -> Color(0xFF0F0F10) },
             topBar = {
-                if (!isTodoRoute) {
+                if (!isTodoRoute && !isReminderRoute) {
                     RemindoTopAppBar(title = currentDestination.title)
                 }
             },
@@ -62,7 +65,7 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
                         selected = RemindoDestination.Todo,
                         onSelect = { destination -> navController.navigateTo(destination) }
                     )
-                } else if (showBottomBar) {
+                } else if (showBottomBar && !isReminderRoot) {
                     androidx.compose.material3.NavigationBar {
                         RemindoDestination.bottomBar.forEach { destination ->
                             androidx.compose.material3.NavigationBarItem(
