@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,26 +48,29 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
             RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
         val isTodoRoute = route?.startsWith("todo") == true
         val isTodoRoot = route == RemindoDestination.Todo.route
+        val isReminderRoute = route?.startsWith("reminders") == true
+        val isReminderRoot = route == RemindoDestination.Reminders.route
+        val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
         val showBottomBar = RemindoDestination.bottomBar.any { it.route == route }
 
         Scaffold(
             modifier = modifier,
-            containerColor = if (isTodoRoute) TodoNavTan else Color(0xFF0F0F10),
+            containerColor = when { isTodoRoute -> TodoNavTan; isReminderCalendar -> Color(0xFF050506); isReminderRoute -> TodoNavTan; else -> Color(0xFF0F0F10) },
             topBar = {
-                if (!isTodoRoute) {
+                if (!isTodoRoute && !isReminderRoute) {
                     RemindoTopAppBar(title = currentDestination.title)
                 }
             },
             bottomBar = {
-                if (isTodoRoot) {
+                if (isTodoRoot || isReminderRoot) {
                     TodoBottomNavigation(
-                        selected = RemindoDestination.Todo,
+                        selected = if (isTodoRoot) RemindoDestination.Todo else RemindoDestination.Reminders,
                         onSelect = { destination -> navController.navigateTo(destination) }
                     )
                 } else if (showBottomBar) {
-                    androidx.compose.material3.NavigationBar {
+                    NavigationBar {
                         RemindoDestination.bottomBar.forEach { destination ->
-                            androidx.compose.material3.NavigationBarItem(
+                            NavigationBarItem(
                                 selected = currentDestination.route == destination.route,
                                 onClick = { navController.navigateTo(destination) },
                                 icon = { Text(destination.navigationMark) },
