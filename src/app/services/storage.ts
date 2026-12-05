@@ -1,11 +1,8 @@
-import type {
-  AutomationItem,
-  ReminderItem,
-  RepeatMode,
-  TodoItem,
-  UserAccount,
-  WeatherSettings,
-} from "../../types/reminder";
+import type { AutomationItem } from "../features/automation/types";
+import type { ReminderItem, RepeatMode } from "../features/reminders/types";
+import type { TodoItem } from "../features/todo/types";
+import type { UserAccount } from "../features/onboarding/types";
+import type { WeatherSettings } from "../features/weather/types";
 
 const REMINDERS_KEY = "pixel_call_reminders_items";
 const AUTOMATIONS_KEY = "pixel_daily_automations_items";

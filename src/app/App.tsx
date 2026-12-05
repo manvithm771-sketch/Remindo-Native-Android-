@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type {
-  ActiveScreen,
-  AutomationItem,
-  IncomingCallPayload,
-  ReminderItem,
-  TodoItem,
-  TabId,
-  WeatherSettings,
-} from "../types/reminder";
+import type { ActiveScreen } from "../app/types";
+import type { AutomationItem } from "../features/automation/types";
+import type { IncomingCallPayload, ReminderItem } from "../features/reminders/types";
+import type { TodoItem } from "../features/todo/types";
+import type { TabId } from "../shared/navigation/types";
+import type { WeatherSettings } from "../features/weather/types";
 import {
   AutomationStore,
   ReminderStore,
