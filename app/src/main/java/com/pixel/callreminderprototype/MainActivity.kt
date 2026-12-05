@@ -22,12 +22,6 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
-import android.location.Criteria
-import android.location.Geocoder
-import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
-import android.os.Looper
 import android.os.Bundle
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
@@ -209,76 +203,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun dispatchCityError(message: String) {
-        if (!::webView.isInitialized) return
-        val detail = JSONObject().put("message", message).toString()
-        webView.post {
-            webView.evaluateJavascript(
-                "window.dispatchEvent(new CustomEvent('remindo-city-error',{detail:$detail}));",
-                null
-            )
-        }
-    }
+    private val cityLocationCoordinator by lazy { CityLocationCoordinator(this) { if (::webView.isInitialized) webView else null } }
 
-    private fun dispatchDetectedCity(city: String) {
-        if (!::webView.isInitialized) return
-        val detail = JSONObject().put("city", city).toString()
-        webView.post {
-            webView.evaluateJavascript(
-                "window.dispatchEvent(new CustomEvent('remindo-city-detected',{detail:$detail}));",
-                null
-            )
-        }
-    }
+    private fun dispatchCityError(message: String) = cityLocationCoordinator.dispatchError(message)
 
-    @SuppressLint("MissingPermission")
-    private fun fetchCurrentCity() {
-        try {
-            val manager = getSystemService(LocationManager::class.java)
-            val provider = manager.getBestProvider(Criteria().apply {
-                accuracy = Criteria.ACCURACY_COARSE
-                isCostAllowed = false
-            }, true) ?: manager.getProviders(true).firstOrNull()
-            if (provider == null) {
-                dispatchCityError("Turn on device location and try again.")
-                return
-            }
-            val listener = object : LocationListener {
-                override fun onLocationChanged(location: Location) {
-                    try { manager.removeUpdates(this) } catch (_: Exception) {}
-                    Thread {
-                        try {
-                            val addresses = Geocoder(this@MainActivity, Locale.getDefault())
-                                .getFromLocation(location.latitude, location.longitude, 1)
-                            val address = addresses?.firstOrNull()
-                            // Prefer the district (subAdminArea) so the City box
-                            // is populated with the detected district name.
-                            val city = address?.subAdminArea
-                                ?: address?.locality
-                                ?: address?.subLocality
-                                ?: address?.adminArea
-                            runOnUiThread {
-                                if (!city.isNullOrBlank()) dispatchDetectedCity(city)
-                                else dispatchCityError("Could not identify the city. Please enter it manually.")
-                            }
-                        } catch (_: Exception) {
-                            runOnUiThread {
-                                dispatchCityError("Could not identify the city. Please enter it manually.")
-                            }
-                        }
-                    }.start()
-                }
-                override fun onProviderDisabled(providerName: String) {
-                    dispatchCityError("Turn on device location and try again.")
-                }
-            }
-            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
-        } catch (_: SecurityException) {
-            dispatchCityError("Location permission is required to detect your city.")
-        } catch (_: Exception) {
-            dispatchCityError("Unable to detect your location. Please enter your city manually.")
-        }
-    }
+    private fun fetchCurrentCity() = cityLocationCoordinator.fetchCurrentCity()
 
     private fun notifyPermissionStatusChanged() {
         if (!::webView.isInitialized) return
