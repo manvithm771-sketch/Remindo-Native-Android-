@@ -29,9 +29,11 @@ Reduce `MainActivity` to the Android application host by moving platform integra
 - File chooser Activity Result state and request code `7401` remain in MainActivity through a callback.
 - The bundled URL and root/inset layout remain in MainActivity unchanged.
 
-### Batch 2 — JavaScript bridge boundary (pending)
-- The bridge remains an inner class in MainActivity. Its 23 methods still couple directly to Activity state and feature stores.
-- Next step: define a narrow host/dependency contract, then move the bridge without changing JavaScript method names or schemas.
+### Batch 2 — JavaScript bridge boundary (implementation committed; device verification pending)
+- Extracted the 23 `@JavascriptInterface` methods into top-level `RemindoJavascriptBridge.kt`.
+- MainActivity now registers `RemindoJavascriptBridge(this)` with the existing WebView factory.
+- The bridge delegates platform operations through MainActivity host methods/coordinators and retains feature store serialization/normalization behavior.
+- A source scan confirms exactly 23 methods remain, with all original names and argument signatures preserved. JavaScript interface name remains `RemindoNative` in the WebView factory.
 
 ### Batch 3 — Permission management (implementation committed; device verification pending)
 - Added `platform/permission/PermissionCoordinator.kt` for permission status serialization, notification/phone-state requests and exact-alarm/app-settings navigation.
@@ -48,11 +50,11 @@ Reduce `MainActivity` to the Android application host by moving platform integra
 - MainActivity now delegates initialization and destruction; bridge methods `speakText` and `stopSpeech` delegate to the coordinator.
 - Preserved text/rate/pitch/utterance-ID normalization, male offline English voice preference, locale fallback, pitch/rate/audio attributes, `remindo-native-speech` event and callback states.
 
-### Batch 6 — Telecom account setup (implementation committed; device verification pending)
+### Batch 6 — Telecom account setup (implementation committed; integration/device verification pending)
 - Added `platform/telecom/TelecomAccountCoordinator.kt` for PhoneAccount registration, Calling Accounts settings navigation and incoming-call request dispatch.
 - MainActivity retains TelecomManager and PhoneAccountHandle creation and delegates these operations through a coordinator.
 - Preserved account label, account ID `call_reminder_managed_account`, call extras contract, toast/error behaviour and existing bridge entry points.
-- Final host integration and dependency verification remain pending until Batches 2, 3 and 5 are complete.
+- Host integration now uses the extracted bridge and coordinators; final end-to-end verification remains pending.
 
 ## Verification policy
 
@@ -75,3 +77,9 @@ Every batch requires source-level checks and a focused diff review. Run the APK 
 
 - Batch 3: extracted to `PermissionCoordinator`; source-level contract scan passed, APK/device verification pending.
 - Batch 5: extracted to `WebSpeechCoordinator`; source-level contract scan passed, APK/device verification pending.
+
+## Updated implementation checkpoint (2026-12-05)
+
+All six planned responsibility areas now have implementation in place: WebView factory (Batch 1), standalone JavaScript bridge (Batch 2), permission coordinator (Batch 3), location coordinator (Batch 4), Web Speech coordinator (Batch 5), and Telecom account coordinator (Batch 6). Source-level contract scans confirm the 23 bridge method names and request codes `913`, `914`, `915`, and `7401` remain present, along with the Telecom account ID and district-first geocoder fallback.
+
+This is an implementation checkpoint, not final sign-off. The current branch is not covered by the workflow's automatic `push` trigger (it is configured for `main`); use the workflow's manual dispatch on this branch to build the APK. Device verification is still required for permissions, city detection, Web Speech, Telecom incoming calls, file chooser, existing reminders, automations and to-do data. Do not merge or declare the phase complete until build and device tests pass.
