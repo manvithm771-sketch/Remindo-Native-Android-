@@ -1,45 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { playWheelTickSound, warmUpAudio } from "../services/soundEffects";
+import { playWheelTickSound, warmUpAudio } from "../../services/soundEffects";
 
-interface SwipeRightButtonProps {
+interface SwipeDeleteButtonProps {
   label: string;
-  activeLabel?: string;
-  doneLabel?: string;
-  trackColorClass?: string;
-  knobColorClass?: string;
-  delayMs?: number;
-  onComplete: () => void;
+  onDeleteComplete: () => void;
 }
 
-export function SwipeRightButton({
+export function SwipeDeleteButton({
   label,
-  activeLabel = "Opening...",
-  doneLabel = "Done",
-  trackColorClass = "bg-[#F97316]",
-  knobColorClass = "text-[#F97316]",
-  delayMs = 150,
-  onComplete,
-}: SwipeRightButtonProps) {
+  onDeleteComplete,
+}: SwipeDeleteButtonProps) {
   const sliderTrackRef = useRef<HTMLDivElement | null>(null);
   const startClientXRef = useRef(0);
   const startDragXRef = useRef(0);
   const completionTimerRef = useRef<number | null>(null);
-  const onCompleteRef = useRef(onComplete);
+  const onDeleteRef = useRef(onDeleteComplete);
 
   const [dragX, setDragX] = useState(0);
   const [dragProgress, setDragProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [slideStatus, setSlideStatus] = useState<"idle" | "waiting" | "done">(
-    "idle"
-  );
+  const [slideStatus, setSlideStatus] = useState<
+    "idle" | "waiting" | "deleted"
+  >("idle");
 
   const KNOB_SIZE = 48;
   const TRACK_PAD = 5;
 
   useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
+    onDeleteRef.current = onDeleteComplete;
+  }, [onDeleteComplete]);
 
   useEffect(() => {
     return () => {
@@ -62,9 +52,9 @@ export function SwipeRightButton({
     setSlideStatus("waiting");
     playWheelTickSound("up");
     completionTimerRef.current = window.setTimeout(() => {
-      setSlideStatus("done");
-      onCompleteRef.current();
-    }, delayMs);
+      setSlideStatus("deleted");
+      onDeleteRef.current();
+    }, 2000);
   };
 
   const handleKnobPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -105,7 +95,7 @@ export function SwipeRightButton({
     <div
       ref={sliderTrackRef}
       aria-label={`Swipe right to ${label}`}
-      className={`relative flex h-[58px] w-full select-none items-center justify-center overflow-hidden rounded-[28px] shadow-sm ${trackColorClass}`}
+      className="relative flex h-[58px] w-full select-none items-center justify-center overflow-hidden rounded-[28px] bg-[#DC2626] shadow-sm"
     >
       <span
         className="pointer-events-none text-[15px] font-semibold text-white transition-opacity duration-150"
@@ -119,8 +109,8 @@ export function SwipeRightButton({
         {slideStatus === "idle"
           ? label
           : slideStatus === "waiting"
-            ? activeLabel
-            : doneLabel}
+            ? "Deleting..."
+            : "Deleted"}
       </span>
 
       <div
@@ -149,7 +139,7 @@ export function SwipeRightButton({
           transform:
             slideStatus === "idle" ? `translateX(${dragX}px)` : undefined,
         }}
-        className={`absolute top-[5px] flex h-[48px] w-[48px] touch-none items-center justify-center rounded-full bg-white shadow-md ${knobColorClass} ${
+        className={`absolute top-[5px] flex h-[48px] w-[48px] touch-none items-center justify-center rounded-full bg-white text-[#DC2626] shadow-md ${
           slideStatus === "idle"
             ? "left-[5px] cursor-grab active:cursor-grabbing"
             : "right-[5px]"
