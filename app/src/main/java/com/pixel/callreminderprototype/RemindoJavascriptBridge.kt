@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.webkit.JavascriptInterface
-import androidx.core.view.WindowInsetsControllerCompat
 import com.pixel.callreminderprototype.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
@@ -42,12 +41,7 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
             val value = colorHex.trim()
             if (!Regex("^#[0-9A-Fa-f]{6}$").matches(value)) return
             val color = try { android.graphics.Color.parseColor(value) } catch (_: Exception) { return }
-            activity.runOnUiThread {
-                if (activity::rootLayout.isInitialized) activity.rootLayout.setBackgroundColor(color)
-                activity.window.statusBarColor = color
-                WindowInsetsControllerCompat(activity.window, activity.window.decorView).isAppearanceLightStatusBars =
-                    android.graphics.Color.luminance(color) > 0.5f
-            }
+            activity.applyStatusBarBackground(color)
         }
 
         @JavascriptInterface
