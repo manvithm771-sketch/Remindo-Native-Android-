@@ -23,11 +23,11 @@ Reduce `MainActivity` to the Android application host by moving platform integra
 
 ## Batch sequence
 
-### Batch 1 — WebView construction and configuration (in progress)
-- Move WebView creation, settings, WebViewAssetLoader, WebChromeClient and WebViewClient into `platform/webview/RemindoWebViewFactory.kt`.
-- Keep the JavaScript bridge instance supplied by MainActivity.
-- Keep file chooser Activity Result state and request code in MainActivity through a callback.
-- Preserve the existing bundled URL and root/inset layout in MainActivity.
+### Batch 1 — WebView construction and configuration (completed)
+- Added `platform/webview/RemindoWebViewFactory.kt` to own WebView creation, settings, WebViewAssetLoader, WebChromeClient and WebViewClient.
+- MainActivity supplies its existing `RemindoBridge` instance to the factory.
+- File chooser Activity Result state and request code `7401` remain in MainActivity through a callback.
+- The bundled URL and root/inset layout remain in MainActivity unchanged.
 
 ### Batch 2 — JavaScript bridge boundary
 - Move the bridge implementation and feature-facing delegation out of MainActivity.
