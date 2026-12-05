@@ -172,3 +172,51 @@ Source checks also confirm permission request codes `913`, `914`, `915`, file ch
 Inspection of workflow run `47497895838` (for the older commit `71cd5c994c07e2946ad97c081aa38743edaeae28`) showed that the React frontend build succeeded. The job failed in the Gradle wrapper bootstrap step because it attempted to push generated wrapper files to the working branch and GitHub rejected the push as non-fast-forward while the branch had advanced. The Android compile task was skipped; this run did not test the new Kotlin extraction.
 
 The workflow was corrected in commit `899f939807af10592c6ef50faedb33ac90b6d034`: the pinned Gradle 8.9 wrapper is now generated and checksum-verified only inside the ephemeral Actions runner, with no git commit or push. The build then runs through `./gradlew --no-daemon --stacktrace assembleDebug`. This removes the workflow's branch-mutation race. A new manual `workflow_dispatch` run on `native-architecture-foundation` is still required to establish whether the current Kotlin source compiles and to produce the APK.
+
+
+## Updated Phase 2.10 integration checkpoint (2026-12-05)
+
+This section supersedes the historical Phase 2.9 extraction checklist above where it describes the JavaScript bridge, permission, location, Web Speech or Telecom account extraction as still pending. Those extractions are now present on `native-architecture-foundation`.
+
+### Current integration facts
+
+- `MainActivity.kt` is reduced from the historical 921-line audit snapshot to approximately 247 lines and acts as the Android host/lifecycle coordinator.
+- `RemindoJavascriptBridge.kt` contains the 23 JavaScript interface methods; the WebView interface name remains `RemindoNative`.
+- WebView factory, permission, location, Web Speech and Telecom account responsibilities have dedicated platform coordinators.
+- Reminder, automation and to-do models/stores have feature ownership; shared JSON persistence remains in `data/local/DurableJsonStore.kt`.
+- Reminder and automation Android alarm mechanics are isolated in `platform/alarm`; weather scheduling remains there with its existing action and request-code identity.
+- Weather network access, JSON mapping and report policy have separate feature packages.
+- Automation speech composition has now moved from `AutomationAlarmReceiver` to the pure feature-owned `features/automation/domain/AutomationSpeechMessageFactory.kt`; wording is intentionally unchanged.
+- `WeatherAlarmScheduler` now reads enabled state through `WeatherSettingsStore`, rather than reaching through `WeatherAlarmReceiver` for preference constants.
+- Manifest component names, app ID/namespace, WebView URL/interface, permission request codes, file chooser request code, Telecom account ID, alarm actions/request codes and persisted file/preference names remain compatibility constraints.
+
+### CI evidence and correction history
+
+- The earlier run `47497895838` failed before Android compilation because the old workflow attempted to push generated Gradle wrapper files from the runner.
+- The wrapper bootstrap was corrected to generate and checksum-verify the wrapper only inside the ephemeral runner. No workflow step pushes generated files to the branch.
+- The first post-correction PR build exposed actual Kotlin errors: missing `RemindoWebViewFactory` import and `WeatherAlarmReceiver.onReceive` incorrectly nested inside the companion object. Both were corrected.
+- Actions run `47501060797` completed successfully for commit `2dea9a2e45204bc08f62c0b4afecd11bd2c012db`; the React build, Gradle wrapper bootstrap, Android debug APK build and artifact upload all passed.
+- After that successful build, automation speech composition and weather settings ownership were cleaned up in commits through `4e826f1b2d281e04888e5558a4a71220adec401e`. The corresponding newer PR Actions run must pass before the latest source state is considered CI-verified.
+
+### Accepted transitional boundaries
+
+Phase 2 establishes responsibility ownership and a stable hybrid baseline; it does not pretend the project is already a fully layered Clean Architecture implementation. The following dependencies are explicitly retained for controlled follow-up rather than forcing a risky rewrite into this phase:
+
+1. `ReminderStore` and `AutomationStore` retain compatibility scheduling methods that delegate to Android alarm schedulers. A later application/use-case boundary can own persistence-plus-scheduling orchestration.
+2. Alarm scheduler adapters accept feature domain models and reference the existing receiver component classes. These are deliberate Android integration seams; receiver class names and PendingIntent identity must not be changed casually.
+3. `WeatherCallCoordinator` still combines weather feature retrieval/report policy with Telecom delivery. A later weather application use case should prepare the report and pass a completed call payload to a platform-only delivery adapter.
+4. The JavaScript bridge still serializes feature data and calls feature stores directly. It remains a compatibility adapter until the React/WebView frontend is replaced feature-by-feature.
+
+These are documented Phase 3 architectural targets, not unrecorded defects or blockers to the current build. Do not address them by changing persisted schemas, frontend bridge contracts, alarm identity or Telecom behaviour without a separate migration and tests.
+
+### Phase 2.10 acceptance status
+
+- [x] Current source inventory and manifest/platform contracts reviewed.
+- [x] Phase 2.9 extracted host responsibilities and 23-method bridge reviewed.
+- [x] Identified compile blockers fixed and one full debug APK build passed on commit `2dea9a2e45204bc08f62c0b4afecd11bd2c012db`.
+- [x] Automation speech policy moved out of the BroadcastReceiver.
+- [x] Weather alarm scheduler no longer reads preference constants through the receiver.
+- [ ] Fresh CI build passes for the newer HEAD containing the final two cleanups.
+- [ ] User installs the latest APK and confirms the full device regression checklist.
+
+**Phase 2 source implementation is substantially complete. Final Phase 2 sign-off remains conditional on latest-HEAD CI and physical-device regression. Phase 3 must not begin until those checks pass.**
