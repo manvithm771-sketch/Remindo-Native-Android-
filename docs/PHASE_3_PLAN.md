@@ -55,13 +55,17 @@ Implementation record: [PHASE_3_4_VIEWMODELS_UI_STATE.md](PHASE_3_4_VIEWMODELS_U
 
 ### 3.5 — To-do native migration
 - [x] 3.5.1: inspect existing To-do behaviour and establish repository/ViewModel state boundary.
-- [ ] 3.5.1: CI build succeeds and repository/ViewModel compile verification passes.
-- [ ] 3.5.2: implement native To-do list and editor Compose screens.
-- [ ] 3.5.3: implement native To-do calendar and progress screens.
-- [ ] 3.5.4: connect native To-do navigation and verify CRUD, completion, missed-state and restart persistence on device.
+- [x] 3.5.2: implement native To-do list and editor Compose screens.
+- [x] 3.5.3: implement native To-do calendar and progress screens.
+- [x] 3.5.4: connect native To-do destinations and shared ViewModel navigation.
+- [x] Add a debug-only native preview launcher so the Compose shell can be device-tested without changing the production WebView launcher.
+- [ ] Fresh integrated debug APK build succeeds.
+- [ ] Owner confirms existing WebView app and native preview To-do regression checklist on device.
 - [ ] Keep WebView To-do implementation available until native device acceptance.
 
-Implementation record: [PHASE_3_5_1_TODO_DATA_AND_STATE_FOUNDATION.md](PHASE_3_5_1_TODO_DATA_AND_STATE_FOUNDATION.md).
+Implementation records:
+- [PHASE_3_5_1_TODO_DATA_AND_STATE_FOUNDATION.md](PHASE_3_5_1_TODO_DATA_AND_STATE_FOUNDATION.md)
+- [PHASE_3_5_TODO_NATIVE_MIGRATION.md](PHASE_3_5_TODO_NATIVE_MIGRATION.md)
 
 ### 3.6 — Reminder native migration
 - Migrate reminder list, create/edit forms and calendar-facing UI in controlled batches.
