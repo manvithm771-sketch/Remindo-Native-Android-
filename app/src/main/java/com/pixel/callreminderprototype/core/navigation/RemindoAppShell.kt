@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -51,13 +50,17 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
         val isReminderRoute = route?.startsWith("reminders") == true
         val isReminderRoot = route == RemindoDestination.Reminders.route
         val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
+        val isAutomationRoute = route?.startsWith("automation") == true ||
+            route == RemindoDestination.Tablets.route ||
+            route == RemindoDestination.AutoReminder.route ||
+            route == RemindoDestination.Hydration.route
         val showBottomBar = RemindoDestination.bottomBar.any { it.route == route }
 
         Scaffold(
             modifier = modifier,
             containerColor = when { isTodoRoute -> TodoNavTan; isReminderCalendar -> Color(0xFF050506); isReminderRoute -> TodoNavTan; else -> Color(0xFF0F0F10) },
             topBar = {
-                if (!isTodoRoute && !isReminderRoute) {
+                if (!isTodoRoute && !isReminderRoute && !isAutomationRoute) {
                     RemindoTopAppBar(title = currentDestination.title)
                 }
             },
