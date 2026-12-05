@@ -29,7 +29,9 @@ android {
 
 // Bundle the React/Vite frontend inside the APK. GitHub Actions builds dist/
 // before Gradle runs; the APK then loads it from app/src/main/assets/www.
-val copyReactWebApp by tasks.registering(Copy::class) {
+// Sync removes stale files left by older Vite builds, keeping this directory
+// an exact mirror of the current dist/ output on every Android build.
+val copyReactWebApp by tasks.registering(Sync::class) {
     from(rootProject.layout.projectDirectory.dir("dist"))
     into(layout.projectDirectory.dir("src/main/assets/www"))
 }

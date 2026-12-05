@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - ".github/workflows/build-apk.yml"
+      - "gradlew"
+      - "gradlew.bat"
       - "**/*.gradle"
       - "**/*.gradle.kts"
       - "gradle.properties"
@@ -25,12 +27,15 @@ on:
       - main
     paths:
       - ".github/workflows/build-apk.yml"
+      - "gradlew"
+      - "gradlew.bat"
       - "**/*.gradle"
       - "**/*.gradle.kts"
       - "gradle.properties"
       - "gradle/**"
       - "app/**"
       - "src/**"
+      - "public/**"
       - "index.html"
       - "package.json"
       - "package-lock.json"
@@ -39,7 +44,7 @@ on:
       - "postcss.config.*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -80,8 +85,16 @@ jobs:
       - name: Install Android SDK components
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      # Generate the pinned wrapper only inside the ephemeral runner.
+      # CI must never push generated files back into the user's working branch.
+      - name: Generate verified Gradle 8.9 Wrapper locally when missing
+        if: ${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') == '' }}
+        run: |
+          gradle wrapper --gradle-version 8.9 --distribution-type bin --gradle-distribution-sha256-sum d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
+          echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
+
       - name: Build debug APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
