@@ -60,7 +60,7 @@ com.pixel.callreminderprototype/
     location/
 ```
 
-This is a target layout, not a claim that these packages already exist.
+This is a target layout, not a claim that every package is complete.
 
 ## Architectural boundaries
 
@@ -72,6 +72,7 @@ This is a target layout, not a claim that these packages already exist.
 - Platform services encapsulate Android APIs such as AlarmManager, notifications, Telecom, permissions, and TextToSpeech.
 - Voice message composition must be separate from speech playback and TTS engine lifecycle.
 - Shared platform services must not be duplicated inside individual reminder features.
+- Navigation destinations and back-stack policy belong to `core/navigation`, not feature screens or platform services.
 
 ## Migration strategy
 
@@ -94,7 +95,6 @@ This is a target layout, not a claim that these packages already exist.
 - Do not delete old implementations until their replacements pass feature-level tests.
 - Keep the original Remindo repository untouched as the reference/backup.
 
-
 ## Implemented Kotlin baseline after Phase 2 (2026-12-05)
 
 The following structure exists in the current working branch. This is the implemented hybrid-stage baseline, not the final Compose target:
@@ -111,6 +111,9 @@ com.pixel.callreminderprototype/
     automation/{domain/model,data}/        # automation model and store
     todo/{domain/model,data}/              # to-do model and store
     weather/{domain/model,domain,data}/    # weather models, policy, settings, HTTP and mapping
+  core/
+    navigation/                            # Compose destination graph and app shell (Phase 3.3)
+    designsystem/                          # Compose theme and reusable components (Phase 3.1–3.2)
   platform/
     alarm/                                 # AlarmManager/PendingIntent adapters
     location/                              # device location and reverse geocoding
@@ -125,10 +128,11 @@ com.pixel.callreminderprototype/
 - React/Vite remains the visible UI; the APK packages the built web app in the Android assets directory.
 - MainActivity creates the WebView, registers the bridge, owns Activity lifecycle/result callbacks and composes platform coordinators.
 - The 23 JavaScript method names and the `RemindoNative` interface name remain compatibility contracts.
-- Feature models and stores now have feature-owned packages; shared durable JSON file operations remain in `data/local`.
+- Feature models and stores have feature-owned packages; shared durable JSON file operations remain in `data/local`.
 - Android alarm mechanics, location, permission, Telecom account, Web Speech and WebView construction have dedicated platform components.
 - Reminder-call message composition and TTS playback are separate; automation category speech composition is feature-owned.
-- Jetpack Compose has not yet been introduced. No frontend redesign or WebView removal is part of this Phase 2 baseline.
+- The Compose design system and navigation shell are additive. The shell is not installed in MainActivity and does not replace the WebView launcher.
+- The Compose shell currently uses placeholder destinations only; feature data and platform integrations are not connected to it.
 
 ### Known transitional dependencies
 

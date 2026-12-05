@@ -1,0 +1,35 @@
+package com.pixel.callreminderprototype.core.navigation
+
+/** Single source of truth for native Remindo destinations. */
+sealed class RemindoDestination(
+    val route: String,
+    val title: String,
+    val navigationLabel: String,
+    val navigationMark: String
+) {
+    data object Home : RemindoDestination("home", "Remindo", "Home", "H")
+    data object Reminders : RemindoDestination("reminders", "Reminders", "Reminders", "R")
+    data object Todo : RemindoDestination("todo", "To-do List", "To-do", "T")
+    data object Automation : RemindoDestination("automation", "Automation", "Auto", "A")
+    data object Weather : RemindoDestination("weather", "Weather", "Weather", "W")
+
+    // Registered now; feature screens are introduced in their own migration phases.
+    data object Tablets : RemindoDestination("tablets", "Tablets", "Tablets", "Tb")
+    data object AutoReminder : RemindoDestination("auto-reminder", "Auto Reminder", "Auto Reminder", "Ar")
+    data object Hydration : RemindoDestination("hydration", "Hydration", "Hydration", "Hy")
+    data object Profile : RemindoDestination("profile", "Profile", "Profile", "P")
+
+    companion object {
+        val bottomBar: List<RemindoDestination> = listOf(
+            Home, Reminders, Todo, Automation, Weather
+        )
+
+        val all: List<RemindoDestination> = listOf(
+            Home, Reminders, Todo, Automation, Weather,
+            Tablets, AutoReminder, Hydration, Profile
+        )
+
+        fun fromRoute(route: String?): RemindoDestination? =
+            all.firstOrNull { it.route == route }
+    }
+}
