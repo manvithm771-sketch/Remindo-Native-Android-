@@ -1,4 +1,4 @@
-import type { AutomationItem } from "../../automation/types.ts";
+import type { AutomationItem } from "../../automation/types";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
 import { playWheelTickSound, warmUpAudio } from "../../../shared/services/soundEffects";

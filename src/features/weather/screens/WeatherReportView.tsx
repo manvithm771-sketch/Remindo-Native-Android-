@@ -1,5 +1,5 @@
-import type { AutomationItem } from "../../automation/types.ts";
-import type { WeatherSettings } from "../types.ts";
+import type { AutomationItem } from "../../automation/types";
+import type { WeatherSettings } from "../types";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, MapPin, Pencil, RefreshCw, X } from "lucide-react";
 import { formatAutomationDaysLabel } from "../../../app/services/storage";

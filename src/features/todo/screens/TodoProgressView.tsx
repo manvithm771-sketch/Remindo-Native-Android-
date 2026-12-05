@@ -1,4 +1,4 @@
-import type { TodoItem } from "../types.ts";
+import type { TodoItem } from "../types";
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 

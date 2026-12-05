@@ -1,4 +1,4 @@
-import type { TabId } from "./types.ts";
+import type { TabId } from "./types";
 import { AlarmClock, ListTodo } from "lucide-react";
 
 import { playNavTabSound } from "../services/soundEffects";

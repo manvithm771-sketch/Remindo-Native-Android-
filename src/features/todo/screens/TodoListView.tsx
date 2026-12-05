@@ -1,4 +1,4 @@
-import type { TodoItem } from "../types.ts";
+import type { TodoItem } from "../types";
 import { BarChart3, CalendarDays, Plus } from "lucide-react";
 import { useState } from "react";
 import {
