@@ -24,7 +24,7 @@ Batch 12 found that `src/shared/services/soundEffects.ts` still imported `TabId`
 | Finding | Evidence | Risk | Planned treatment |
 |---|---|---|---|
 | `.gitignore` added in Batch 13.1 | Root ignore file now excludes Gradle caches/build output, Android local/native intermediates, Node/Vite output, IDE metadata, local environment files and logs | New local generated files are less likely to enter source history; previously tracked files remain tracked until explicitly removed | Batch 13.2 will remove only verified tracked Gradle cache files after build verification |
-| Gradle cache is tracked | `.gradle/9.3.1/**` files exist in Git | Machine-specific generated state pollutes source history | First prove clean CI build; then remove tracked cache files and ignore `.gradle/` |
+| Gradle cache cleanup completed in Batch 13.2 | The 14 tracked files under `.gradle/` were removed from Git; `.gitignore` excludes `.gradle/` and `**/.gradle/` | Gradle now regenerates local cache state on each clean environment; no machine-specific cache is part of source history | Verify fresh CI build after removal; retain ignore rule |
 | Generated WebView bundle is tracked | `app/src/main/assets/www/**` includes hashed JS/CSS output | Source and generated artifacts can drift | Decide whether to keep generated assets committed; verify clean build and packaging before changing policy |
 | Asset copy does not clean destination | `app/build.gradle.kts` uses Gradle `Copy` from `dist` into Android assets | Old hashed bundles may remain after newer builds | Replace with deterministic sync/clean strategy in a separately tested change |
 | Pull-request path filter omits public assets | Push filter includes `public/**`; pull-request filter does not | A PR changing only public assets may not trigger APK build | Align filters and test workflow triggers |
@@ -39,6 +39,12 @@ The APK currently packages a Vite-built React application in `app/src/main/asset
 ## Batch 13.1 — Ignore rules
 
 Added a root `.gitignore` with explicit rules for Gradle state/build output, Android local configuration and native intermediates, Node/Vite output, IDE metadata, OS files, local environment files and logs. The existing `app/src/main/assets/www/` directory is deliberately not ignored or removed: it remains part of the current WebView APK pipeline until deterministic packaging is implemented and verified. Adding ignore rules does not untrack existing `.gradle/` files; that is a separate next step.
+
+## Batch 13.2 — Remove tracked Gradle cache
+
+After the user confirmed the Batch 13.1 APK workflow succeeded, the 14 tracked files under `.gradle/` were removed from the working branch. These files were Gradle-generated checksums, execution history, file hashes, locks and build-output cleanup metadata; they are not application source or Gradle wrapper files. The root `.gitignore` already excludes `.gradle/` and `**/.gradle/`. The Gradle build regenerates cache state as needed. No Android source, Gradle build script, wrapper, or WebView asset was changed in this batch.
+
+Acceptance gate: run the APK workflow from this commit to prove the build succeeds without the repository-tracked cache. Do not proceed to asset packaging changes until this clean-cache build passes.
 
 ## Explicitly not done in Batch 12
 

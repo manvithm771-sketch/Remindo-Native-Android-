@@ -426,3 +426,18 @@ Batch 12 is an audit and boundary-cleanup checkpoint, not a large code rewrite. 
 Next steps should address build reproducibility and repository hygiene in isolation: add ignore rules, stop tracking generated Gradle cache state, make Android web-asset packaging deterministic, align workflow path filters, and consider adding a Gradle wrapper. Each change needs its own review and APK workflow verification. Do not combine these with Kotlin package moves.
 
 The frontend organisation stage is structurally near completion, but do not mark it fully complete until the remaining compatibility imports are searched, the TypeScript build passes, generated web assets are deterministic, and a clean CI build succeeds.
+
+
+## 11. Batch 13 — Repository hygiene and build reproducibility
+
+This phase is split into independently reviewable changes. Keep generated WebView assets tracked until deterministic packaging is implemented and a clean build verifies the result.
+
+| Sub-batch | Scope | Status |
+|---|---|---|
+| 13.1 | Add explicit .gitignore rules; retain tracked WebView assets | Complete; user confirmed APK success |
+| 13.2 | Remove only the 14 tracked Gradle cache files under .gradle/ | Committed; fresh APK verification pending |
+| 13.3 | Make Gradle WebView asset packaging deterministic | Not started |
+| 13.4 | Align push and pull-request workflow path filters | Not started |
+| 13.5 | Evaluate and add a pinned Gradle wrapper if validated | Not started |
+
+Batch 13.2 removes generated local Gradle state only. It does not remove app/src/main/assets/www/, alter the Gradle build scripts, or change application behaviour. The required next gate is a successful APK build from the updated branch.
