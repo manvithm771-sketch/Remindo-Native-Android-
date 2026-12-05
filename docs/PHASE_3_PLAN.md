@@ -109,9 +109,9 @@ Implementation records:
 - [x] 3.8.1: define profile domain model and repository contract.
 - [x] 3.8.2: inspect original RemindoX persistence and implement the local compatibility adapter.
 - [x] 3.8.3: add profile ViewModel, immutable UI state, validation and one-time UI events.
-- [ ] 3.8.3 integrated debug APK build succeeds.
+- [x] 3.8.3 integrated debug APK build succeeds (GitHub Actions run 47581052784).
 - [ ] Owner confirms profile load, validation, save, reload and timestamp preservation on device.
-- [ ] 3.8.4: native profile and account setup Compose screens.
+- [x] 3.8.4: native profile overview and account setup/edit Compose screens implemented; CI/device validation pending.
 - [ ] 3.8.5: permissions and onboarding flow.
 - [ ] 3.8.6: connect native onboarding to app navigation.
 - [ ] 3.8.7: full integration and compatibility review.
@@ -121,6 +121,7 @@ Implementation records:
 - [PHASE_3_8_1_PROFILE_DOMAIN_REPOSITORY.md](PHASE_3_8_1_PROFILE_DOMAIN_REPOSITORY.md)
 - [PHASE_3_8_2_PROFILE_PERSISTENCE_COMPATIBILITY.md](PHASE_3_8_2_PROFILE_PERSISTENCE_COMPATIBILITY.md)
 - [PHASE_3_8_3_PROFILE_VIEWMODEL_UI_STATE.md](PHASE_3_8_3_PROFILE_VIEWMODEL_UI_STATE.md)
+- [PHASE_3_8_4_NATIVE_PROFILE_ACCOUNT_SCREENS.md](PHASE_3_8_4_NATIVE_PROFILE_ACCOUNT_SCREENS.md)
 
 ### 3.9 — Full native integration and WebView retirement review
 - Run full regression tests across persistence, reminders, automations, weather, voice, Telecom, permissions, offline launch and lifecycle.

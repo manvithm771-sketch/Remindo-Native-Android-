@@ -49,6 +49,10 @@ import com.pixel.callreminderprototype.features.weather.presentation.WeatherFeat
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherScreen
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModel
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
+import com.pixel.callreminderprototype.features.profile.presentation.AccountSetupScreen
+import com.pixel.callreminderprototype.features.profile.presentation.ProfileScreen
+import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
+import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
 
 /** Owns the native destination graph for migrated features. */
 @Composable
@@ -61,6 +65,7 @@ fun RemindoNavHost(
     val reminderFactory = remember(context) { ReminderViewModelFactory(context.applicationContext) }
     val automationFactory = remember(context) { AutomationViewModelFactory(context.applicationContext) }
     val weatherFactory = remember(context) { WeatherViewModelFactory(context.applicationContext) }
+    val profileFactory = remember(context) { ProfileViewModelFactory(context.applicationContext) }
 
     NavHost(
         navController = navController,
@@ -268,6 +273,29 @@ fun RemindoNavHost(
             }
         }
 
+        composable(RemindoDestination.Profile.route) {
+            val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
+            ProfileScreen(
+                viewModel = profileViewModel,
+                onOpenAccountSetup = { navController.navigate(RemindoDestination.AccountSetup.route) }
+            )
+        }
+
+        composable(RemindoDestination.AccountSetup.route) {
+            val profileEntry = remember(navController) {
+                navController.getBackStackEntry(RemindoDestination.Profile.route)
+            }
+            val profileViewModel: ProfileViewModel = viewModel(profileEntry, factory = profileFactory)
+            val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
+            val isEditing = (profileState.profile as? RemindoUiState.Success)?.data != null
+            AccountSetupScreen(
+                viewModel = profileViewModel,
+                isEditing = isEditing,
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
+            )
+        }
+
         RemindoDestination.all
             .filterNot {
                 it == RemindoDestination.Reminders ||
@@ -282,7 +310,9 @@ fun RemindoNavHost(
                     it == RemindoDestination.AutomationEditor ||
                     it == RemindoDestination.Tablets ||
                     it == RemindoDestination.AutoReminder ||
-                    it == RemindoDestination.Hydration
+                    it == RemindoDestination.Hydration ||
+                    it == RemindoDestination.Profile ||
+                    it == RemindoDestination.AccountSetup
             }
             .forEach { destination ->
                 composable(route = destination.route) { DestinationPlaceholder(destination) }

@@ -23,15 +23,16 @@ sealed class RemindoDestination(
     data object AutoReminder : RemindoDestination("auto-reminder", "Auto Reminder", "Auto Reminder", "Ar")
     data object Hydration : RemindoDestination("hydration", "Hydration", "Hydration", "Hy")
     data object Profile : RemindoDestination("profile", "Profile", "Profile", "P")
+    data object AccountSetup : RemindoDestination("profile/account-setup", "Account Setup", "", "")
 
     companion object {
         val bottomBar: List<RemindoDestination> = listOf(
-            Home, Reminders, Todo, Automation, Weather
+            Home, Reminders, Todo, Automation, Weather, Profile
         )
 
         val all: List<RemindoDestination> = listOf(
             Home, Reminders, ReminderEditor, ReminderCalendar, Todo, TodoEditor, TodoCalendar, TodoProgress,
-            Automation, AutomationEditor, Weather, Tablets, AutoReminder, Hydration, Profile
+            Automation, AutomationEditor, Weather, Tablets, AutoReminder, Hydration, Profile, AccountSetup
         )
 
         fun fromRoute(route: String?): RemindoDestination? =
