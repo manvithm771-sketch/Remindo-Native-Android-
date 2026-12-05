@@ -72,7 +72,13 @@ This phase follows the feature-by-feature migration rule. The production WebView
 
 See [PHASE_3_7_3_AUTOMATION_NATIVE_UI.md](PHASE_3_7_3_AUTOMATION_NATIVE_UI.md).
 
-Implementation includes native category overview, category-specific lists and forms, existing tablet meal-time windows, hydration quantity choices and navigation-scoped ViewModel reuse. Build and owner device acceptance remain pending.
+Implementation includes native category overview, category-specific lists and forms, existing tablet meal-time windows, hydration quantity choices and navigation-scoped ViewModel reuse. Integrated debug APK build succeeded in Actions run 47543606776; owner device acceptance remains pending.
+
+## Phase 3.7.4 implementation record
+
+See [PHASE_3_7_4_WEATHER_REPOSITORY.md](PHASE_3_7_4_WEATHER_REPOSITORY.md).
+
+Added the WeatherSettings domain model, WeatherRepository contract and IO-backed WeatherRepositoryImpl. Existing preference keys/defaults, Open-Meteo source/mapper and daily alarm rule are preserved. The 3.7.4 integrated APK build and device acceptance are pending.
 
 ## Acceptance checklist
 
