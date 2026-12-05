@@ -1,5 +1,6 @@
 package com.pixel.callreminderprototype.platform.alarm
 
+import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.WeatherAlarmReceiver
 
 import android.app.AlarmManager
@@ -26,8 +27,7 @@ object WeatherAlarmScheduler {
     }
 
     fun scheduleNext(context: Context) {
-        val prefs = context.getSharedPreferences(WeatherAlarmReceiver.PREFS, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(WeatherAlarmReceiver.KEY_ENABLED, false)) return
+        if (!WeatherSettingsStore.read(context).enabled) return
 
         val now = Calendar.getInstance()
         val next = Calendar.getInstance().apply {
