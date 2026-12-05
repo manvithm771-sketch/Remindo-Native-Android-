@@ -29,27 +29,26 @@ Reduce `MainActivity` to the Android application host by moving platform integra
 - File chooser Activity Result state and request code `7401` remain in MainActivity through a callback.
 - The bundled URL and root/inset layout remain in MainActivity unchanged.
 
-### Batch 2 — JavaScript bridge boundary
-- Move the bridge implementation and feature-facing delegation out of MainActivity.
-- Preserve every bridge method and its exact contract.
-- Avoid moving persistence, alarm or feature logic into a new generic bridge god-class.
+### Batch 2 — JavaScript bridge boundary (pending)
+- The bridge remains an inner class in MainActivity. Its 23 methods still couple directly to Activity state and feature stores.
+- Next step: define a narrow host/dependency contract, then move the bridge without changing JavaScript method names or schemas.
 
-### Batch 3 — Permission management
-- Extract permission status queries, request flows and settings intents.
-- Preserve request codes, preference key, permission checks and event dispatch behaviour.
+### Batch 3 — Permission management (pending)
+- Permission status queries, request flows and settings intents remain in the bridge/MainActivity.
 
-### Batch 4 — Location detection
-- Extract location provider and reverse-geocoding work.
-- Preserve permission gate, district-first field selection, error messages and event payloads.
+### Batch 4 — Location detection (implementation committed; device verification pending)
+- Added `platform/location/CityLocationCoordinator.kt` for provider selection, single location update, reverse geocoding and city/error WebView events.
+- MainActivity now delegates location lookup and error dispatch to the coordinator; permission request code `915` and the permission-result gate remain in MainActivity.
+- Preserved district-first fallback (`subAdminArea`, `locality`, `subLocality`, `adminArea`), existing user-facing error messages and event names/payload keys.
 
-### Batch 5 — Web speech lifecycle
-- Extract Web Speech TTS engine setup, voice selection, queueing and cleanup.
-- Preserve all existing voice selection and utterance semantics.
+### Batch 5 — Web speech lifecycle (pending)
+- Web Speech TTS engine setup, voice selection, queueing and cleanup remain in MainActivity.
 
-### Batch 6 — Telecom account setup and host integration
-- Separate PhoneAccount registration/setup from Activity.
-- Keep existing account component/ID and call extras.
-- Reduce MainActivity to lifecycle coordination and verify dependency boundaries.
+### Batch 6 — Telecom account setup (implementation committed; device verification pending)
+- Added `platform/telecom/TelecomAccountCoordinator.kt` for PhoneAccount registration, Calling Accounts settings navigation and incoming-call request dispatch.
+- MainActivity retains TelecomManager and PhoneAccountHandle creation and delegates these operations through a coordinator.
+- Preserved account label, account ID `call_reminder_managed_account`, call extras contract, toast/error behaviour and existing bridge entry points.
+- Final host integration and dependency verification remain pending until Batches 2, 3 and 5 are complete.
 
 ## Verification policy
 
@@ -62,3 +61,10 @@ Every batch requires source-level checks and a focused diff review. Run the APK 
 - No bridge method renaming or response schema changes.
 - No manifest component, permission, Telecom identity or alarm contract changes.
 - No broad refactor of reminder, automation, todo or weather feature logic.
+
+## Implementation checkpoint (2026-12-05)
+
+- Batch 1: completed and user device-tested.
+- Batch 4: extracted to `CityLocationCoordinator`; source reviewed, APK/device verification pending.
+- Batch 6 account setup: extracted to `TelecomAccountCoordinator`; source reviewed, APK/device verification pending.
+- Batches 2, 3 and 5 remain pending. Phase 2.9 is not complete.
