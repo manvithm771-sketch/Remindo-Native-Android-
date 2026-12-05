@@ -21,7 +21,7 @@ Introduce Jetpack Compose as the native Android UI technology and migrate Remind
 
 ## Phase 3 work register
 
-### 3.1 — Compose toolchain and design-system theme (current batch)
+### 3.1 — Compose toolchain and design-system theme (implementation and CI complete; device regression pending)
 - Apply the Kotlin Compose compiler plugin compatible with Kotlin 2.0.21.
 - Enable Compose in the Android app module.
 - Add a controlled Compose BOM and only the dependencies needed for the foundation.
@@ -65,7 +65,7 @@ Introduce Jetpack Compose as the native Android UI technology and migrate Remind
 - Remove WebView/React only after all required feature replacements are accepted.
 - Keep a rollback path until final release acceptance.
 
-## Phase 2 prerequisite / acceptance note
+## Phase 3.2 implementation record\n\nImplementation details are recorded in [PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md](PHASE_3_2_DESIGN_SYSTEM_COMPONENTS.md). The component foundation does not replace the current WebView UI.\n\n## Phase 2 prerequisite / acceptance note
 
 Phase 2 implementation and CI build passed. Its final physical-device regression checklist was still pending when Phase 3 was opened. Phase 3.1 is deliberately additive and does not change the existing runtime UI. Before any launcher switch or behaviour-changing migration, the latest Phase 2 APK baseline must be device-accepted.
 
