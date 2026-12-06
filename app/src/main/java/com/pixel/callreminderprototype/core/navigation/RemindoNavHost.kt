@@ -214,8 +214,10 @@ fun RemindoNavHost(
 
         composable(RemindoDestination.Weather.route) {
             val weatherViewModel: WeatherViewModel = viewModel(factory = weatherFactory)
+            val automationViewModel: AutomationViewModel = viewModel(factory = automationFactory)
             WeatherEventEffect(weatherViewModel)
-            WeatherScreen(weatherViewModel)
+            AutomationEventEffect(automationViewModel)
+            WeatherScreen(weatherViewModel, automationViewModel)
         }
 
         composable(RemindoDestination.Automation.route) {
