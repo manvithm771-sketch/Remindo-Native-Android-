@@ -25,6 +25,7 @@ on:
       - phase-3.9.4-bridge-capability-retirement-matrix
       - phase-3.9.5-reversible-native-compose-host
       - phase-3.9.6-release-host-readiness
+      - phase-3.9.7-production-cutover-proposal
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
