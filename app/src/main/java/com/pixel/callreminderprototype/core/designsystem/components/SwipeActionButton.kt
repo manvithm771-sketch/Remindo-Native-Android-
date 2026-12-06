@@ -110,14 +110,14 @@ internal fun SwipeActionButton(
                                     change.consume()
                                     if (maxDragX > 0f) {
                                         dragX = (dragX + dragAmount).coerceIn(0f, maxDragX)
-                                        if (dragX >= maxDragX - 4f) {
+                                        if (SwipeActionThreshold.reachedEnd(dragX, maxDragX)) {
                                             status = SwipeActionStatus.Waiting
                                         }
                                     }
                                 },
                                 onDragEnd = {
                                     if (status == SwipeActionStatus.Idle) {
-                                        if (maxDragX > 0f && dragX >= maxDragX * 0.85f) {
+                                        if (SwipeActionThreshold.reachedReleaseThreshold(dragX, maxDragX)) {
                                             status = SwipeActionStatus.Waiting
                                         } else {
                                             dragX = 0f
