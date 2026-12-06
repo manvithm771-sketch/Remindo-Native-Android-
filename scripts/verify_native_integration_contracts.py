@@ -44,7 +44,7 @@ if not BRIDGE.is_file():
 
 source = BRIDGE.read_text(encoding="utf-8")
 found = set(re.findall(
-    r"@JavascriptInterface\\s+fun\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(",
+    r"@JavascriptInterface\s+fun\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(",
     source,
 ))
 if found != EXPECTED_BRIDGE_METHODS:
