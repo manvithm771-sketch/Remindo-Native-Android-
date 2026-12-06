@@ -43,5 +43,5 @@ Provide a reusable Activity host capable of running the existing native Compose 
 - [x] Reusable main-source Compose host implemented.
 - [x] Debug-only reversible launcher entry delegates to the reusable host.
 - [x] Release launcher and notification target remain unchanged.
-- [ ] Integrated debug APK CI succeeds on this branch.
+- [x] Integrated debug APK CI succeeds on this branch (run 47586811881).
 - [ ] Physical-device checklist passes.
