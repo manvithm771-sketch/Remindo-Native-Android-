@@ -80,7 +80,7 @@ internal fun SwipeActionButton(
             .height(58.dp)
             .clip(RoundedCornerShape(29.dp))
             .background(trackColor)
-            .onSizeChanged { trackWidthPx = it.width },
+            .onSizeChanged { trackWidthPx = it.width.toFloat() },
         contentAlignment = Alignment.Center
     ) {
         Text(
