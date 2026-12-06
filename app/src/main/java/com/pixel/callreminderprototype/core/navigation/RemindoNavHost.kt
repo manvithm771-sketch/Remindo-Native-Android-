@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -487,18 +489,18 @@ fun RemindoNavHost(
                 val onboardingViewModel: OnboardingViewModel = viewModel()
                 val lifecycleOwner = LocalLifecycleOwner.current
 
-                androidx.compose.runtime.DisposableEffect(lifecycleOwner, controller) {
-                    val observer = LifecycleEventObserver { _, event ->
-                        if (event == Lifecycle.Event.ON_RESUME) {
+                // Mirror the legacy onboarding gate's periodic permission refresh.
+                // Some OEM Telecom settings flows do not reliably deliver a focus callback.
+                LaunchedEffect(lifecycleOwner, onboardingViewModel, controller) {
+                    lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        while (true) {
                             onboardingViewModel.updatePermissionStatus(controller.readStatus())
+                            delay(1_200L)
                         }
                     }
-                    lifecycleOwner.lifecycle.addObserver(observer)
-                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
                 LaunchedEffect(onboardingViewModel, controller) {
-                    onboardingViewModel.updatePermissionStatus(controller.readStatus())
                     onboardingViewModel.uiEvents.collect { event ->
                         when (event) {
                             is OnboardingFeatureEvent.PerformPermissionAction -> {
