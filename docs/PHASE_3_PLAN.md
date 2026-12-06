@@ -1,3 +1,16 @@
+### 3.9.9 — Native Regression Test Foundation
+
+- [x] Add JUnit 4.13.2 as app-module test-only dependency.
+- [x] Add 11 JVM regression tests covering reminder speech boundaries/fallback, Auto/Tablets/Hydration speech rules, weather formatting/condition/hourly summary, and To-do date normalization/conversion.
+- [x] Add the 3.9.9 branch to the build workflow.
+- [x] Run the native integration source-contract verifier and Gradle `testDebugUnitTest` on both 3.9.8 and 3.9.9 validation branches.
+- [ ] Final 3.9.9 CI run passes and reports executed test count.
+- [ ] Investigate and fix any evidence-backed test or implementation failures.
+
+Scope: test-only infrastructure; no runtime app behavior, manifest, launcher, notification/alarm routing, storage schema, WebView/React/bridge, signing or publishing changes. The JVM tests do not replace physical-device tests for persistence, alarms, Telecom, permissions, notifications or Compose UI. Phase 3.9.8 owner acceptance gates remain open. Original RemindoX remains strictly off-limits; destination main remains untouched.
+
+Implementation record: [PHASE_3_9_9_NATIVE_REGRESSION_TEST_FOUNDATION.md](PHASE_3_9_9_NATIVE_REGRESSION_TEST_FOUNDATION.md)
+
 ### 3.9.8 — Final Native Integration Validation
 
 - [x] Record owner confirmation that the Phase 3.9.5 Native Host works on the physical device.
