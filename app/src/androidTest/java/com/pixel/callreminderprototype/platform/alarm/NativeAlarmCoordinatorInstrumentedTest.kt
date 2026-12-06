@@ -65,11 +65,11 @@ class NativeAlarmCoordinatorInstrumentedTest {
         )
 
         NativeAlarmCoordinator.reconcileAll(context)
-        val reminderPendingIntent = reminderPendingIntent()
-        val automationPendingIntent = automationPendingIntent()
+        val restoredReminderPendingIntent = reminderPendingIntent()
+        val restoredAutomationPendingIntent = automationPendingIntent()
 
-        assertNotNull(reminderPendingIntent)
-        assertNotNull(automationPendingIntent)
+        assertNotNull(restoredReminderPendingIntent)
+        assertNotNull(restoredAutomationPendingIntent)
 
         NativeAlarmCoordinator.reconcileAll(context)
 
