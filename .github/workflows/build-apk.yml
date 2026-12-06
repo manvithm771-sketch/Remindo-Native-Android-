@@ -158,3 +158,4 @@ jobs:
           retention-days: 14
 
 # Phase 3.9.8 source-contract and unit-test validation is branch-scoped above.
+# The source verifier's bridge annotation matcher is validated on this revision.
