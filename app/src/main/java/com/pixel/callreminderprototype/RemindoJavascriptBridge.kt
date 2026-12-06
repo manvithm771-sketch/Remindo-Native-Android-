@@ -1,14 +1,14 @@
 package com.pixel.callreminderprototype
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.webkit.JavascriptInterface
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.automation.data.AutomationJsonCodec
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
+import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 import com.pixel.callreminderprototype.features.reminders.data.ReminderJsonCodec
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
@@ -17,11 +17,13 @@ import com.pixel.callreminderprototype.features.todo.data.TodoJsonCodec
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
 
 internal class RemindoJavascriptBridge(private val activity: MainActivity) {
+        private val profileRepository by lazy { ProfileRepositoryImpl(activity.applicationContext) }
+
         @JavascriptInterface
         fun requestCityLocation(): Boolean {
             activity.runOnUiThread {
@@ -181,67 +183,38 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getUserAccount(): String {
-            // Migrate the previous SharedPreferences account exactly once.
-            if (!DurableJsonStore.exists(activity, "user-account")) {
-                val legacy = activity.getSharedPreferences("call_reminder_user_account", Activity.MODE_PRIVATE)
-                val firstName = legacy.getString("first_name", "") ?: ""
-                val phoneNumber = legacy.getString("phone_number", "") ?: ""
-                val email = legacy.getString("email", "") ?: ""
-                if (firstName.isNotBlank() && phoneNumber.isNotBlank() && email.isNotBlank()) {
-                    val migrated = JSONObject()
-                        .put("firstName", firstName.trim())
-                        .put("phoneNumber", phoneNumber.trim())
-                        .put("email", email.trim().lowercase(Locale.ROOT))
-                        .put("createdAt", legacy.getLong("created_at", System.currentTimeMillis()))
-                    DurableJsonStore.write(activity, "user-account", migrated.toString())
-                }
-            }
-
-            val raw = DurableJsonStore.read(activity, "user-account", "")
-            if (raw.isBlank()) return ""
-            return try {
-                val account = JSONObject(raw)
-                val firstName = account.optString("firstName", "").trim()
-                val phoneNumber = account.optString("phoneNumber", "").trim()
-                val email = account.optString("email", "").trim().lowercase(Locale.ROOT)
-                val city = account.optString("city", "").trim()
-                if (firstName.isBlank() || phoneNumber.isBlank() || email.isBlank()) return ""
-                JSONObject()
-                    .put("firstName", firstName)
-                    .put("phoneNumber", phoneNumber)
-                    .put("email", email)
-                    .put("city", city)
-                    .put("createdAt", account.optLong("createdAt", System.currentTimeMillis()))
-                    .toString()
-            } catch (_: Exception) {
-                ""
-            }
+        fun getUserAccount(): String = try {
+            val profile = runBlocking { profileRepository.getProfile() } ?: return ""
+            profile.toBridgeJson()
+        } catch (_: Exception) {
+            ""
         }
 
         @JavascriptInterface
         fun saveUserAccount(raw: String): String {
             return try {
-                val o = JSONObject(raw)
-                val firstName = o.optString("firstName", "").trim()
-                val phoneNumber = o.optString("phoneNumber", "").trim()
-                val email = o.optString("email", "").trim().lowercase(Locale.ROOT)
-                val city = o.optString("city", "").trim()
-                require(firstName.isNotBlank() && phoneNumber.isNotBlank() && email.isNotBlank() && city.isNotBlank()) {
-                    "Name, phone number, email and city are required"
+                val input = JSONObject(raw)
+                val profile = UserProfile(
+                    name = input.optString("firstName", ""),
+                    phoneNumber = input.optString("phoneNumber", ""),
+                    email = input.optString("email", ""),
+                    city = input.optString("city", ""),
+                    createdAt = input.optLong("createdAt", 0L)
+                )
+                runBlocking { profileRepository.saveProfile(profile) }
+                getUserAccount().also { saved ->
+                    require(saved.isNotBlank()) { "Unable to read the saved account" }
                 }
-                val createdAt = o.optLong("createdAt", System.currentTimeMillis())
-                val account = JSONObject()
-                    .put("firstName", firstName)
-                    .put("phoneNumber", phoneNumber)
-                    .put("email", email)
-                    .put("city", city)
-                    .put("createdAt", createdAt)
-                // AtomicFile + fsync: do not report account creation until committed.
-                DurableJsonStore.write(activity, "user-account", account.toString())
-                getUserAccount()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save user account").toString()
             }
         }
-    }
+
+        private fun UserProfile.toBridgeJson(): String = JSONObject()
+            .put("firstName", name)
+            .put("phoneNumber", phoneNumber)
+            .put("email", email)
+            .put("city", city)
+            .put("createdAt", createdAt)
+            .toString()
+}
