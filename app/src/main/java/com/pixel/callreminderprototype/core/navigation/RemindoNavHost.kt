@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ import com.pixel.callreminderprototype.features.automation.presentation.Automati
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderCalendarScreen
+import com.pixel.callreminderprototype.features.reminders.presentation.ReminderDetailScreen
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderEditorScreen
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderFeatureEvent
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderHomeScreen
@@ -89,8 +91,50 @@ fun RemindoNavHost(
                 viewModel = reminderViewModel,
                 onAdd = { navController.navigate(RemindoDestination.ReminderEditor.route) },
                 onCalendar = { navController.navigate(RemindoDestination.ReminderCalendar.route) },
-                onEdit = { item -> navController.navigate(RemindoDestination.ReminderEditor.route + "?id=" + item.id) }
+                onEdit = { item -> navController.navigate(RemindoDestination.ReminderDetail.route + "?id=" + item.id) }
             )
+        }
+
+        composable(
+            route = RemindoDestination.ReminderDetail.route + "?id={id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType })
+        ) { entry ->
+            val parentEntry = remember(navController) {
+                navController.getBackStackEntry(RemindoDestination.Reminders.route)
+            }
+            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = reminderFactory)
+            ReminderEventEffect(reminderViewModel)
+            val reminderState by reminderViewModel.uiState.collectAsStateWithLifecycle()
+            val id = entry.arguments?.getString("id")
+            val reminders = (reminderState.reminders as? RemindoUiState.Success)?.data
+            val selected = reminders?.firstOrNull { it.id == id }
+            when {
+                selected != null -> ReminderDetailScreen(
+                    item = selected,
+                    index = reminders.indexOf(selected),
+                    onBack = { navController.popBackStack() },
+                    onEdit = { item ->
+                        navController.navigate(RemindoDestination.ReminderEditor.route + "?id=" + item.id)
+                    },
+                    onDelete = { reminderId ->
+                        reminderViewModel.delete(reminderId)
+                        navController.popBackStack()
+                    }
+                )
+                reminderState.reminders is RemindoUiState.Loading -> {
+                    Text("Loading reminder details…")
+                }
+                else -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("This reminder is no longer available.", style = MaterialTheme.typography.bodyLarge)
+                        TextButton(onClick = { navController.popBackStack() }) { Text("Back") }
+                    }
+                }
+            }
         }
 
         composable(
