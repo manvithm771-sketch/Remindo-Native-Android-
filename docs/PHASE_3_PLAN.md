@@ -16,3 +16,12 @@
 Implementation records:
 - [PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md](PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md)
 - [PHASE_3_9_2_SHARED_NATIVE_HOST_LIFECYCLE_DESIGN.md](PHASE_3_9_2_SHARED_NATIVE_HOST_LIFECYCLE_DESIGN.md).
+
+
+### 3.9 — Full native integration and WebView retirement review (continued)
+- [x] 3.9.3: add validated native notification destination routing for debug builds; release notifications remain on MainActivity.
+- [x] 3.9.3: retain permission coordinator/settings actions and refresh Compose permission state on return to the screen.
+- [x] 3.9.3: separate city resolution from WebView, preserve request code 915 and legacy WebView event delivery, and add native account city autofill.
+- [ ] 3.9.3 integrated debug APK CI succeeds.
+- [ ] 3.9.3 owner device-tests notification routing, permission return paths and city autofill.
+- Details: `PHASE_3_9_3_NATIVE_NOTIFICATION_PERMISSION_LOCATION_ROUTING.md`.
