@@ -19,7 +19,7 @@ object TodoStore {
             legacyPreferencesName = PREFS,
             legacyKey = KEY_ITEMS
         )
-        return TodoJsonCodec.decodeArray(raw)
+        return TodoJsonCodec.decodeArray(raw).toMutableList()
     }
 
     fun saveAll(context: Context, items: List<TodoItem>) {
