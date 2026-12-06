@@ -38,7 +38,7 @@ class AutomationStoreMigrationInstrumentedTest {
         assertEquals(8, migrated.hour)
         assertEquals(30, migrated.minute)
         assertTrue(migrated.days.isEmpty())
-        assertEquals(1796553600000L, migrated.startAt)
+        assertEquals(1796553600000L, migrated.startAt ?: -1L)
         assertTrue(DurableJsonStore.exists(context, "automations"))
     }
 }
