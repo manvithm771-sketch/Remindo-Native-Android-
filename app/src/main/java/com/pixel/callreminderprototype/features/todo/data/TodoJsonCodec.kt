@@ -6,17 +6,19 @@ import org.json.JSONObject
 
 /** Single JSON contract for to-do records shared by persistence and the legacy bridge. */
 internal object TodoJsonCodec {
-    fun decodeArray(raw: String): List<TodoItem> {
-        val result = mutableListOf<TodoItem>()
-        try {
-            val array = JSONArray(raw)
-            for (index in 0 until array.length()) {
-                result.add(decode(array.getJSONObject(index)))
-            }
-        } catch (_: Exception) {
-            // Preserve the existing store contract: malformed documents read as an empty list.
+    fun decodeArray(raw: String): List<TodoItem> = try {
+        decodeArrayStrict(raw)
+    } catch (_: Exception) {
+        // Preserve the existing store contract: malformed documents read as an empty list.
+        emptyList()
+    }
+
+    /** Strict variant for bridge calls, where malformed input must return an error. */
+    fun decodeArrayStrict(raw: String): List<TodoItem> {
+        val array = JSONArray(raw)
+        return buildList {
+            for (index in 0 until array.length()) add(decode(array.getJSONObject(index)))
         }
-        return result
     }
 
     fun decode(json: JSONObject, defaultCreatedAt: Long = System.currentTimeMillis()): TodoItem = TodoItem(
