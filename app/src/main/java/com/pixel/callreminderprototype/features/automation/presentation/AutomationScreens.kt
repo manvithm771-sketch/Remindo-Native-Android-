@@ -23,8 +23,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -89,13 +87,6 @@ private fun tabletMealOptions(hour: Int): List<String> = when {
     hour >= 18 && hour < 23 -> listOf("Before Dinner", "After Dinner")
     else -> emptyList()
 }
-
-private val hydrationQuantities: List<String> =
-    (0 until 18).map { "${100 + it * 50} mL" } +
-        (0 until 19).map {
-            val liters = 1.0 + it * 0.5
-            "${if (liters % 1.0 == 0.0) liters.toInt().toString() else liters.toString()} L"
-        }
 
 @Composable
 internal fun AutomationOverviewScreen(
@@ -235,7 +226,6 @@ internal fun AutomationEditorScreen(
     var hasTime by remember(item?.id, category) { mutableStateOf(item != null) }
     var mealTiming by remember(item?.id, category) { mutableStateOf(item?.mealTiming.orEmpty()) }
     var validation by remember(item?.id, category) { mutableStateOf<String?>(null) }
-    var quantityMenu by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     val mealOptions = if (isTablets) tabletMealOptions(hour) else emptyList()
@@ -271,19 +261,10 @@ internal fun AutomationEditorScreen(
         if (!isTablets) {
             Text(if (isHydration) "Quantity" else "What reminds you", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             if (isHydration) {
-                Box {
-                    OutlinedButton(onClick = { quantityMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(note.ifBlank { "Tap to set quantity (100 mL – 10 L)" })
-                    }
-                    DropdownMenu(expanded = quantityMenu, onDismissRequest = { quantityMenu = false }) {
-                        hydrationQuantities.forEach { quantity ->
-                            DropdownMenuItem(
-                                text = { Text(quantity) },
-                                onClick = { note = quantity; quantityMenu = false; validation = null }
-                            )
-                        }
-                    }
-                }
+                HydrationQuantityField(
+                    value = note,
+                    onChange = { note = it; validation = null }
+                )
             } else {
                 OutlinedTextField(
                     value = note,
