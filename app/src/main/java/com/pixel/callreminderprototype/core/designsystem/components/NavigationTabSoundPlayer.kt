@@ -8,7 +8,6 @@ import android.os.Looper
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.exp
 import kotlin.math.sin
 
