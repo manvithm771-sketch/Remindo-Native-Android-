@@ -2,6 +2,7 @@ package com.pixel.callreminderprototype.core.designsystem.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,10 +40,11 @@ fun NativeBrushStrokeRow(
     showSerialNumber: Boolean = true,
     topRightLabel: String? = null,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp),
+        modifier = (if (onClick != null) modifier.clickable(onClick = onClick) else modifier).fillMaxWidth().heightIn(min = 76.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showSerialNumber) {
