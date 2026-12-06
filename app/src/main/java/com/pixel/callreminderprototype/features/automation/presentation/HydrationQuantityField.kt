@@ -104,7 +104,10 @@ private fun HydrationQuantityWheelDialog(
             val nearest = layout.visibleItemsInfo.minByOrNull { item ->
                 kotlin.math.abs((item.offset + item.size / 2) - center)
             }
-            nearest?.let { selectedIndex = it.index }
+            nearest?.let {
+                if (it.index != selectedIndex) WheelTickPlayer.play(if (it.index < selectedIndex) "up" else "down")
+                selectedIndex = it.index
+            }
         }
     }
 
@@ -161,7 +164,8 @@ private fun HydrationQuantityWheelDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(44.dp)
-                                .clickable {
+                                 .clickable {
+                                    if (index != selectedIndex) WheelTickPlayer.play(if (index < selectedIndex) "up" else "down")
                                     selectedIndex = index
                                     scope.launch { listState.animateScrollToItem(index) }
                                 },
