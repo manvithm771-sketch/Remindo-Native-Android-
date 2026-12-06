@@ -63,6 +63,46 @@ internal data class TimeWheelParts(
     val periodIndex: Int
 )
 
+private fun isWheelTimeSelectable(
+    hour24: Int,
+    minute: Int,
+    selectedDateMillis: Long?,
+    allowPastTime: Boolean
+): Boolean {
+    val now = Calendar.getInstance()
+    val currentMinute = (now.clone() as Calendar).apply {
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    val candidate = Calendar.getInstance().apply {
+        timeInMillis = selectedDateMillis ?: now.timeInMillis
+        set(Calendar.HOUR_OF_DAY, hour24)
+        set(Calendar.MINUTE, minute)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    if (selectedDateMillis != null) {
+        val selectedDayStart = (candidate.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+        }.timeInMillis
+        val todayStart = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        if (selectedDayStart > todayStart) return true
+    }
+    if (allowPastTime && candidate.timeInMillis < currentMinute.timeInMillis) return true
+    return candidate.timeInMillis >= currentMinute.timeInMillis + 60_000L
+}
+
+private fun hourFromWheel(hourIndex: Int, periodIndex: Int): Int {
+    val hour12 = TimeWheelHours.getOrNull(hourIndex)?.toIntOrNull() ?: 8
+    return (hour12 % 12) + if (periodIndex == 1) 12 else 0
+}
+
 internal object NativeTimeWheel {
     fun toParts(hour24: Int, minute: Int): TimeWheelParts {
         val safeHour = ((hour24 % 24) + 24) % 24
@@ -89,6 +129,8 @@ internal fun NativeTimeWheelField(
     minute: Int,
     isEmpty: Boolean,
     modifier: Modifier = Modifier,
+    selectedDateMillis: Long? = null,
+    allowPastTime: Boolean = true,
     onChange: (Int, Int) -> Unit
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
@@ -148,18 +190,21 @@ internal fun NativeTimeWheelField(
                             values = TimeWheelHours,
                             selectedIndex = selectedHour,
                             modifier = Modifier.weight(1f),
+                            isItemEnabled = { index -> isWheelTimeSelectable(hourFromWheel(index, selectedPeriod), selectedMinute, selectedDateMillis, allowPastTime) },
                             onSelect = { selectedHour = it }
                         )
                         TimeWheelColumn(
                             values = TimeWheelMinutes,
                             selectedIndex = selectedMinute,
                             modifier = Modifier.weight(1f),
+                            isItemEnabled = { index -> isWheelTimeSelectable(hourFromWheel(selectedHour, selectedPeriod), index, selectedDateMillis, allowPastTime) },
                             onSelect = { selectedMinute = it }
                         )
                         TimeWheelColumn(
                             values = TimeWheelPeriods,
                             selectedIndex = selectedPeriod,
                             modifier = Modifier.weight(1f),
+                            isItemEnabled = { index -> isWheelTimeSelectable(hourFromWheel(selectedHour, index), selectedMinute, selectedDateMillis, allowPastTime) },
                             onSelect = { selectedPeriod = it }
                         )
                     }
@@ -187,11 +232,29 @@ internal fun NativeTimeWheelField(
     }
 }
 
+private fun nearestEnabledWheelIndex(
+    startIndex: Int,
+    itemCount: Int,
+    isItemEnabled: (Int) -> Boolean
+): Int? {
+    if (itemCount <= 0) return null
+    val start = startIndex.coerceIn(0, itemCount - 1)
+    if (isItemEnabled(start)) return start
+    for (distance in 1 until itemCount) {
+        val after = start + distance
+        val before = start - distance
+        if (after < itemCount && isItemEnabled(after)) return after
+        if (before >= 0 && isItemEnabled(before)) return before
+    }
+    return null
+}
+
 @Composable
 private fun TimeWheelColumn(
     values: List<String>,
     selectedIndex: Int,
     modifier: Modifier = Modifier,
+    isItemEnabled: (Int) -> Boolean = { true },
     onSelect: (Int) -> Unit
 ) {
     val safeIndex = selectedIndex.coerceIn(0, values.lastIndex)
@@ -201,8 +264,14 @@ private fun TimeWheelColumn(
         snapPosition = SnapPosition.Center
     )
 
-    LaunchedEffect(safeIndex) {
-        listState.scrollToItem(safeIndex)
+    LaunchedEffect(safeIndex, isItemEnabled) {
+        val target = nearestEnabledWheelIndex(safeIndex, values.size, isItemEnabled)
+        if (target != null) {
+            if (target != safeIndex) onSelect(target)
+            listState.scrollToItem(target)
+        } else {
+            listState.scrollToItem(safeIndex)
+        }
     }
     LaunchedEffect(listState.isScrollInProgress) {
         if (!listState.isScrollInProgress) {
@@ -211,7 +280,9 @@ private fun TimeWheelColumn(
             val nearest = layout.visibleItemsInfo.minByOrNull { item ->
                 kotlin.math.abs((item.offset + item.size / 2) - center)
             }
-            nearest?.let { if (it.index != safeIndex) onSelect(it.index) }
+            nearest?.let { item ->
+                nearestEnabledWheelIndex(item.index, values.size, isItemEnabled)?.let(onSelect)
+            }
         }
     }
 
@@ -224,14 +295,18 @@ private fun TimeWheelColumn(
     ) {
         itemsIndexed(values) { index, value ->
             Box(
-                modifier = Modifier.fillMaxWidth().height(44.dp).clickable {
+                modifier = Modifier.fillMaxWidth().height(44.dp).clickable(enabled = isItemEnabled(index)) {
                     onSelect(index)
                 },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = value,
-                    color = if (index == safeIndex) TimeWheelInk else TimeWheelInk.copy(alpha = 0.45f),
+                    color = when {
+                        !isItemEnabled(index) -> TimeWheelInk.copy(alpha = 0.18f)
+                        index == safeIndex -> TimeWheelInk
+                        else -> TimeWheelInk.copy(alpha = 0.45f)
+                    },
                     fontSize = 20.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = if (index == safeIndex) FontWeight.Bold else FontWeight.Medium
