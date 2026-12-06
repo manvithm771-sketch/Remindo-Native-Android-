@@ -208,6 +208,8 @@ internal fun AutomationEditorScreen(
 ) {
     val isTablets = category == "tablets"
     val isHydration = category == "hydration"
+    val isWeather = category == "weather"
+    var city by remember(item?.id, category) { mutableStateOf(item?.city.orEmpty()) }
     var title by remember(item?.id, category) { mutableStateOf(item?.title.orEmpty()) }
     var note by remember(item?.id, category) {
         mutableStateOf(if (isHydration) item?.subtitle?.takeIf { it.isNotBlank() } ?: item?.title.orEmpty() else item?.subtitle.orEmpty())
@@ -225,6 +227,8 @@ internal fun AutomationEditorScreen(
         isTablets -> "Add Tablet Reminder"
         isHydration && item != null -> "Edit Hydration Reminder"
         isHydration -> "Add Hydration Reminder"
+        isWeather && item != null -> "Edit Weather Report"
+        isWeather -> "Add Weather Report"
         item != null -> "Edit Auto Reminder"
         else -> "Add Auto Reminder"
     }
@@ -238,7 +242,18 @@ internal fun AutomationEditorScreen(
             Text(pageTitle, color = AutomationInk, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
 
-        if (!isHydration) {
+        if (isWeather) {
+            Text("City", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = city,
+                onValueChange = { city = it; validation = null },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("Enter city (e.g. Bengaluru)") }
+            )
+        }
+
+        if (!isHydration && !isWeather) {
             Text(if (isTablets) "Tablet Name" else "Reminder Name", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = title,
@@ -324,6 +339,7 @@ internal fun AutomationEditorScreen(
                 val isCurrentMinute = chosenTime.timeInMillis >= currentMinute.timeInMillis &&
                     chosenTime.timeInMillis < currentMinute.timeInMillis + 60_000L
                 validation = when {
+                    isWeather && city.trim().isBlank() -> "Enter a city for the weather report."
                     isHydration && cleanNote.isBlank() -> "Please set quantity."
                     !hasTime -> "Please select a time."
                     isCurrentMinute -> "Choose a time in the next minute or later."
@@ -335,9 +351,9 @@ internal fun AutomationEditorScreen(
                 if (validation == null) {
                     pendingSave = AutomationItem(
                         id = item?.id ?: UUID.randomUUID().toString(),
-                        type = "REMINDER",
-                        title = if (isHydration) cleanNote else cleanTitle,
-                        city = "",
+                        type = if (isWeather) "WEATHER" else "REMINDER",
+                        title = if (isWeather) "Weather Report" else if (isHydration) cleanNote else cleanTitle,
+                        city = if (isWeather) city.trim() else "",
                         hour = hour,
                         minute = minute,
                         language = item?.language ?: "en",
