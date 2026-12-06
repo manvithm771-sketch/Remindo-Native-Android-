@@ -217,7 +217,18 @@ fun RemindoNavHost(
             val automationViewModel: AutomationViewModel = viewModel(factory = automationFactory)
             WeatherEventEffect(weatherViewModel)
             AutomationEventEffect(automationViewModel)
-            WeatherScreen(weatherViewModel, automationViewModel)
+            WeatherScreen(
+                viewModel = weatherViewModel,
+                automationViewModel = automationViewModel,
+                onAddWeatherReport = {
+                    navController.navigate(RemindoDestination.AutomationEditor.route + "?category=weather")
+                },
+                onEditWeatherReport = { item ->
+                    navController.navigate(
+                        RemindoDestination.AutomationEditor.route + "?category=weather&id=" + Uri.encode(item.id)
+                    )
+                }
+            )
         }
 
         composable(RemindoDestination.Automation.route) {
