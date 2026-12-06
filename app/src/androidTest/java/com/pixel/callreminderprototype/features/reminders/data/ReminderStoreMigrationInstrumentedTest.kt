@@ -36,9 +36,9 @@ class ReminderStoreMigrationInstrumentedTest {
         assertEquals("Read chemistry", migrated.title)
         assertEquals("Daily", migrated.repeat)
         assertEquals("Chapter 4", migrated.description)
-        assertEquals(1796550000000L, migrated.completedOccurrenceAt)
+        assertEquals(1796550000000L, migrated.completedOccurrenceAt ?: -1L)
         assertTrue(migrated.hiddenFromHome)
-        assertEquals(1796540000000L, migrated.startAt)
+        assertEquals(1796540000000L, migrated.startAt ?: -1L)
         assertTrue(DurableJsonStore.exists(context, "reminders"))
 
         legacy.edit().putString("items", """[{"id":"changed-legacy","title":"Must not replace"}]""").commit()
