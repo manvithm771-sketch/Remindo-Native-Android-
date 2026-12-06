@@ -202,6 +202,7 @@ internal fun AutomationCategoryScreen(
 internal fun AutomationEditorScreen(
     category: String,
     item: AutomationItem?,
+    defaultCity: String = "",
     onBack: () -> Unit,
     onSave: (AutomationItem) -> Unit,
     onDelete: (String) -> Unit
@@ -209,7 +210,7 @@ internal fun AutomationEditorScreen(
     val isTablets = category == "tablets"
     val isHydration = category == "hydration"
     val isWeather = category == "weather"
-    var city by remember(item?.id, category) { mutableStateOf(item?.city.orEmpty()) }
+    var city by remember(item?.id, category, defaultCity) { mutableStateOf(item?.city?.takeIf { it.isNotBlank() } ?: defaultCity) }
     var title by remember(item?.id, category) { mutableStateOf(item?.title.orEmpty()) }
     var note by remember(item?.id, category) {
         mutableStateOf(if (isHydration) item?.subtitle?.takeIf { it.isNotBlank() } ?: item?.title.orEmpty() else item?.subtitle.orEmpty())
@@ -343,16 +344,16 @@ internal fun AutomationEditorScreen(
                     isHydration && cleanNote.isBlank() -> "Please set quantity."
                     !hasTime -> "Please select a time."
                     isCurrentMinute -> "Choose a time in the next minute or later."
-                    !isHydration && cleanTitle.isBlank() -> if (isTablets) "Enter tablet name." else "Enter reminder name."
+                    !isHydration && !isWeather && cleanTitle.isBlank() -> if (isTablets) "Enter tablet name." else "Enter reminder name."
                     isTablets && mealOptions.isNotEmpty() && mealTiming !in mealOptions -> "Select the available before or after meal timing."
-                    !isTablets && !isHydration && cleanNote.isBlank() -> "Enter what you want to be reminded about."
+                    !isTablets && !isHydration && !isWeather && cleanNote.isBlank() -> "Enter what you want to be reminded about."
                     else -> null
                 }
                 if (validation == null) {
                     pendingSave = AutomationItem(
                         id = item?.id ?: UUID.randomUUID().toString(),
                         type = if (isWeather) "WEATHER" else "REMINDER",
-                        title = if (isWeather) "Weather Report" else if (isHydration) cleanNote else cleanTitle,
+                        title = if (isWeather) "Weather - ${city.trim()}" else if (isHydration) cleanNote else cleanTitle,
                         city = if (isWeather) city.trim() else "",
                         hour = hour,
                         minute = minute,
@@ -377,7 +378,7 @@ internal fun AutomationEditorScreen(
 
         if (item != null) {
             SwipeActionButton(
-                label = "Delete Reminder",
+                label = if (isWeather) "Delete Weather Report" else "Delete Reminder",
                 activeLabel = "Deleting...",
                 doneLabel = "Deleted",
                 trackColor = Color(0xFFDC2626),
