@@ -100,3 +100,38 @@ The bridge method inventory is complete, but deletion requires an additional cal
 - No local storage/schema migration.
 - No alarm, notification, permission, Telecom or TTS identity change.
 - No merge to destination `main`; the original RemindoX repository remains read-only.
+
+
+## React/TypeScript caller audit
+
+A recursive source-tree review covered the React/TypeScript files under `src/` on this phase branch. The bridge declaration is centralized in `src/app/services/storage.ts`; feature code calls through the storage, permission and speech adapters rather than scattering direct Android calls.
+
+Confirmed caller relationships:
+
+| Capability | React/TypeScript caller evidence | Migration implication |
+|---|---|---|
+| Reminder / To-do / Automation / Weather settings reads and writes | `src/app/services/storage.ts`; `App.tsx` consumes these stores and `useCallScheduler.ts` owns browser-only fallback scheduling | Native repository/ViewModel replacements exist, but React continues to use bridge-backed storage in Android builds until the React screens are no longer shipped |
+| Profile read/write | `UserAccountStore` in `src/app/services/storage.ts`; `App.tsx` and `OnboardingAccountView.tsx` use the account store | Native Profile/Account Setup exists; keep bridge migration compatibility while React onboarding remains in the bundle |
+| Permission status/actions | `RequiredPermissionsStore` in `src/app/services/storage.ts`; `PermissionsOnboardingView.tsx` invokes the permission store | Native onboarding replacement exists; the React event/status contract is still live |
+| City lookup | `OnboardingAccountView.tsx` calls `requestCityLocation()` | Native Account Setup has its own host callback path; React requires the legacy bridge adapter until its onboarding flow is retired |
+| Status-bar colour | `App.tsx` calls `setStatusBarBackground()` when the active React screen changes | This is an active React dependency. Native host must own equivalent per-destination system-bar styling before WebView removal |
+| Incoming reminder call | `App.tsx` calls `requestIncomingCall()`; `useCallScheduler.ts` is the React scheduling hook but returns early when the native bridge is present | Native Telecom/alarm delivery exists; retain the bridge entry point until the React call-scheduler caller is removed |
+| Speech playback / cancellation | `src/features/reminders/services/speech.ts` calls `speakText()` and `stopSpeech()`; `IncomingCallOverlay.tsx` consumes the speech helpers | Active React dependency. Keep both bridge methods until the React overlay and its speech lifecycle are retired or replaced |
+| Weather test call | `testWeatherCall()` is declared in the TypeScript bridge interface, but no direct call site was found in the inspected `src/` TypeScript/TSX files | Strong retirement candidate. Recheck for indirect/dynamic invocation and confirm it is not a required diagnostic workflow before removing |
+| Install identity | `InstallIdentityStore` in `src/app/services/storage.ts` calls `getInstallIdentity()` | Native `InstallIdentity` and shared host initialization are the same source of truth; remove the bridge read only when React storage adapter is retired |
+| Calling-account enabled status | Declared in the bridge interface and used through the required-permission status adapter | Native onboarding status is the replacement; keep the bridge response for React onboarding |
+
+### Audit boundary
+
+- The inspected `src/` tree includes the app root, storage adapter, call scheduler, onboarding screens, reminder screens/speech service, To-do screens, automation screens, weather screens and shared components.
+- No direct TypeScript call to `testWeatherCall()` was found; the method remains declared in the bridge type.
+- The audit does not infer that a method is safe to delete merely because its direct caller is indirect through a store.
+- Bundled `app/src/main/assets/www/assets/*.js` files are generated Vite output and were not treated as independent source-of-truth call sites. The source files under `src/` are the editable frontend contract.
+- This audit confirms callers; it does not constitute device-level parity acceptance.
+
+### Updated retirement classification
+
+- **Keep while React is bundled:** `setStatusBarBackground`, permission methods/status, `requestCityLocation`, `requestIncomingCall`, `speakText`, `stopSpeech`, and the storage/profile bridge methods used by the React stores.
+- **Retire only with the React host:** bridge methods whose native replacements are complete but whose React callers remain, including reminder, To-do, automation, weather settings, profile and install-identity adapters.
+- **Candidate for independent retirement:** `testWeatherCall`, subject to confirmation that no diagnostic or product workflow relies on it.
+- **Native host work still required:** move screen-specific system-bar styling into a Compose destination/window-chrome contract. This is an active React dependency and is not yet a completed native parity item.
