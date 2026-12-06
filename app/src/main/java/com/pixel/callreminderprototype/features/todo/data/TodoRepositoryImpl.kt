@@ -19,6 +19,14 @@ class TodoRepositoryImpl(context: Context) : TodoRepository {
         TodoStore.all(appContext).toList()
     }
 
+    override suspend fun replaceAll(items: List<TodoItem>) {
+        withContext(Dispatchers.IO) {
+            val normalized = items.filter { it.id.isNotBlank() && it.title.isNotBlank() }
+                .map { it.copy(id = it.id.trim(), title = it.title.trim()) }
+            TodoStore.saveAll(appContext, normalized)
+        }
+    }
+
     override suspend fun add(title: String, dueAt: Long?) {
         withContext(Dispatchers.IO) {
             TodoStore.add(appContext, title, dueAt)
