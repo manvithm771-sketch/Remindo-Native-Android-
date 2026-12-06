@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 import java.util.concurrent.atomic.AtomicBoolean
@@ -33,13 +34,15 @@ internal object WheelTickPlayer {
 
             for (frame in 0 until frameCount) {
                 val time = frame.toDouble() / SAMPLE_RATE
-                val progress = time / DURATION_SECONDS
+                val progress = (time / 0.016).coerceIn(0.0, 1.0)
                 val tickPhase = 2.0 * PI * (
                     startFrequency * time +
                         0.5 * (endFrequency - startFrequency) * time * progress
                     )
                 val bodyFrequency = 240.0 + (110.0 - 240.0) * progress
                 val bodyPhase = 2.0 * PI * bodyFrequency * time
+                val tickUnit = (tickPhase / (2.0 * PI)) % 1.0
+                val tickTriangle = 4.0 * abs(tickUnit - 0.5) - 1.0
                 val tickEnvelope = if (time < 0.002) {
                     amplitude * (time / 0.002)
                 } else {
@@ -47,7 +50,7 @@ internal object WheelTickPlayer {
                 }
                 val bodyEnvelope = bodyAmplitude * exp(-time * 260.0)
                 val sample = (
-                    sin(tickPhase) * tickEnvelope +
+                    tickTriangle * tickEnvelope +
                         sin(bodyPhase) * bodyEnvelope
                     ).coerceIn(-1.0, 1.0)
                 val pcmValue = (sample * Short.MAX_VALUE).toInt().toShort()
