@@ -29,7 +29,7 @@ class WeatherReportPolicyTest {
             WeatherReportPolicy.buildHourlySummary(listOf(2, 61, 95, 0, 0, 0, 95), 18)
         )
         assertEquals(
-            "Clear skies expected. Low 20C.",
+            "Partly cloudy skies. Low 20C.",
             WeatherReportPolicy.buildHourlySummary(listOf(0, 1, 2, 0, 0, 0, 95), 20)
         )
     }
