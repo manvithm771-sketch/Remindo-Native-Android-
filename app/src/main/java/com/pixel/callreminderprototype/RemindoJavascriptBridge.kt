@@ -185,8 +185,17 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         fun stopSpeech() = activity.webSpeechCoordinator.stop()
 
         @JavascriptInterface
-        fun requestIncomingCall(title: String, spokenMessage: String): Boolean =
-            activity.requestReminderCall(title, spokenMessage)
+        fun requestIncomingCall(
+            title: String,
+            spokenMessage: String,
+            reminderId: String,
+            occurrenceTimeMillis: Long
+        ): Boolean = activity.requestReminderCall(
+            title,
+            spokenMessage,
+            reminderId,
+            occurrenceTimeMillis
+        )
 
         @JavascriptInterface
         fun testWeatherCall(city: String): Boolean {
