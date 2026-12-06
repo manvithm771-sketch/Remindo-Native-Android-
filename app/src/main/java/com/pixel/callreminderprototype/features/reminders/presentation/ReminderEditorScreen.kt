@@ -112,6 +112,8 @@ internal fun ReminderEditorScreen(
                 minute = minute,
                 isEmpty = !hasTime,
                 modifier = Modifier.weight(1f),
+                selectedDateMillis = dateMillis,
+                allowPastTime = false,
                 onChange = { selectedHour, selectedMinute ->
                     hour = selectedHour
                     minute = selectedMinute
