@@ -2,6 +2,7 @@ package com.pixel.callreminderprototype.platform.alarm
 
 import com.pixel.callreminderprototype.ReminderAlarmReceiver
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
+import com.pixel.callreminderprototype.features.reminders.domain.ReminderOccurrencePolicy
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -16,16 +17,15 @@ import java.util.Calendar
 object ReminderAlarmScheduler {
     fun schedule(context: Context, item: ReminderItem) {
         val alarm = context.getSystemService(AlarmManager::class.java) ?: return
-        val calendar = Calendar.getInstance().apply { timeInMillis = item.timeMillis }
         val now = System.currentTimeMillis()
-        while (calendar.timeInMillis <= now) {
-            when (item.repeat) {
-                "Daily" -> calendar.add(Calendar.DAY_OF_YEAR, 1)
-                "Weekly" -> calendar.add(Calendar.WEEK_OF_YEAR, 1)
-                else -> return
-            }
-        }
-        val occurrenceTimeMillis = calendar.timeInMillis
+        val occurrenceTimeMillis = ReminderOccurrencePolicy.advanceOccurrence(
+            timeMillis = item.timeMillis,
+            repeat = item.repeat,
+            nowMillis = now
+        )
+        // A one-time reminder that is already due must not be rescheduled.
+        if (occurrenceTimeMillis <= now) return
+        val calendar = Calendar.getInstance().apply { timeInMillis = occurrenceTimeMillis }
         val intent = Intent(context, ReminderAlarmReceiver::class.java).apply {
             action = "com.pixel.callreminderprototype.REMINDER_${item.id}"
             putExtra("id", item.id)
