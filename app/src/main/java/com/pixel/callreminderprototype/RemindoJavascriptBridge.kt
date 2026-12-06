@@ -80,7 +80,6 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         fun getReminders(): String = ReminderJsonCodec.encodeArray(ReminderStore.all(activity))
 
         @JavascriptInterface
-        @JavascriptInterface
         fun replaceReminders(raw: String): String {
             return try {
                 val old = ReminderStore.all(activity)
@@ -96,10 +95,8 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        @JavascriptInterface
         fun getTodos(): String = TodoJsonCodec.encodeArray(TodoStore.all(activity))
 
-        @JavascriptInterface
         @JavascriptInterface
         fun replaceTodos(raw: String): String {
             return try {
@@ -114,10 +111,8 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        @JavascriptInterface
         fun getAutomations(): String = AutomationJsonCodec.encodeArray(AutomationStore.all(activity))
 
-        @JavascriptInterface
         @JavascriptInterface
         fun replaceAutomations(raw: String): String {
             return try {
@@ -133,7 +128,6 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
             }
         }
 
-        @JavascriptInterface
         @JavascriptInterface
         fun getWeatherSettings(): String = WeatherSettingsStore.read(activity).toJson().toString()
 
