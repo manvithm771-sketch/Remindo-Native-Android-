@@ -15,6 +15,7 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         versionCode = 1
         versionName = "0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     compileOptions {
@@ -66,6 +67,11 @@ dependencies {
 
     // Local JVM regression tests for pure feature and speech policies.
     testImplementation("junit:junit:4.13.2")
+
+    // Android instrumentation tests for durable storage and legacy migration contracts.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
