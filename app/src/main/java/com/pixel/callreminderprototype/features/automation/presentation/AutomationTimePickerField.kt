@@ -45,27 +45,29 @@ private val TimeWheelHours = (1..12).map(Int::toString)
 private val TimeWheelMinutes = (0..59).map { it.toString().padStart(2, '0') }
 private val TimeWheelPeriods = listOf("AM", "PM")
 
-private data class TimeWheelParts(
+internal data class TimeWheelParts(
     val hourIndex: Int,
     val minuteIndex: Int,
     val periodIndex: Int
 )
 
-private fun toTimeWheelParts(hour24: Int, minute: Int): TimeWheelParts {
-    val safeHour = ((hour24 % 24) + 24) % 24
-    val hour12 = if (safeHour % 12 == 0) 12 else safeHour % 12
-    return TimeWheelParts(
-        hourIndex = hour12 - 1,
-        minuteIndex = minute.coerceIn(0, 59),
-        periodIndex = if (safeHour >= 12) 1 else 0
-    )
-}
+internal object AutomationTimeWheel {
+    fun toParts(hour24: Int, minute: Int): TimeWheelParts {
+        val safeHour = ((hour24 % 24) + 24) % 24
+        val hour12 = if (safeHour % 12 == 0) 12 else safeHour % 12
+        return TimeWheelParts(
+            hourIndex = hour12 - 1,
+            minuteIndex = minute.coerceIn(0, 59),
+            periodIndex = if (safeHour >= 12) 1 else 0
+        )
+    }
 
-private fun fromTimeWheelParts(hourIndex: Int, minuteIndex: Int, periodIndex: Int): Pair<Int, Int> {
-    val hour12 = TimeWheelHours.getOrNull(hourIndex)?.toIntOrNull() ?: 8
-    val minute = minuteIndex.coerceIn(0, 59)
-    val hour24 = (hour12 % 12) + if (periodIndex == 1) 12 else 0
-    return hour24 to minute
+    fun fromParts(hourIndex: Int, minuteIndex: Int, periodIndex: Int): Pair<Int, Int> {
+        val hour12 = TimeWheelHours.getOrNull(hourIndex)?.toIntOrNull() ?: 8
+        val minute = minuteIndex.coerceIn(0, 59)
+        val hour24 = (hour12 % 12) + if (periodIndex == 1) 12 else 0
+        return hour24 to minute
+    }
 }
 
 /** Native three-column 12-hour wheel port of the React TimePickerField. */
@@ -77,7 +79,7 @@ internal fun AutomationTimePickerField(
     onChange: (Int, Int) -> Unit
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
-    var selectedHour by remember(hour24, minute) { mutableIntStateOf(toTimeWheelParts(hour24, minute).hourIndex) }
+    var selectedHour by remember(hour24, minute) { mutableIntStateOf(AutomationTimeWheel.toParts(hour24, minute).hourIndex) }
     var selectedMinute by remember(hour24, minute) { mutableIntStateOf(toTimeWheelParts(hour24, minute).minuteIndex) }
     var selectedPeriod by remember(hour24, minute) { mutableIntStateOf(toTimeWheelParts(hour24, minute).periodIndex) }
 
@@ -156,7 +158,7 @@ internal fun AutomationTimePickerField(
                     ) { Text("Cancel") }
                     Button(
                         onClick = {
-                            val (hour, minuteValue) = fromTimeWheelParts(selectedHour, selectedMinute, selectedPeriod)
+                            val (hour, minuteValue) = AutomationTimeWheel.fromParts(selectedHour, selectedMinute, selectedPeriod)
                             onChange(hour, minuteValue)
                             dialogOpen = false
                         },
