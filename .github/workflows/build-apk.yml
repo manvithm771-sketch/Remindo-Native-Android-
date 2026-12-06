@@ -78,7 +78,7 @@ jobs:
   build:
     name: Build debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
 
     steps:
       - name: Checkout source
@@ -163,7 +163,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # The release variant is built on the 3.9.6 readiness and 3.9.8 final-validation branches.
+      # The release variant is built on the 3.9.6, 3.9.8 and final 3.9.10 validation branches.
       # This is an unsigned verification build, not a Play Store release.
       - name: Build unsigned release variant for readiness verification
         if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
@@ -174,7 +174,7 @@ jobs:
         run: python3 scripts/verify_release_host_manifest.py
 
       - name: Upload unsigned release verification APK
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation'
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-release-unsigned-verification
