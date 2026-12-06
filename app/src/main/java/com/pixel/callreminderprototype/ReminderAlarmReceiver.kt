@@ -14,10 +14,16 @@ import android.util.Log
 
 class ReminderAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            ReminderStore.scheduleAll(context)
-            return
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                ReminderStore.scheduleAll(context)
+                return
+            }
         }
+
         val id = intent.getStringExtra("id") ?: return
         val title = intent.getStringExtra("title") ?: "Reminder"
         val language = "en"
