@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,7 +28,9 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import kotlinx.coroutines.launch
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoCard
+import com.pixel.callreminderprototype.core.session.AppSessionCoordinator
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationCategoryScreen
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationEditorScreen
@@ -54,6 +57,8 @@ import com.pixel.callreminderprototype.features.weather.presentation.WeatherFeat
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherScreen
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModel
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
+import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
+import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.presentation.AccountSetupScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
@@ -73,6 +78,13 @@ fun RemindoNavHost(
     startDestination: String = RemindoDestination.OnboardingGate.route
 ) {
     val context = LocalContext.current
+    val sessionScope = rememberCoroutineScope()
+    val appSessionCoordinator = remember(context) {
+        AppSessionCoordinator(
+            profileRepository = ProfileRepositoryImpl(context.applicationContext),
+            weatherRepository = WeatherRepositoryImpl(context.applicationContext)
+        )
+    }
     val todoFactory = remember(context) { TodoViewModelFactory(context.applicationContext) }
     val reminderFactory = remember(context) { ReminderViewModelFactory(context.applicationContext) }
     val automationFactory = remember(context) { AutomationViewModelFactory(context.applicationContext) }
@@ -84,6 +96,21 @@ fun RemindoNavHost(
         startDestination = startDestination,
         modifier = modifier
     ) {
+        // The legacy App.tsx home screen is the reminder home destination.
+        // Keep the explicit home route instead of falling through to a placeholder.
+        composable(RemindoDestination.Home.route) {
+            val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
+            ReminderEventEffect(reminderViewModel)
+            ReminderHomeScreen(
+                viewModel = reminderViewModel,
+                onAdd = { navController.navigate(RemindoDestination.ReminderEditor.route) },
+                onCalendar = { navController.navigate(RemindoDestination.ReminderCalendar.route) },
+                onEdit = { item ->
+                    navController.navigate(RemindoDestination.ReminderDetail.route + "?id=" + Uri.encode(item.id))
+                }
+            )
+        }
+
         composable(RemindoDestination.Reminders.route) {
             val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
             ReminderEventEffect(reminderViewModel)
@@ -402,9 +429,16 @@ fun RemindoNavHost(
                 isEditing = isEditing,
                 onBack = { navController.popBackStack() },
                 onSaved = {
-                    navController.navigate(RemindoDestination.OnboardingPermissions.route) {
-                        popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
-                        launchSingleTop = true
+                    sessionScope.launch {
+                        try {
+                            appSessionCoordinator.synchronizeWeatherCityFromProfile()
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Account saved, but the weather city could not be synchronized.", Toast.LENGTH_LONG).show()
+                        }
+                        navController.navigate(RemindoDestination.OnboardingPermissions.route) {
+                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 },
                 showCancel = false
@@ -431,7 +465,16 @@ fun RemindoNavHost(
                 viewModel = profileViewModel,
                 isEditing = isEditing,
                 onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() }
+                onSaved = {
+                    sessionScope.launch {
+                        try {
+                            appSessionCoordinator.synchronizeWeatherCityFromProfile()
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Account saved, but the weather city could not be synchronized.", Toast.LENGTH_LONG).show()
+                        }
+                        navController.popBackStack()
+                    }
+                }
             )
         }
 
@@ -491,7 +534,8 @@ fun RemindoNavHost(
 
         RemindoDestination.all
             .filterNot {
-                it == RemindoDestination.Reminders ||
+                it == RemindoDestination.Home ||
+                    it == RemindoDestination.Reminders ||
                     it == RemindoDestination.ReminderEditor ||
                     it == RemindoDestination.ReminderCalendar ||
                     it == RemindoDestination.Todo ||
