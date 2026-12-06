@@ -8,7 +8,7 @@
 - [ ] 3.9.3: establish notification/deep-link, permission and location routing parity.
 - [x] 3.9.4: inventory all 23 JavaScript bridge methods and map each to its current native owner, temporary retention requirement or retirement-candidate decision.
 - [x] 3.9.4: document data ownership, compatibility invariants and non-bridge WebView host contracts.
-- [ ] 3.9.4 React/TypeScript call-site audit and explicit owner acceptance of retirement candidates.
+- [x] 3.9.4 React/TypeScript call-site audit completed; retirement-candidate owner acceptance remains pending.
 - [ ] 3.9.5: implement the production Compose host behind a reversible test entry; retain MainActivity/WebView as production launcher.
 - [ ] 3.9.6: validate release manifest and build-pipeline readiness while preserving rollback.
 - [ ] 3.9.7: prepare a separate production launcher cutover proposal; requires explicit owner approval.
