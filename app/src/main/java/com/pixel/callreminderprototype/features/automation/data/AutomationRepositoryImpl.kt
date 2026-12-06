@@ -20,6 +20,18 @@ class AutomationRepositoryImpl(context: Context) : AutomationRepository {
         AutomationStore.all(appContext).toList()
     }
 
+    /** Reconciles the full collection while preserving store-owned alarm side effects. */
+    override suspend fun replaceAll(items: List<AutomationItem>) {
+        withContext(Dispatchers.IO) {
+            val previous = AutomationStore.all(appContext)
+            val nextIds = items.mapTo(mutableSetOf()) { it.id }
+            previous.forEach { existing ->
+                if (existing.id !in nextIds) AutomationStore.delete(appContext, existing.id)
+            }
+            items.forEach { item -> AutomationStore.save(appContext, item) }
+        }
+    }
+
     override suspend fun save(item: AutomationItem) {
         withContext(Dispatchers.IO) {
             AutomationStore.save(appContext, item)
