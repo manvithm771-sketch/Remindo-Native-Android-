@@ -9,6 +9,7 @@ sealed class RemindoDestination(
 ) {
     data object Home : RemindoDestination("home", "Remindo", "Home", "H")
     data object Reminders : RemindoDestination("reminders", "Reminders", "Reminders", "R")
+    data object ReminderDetail : RemindoDestination("reminders/detail", "Reminder details", "", "")
     data object ReminderEditor : RemindoDestination("reminders/editor", "Add Reminder", "", "")
     data object ReminderCalendar : RemindoDestination("reminders/calendar", "Reminders Calendar", "", "")
     data object Todo : RemindoDestination("todo", "To-do List", "To-do", "T")
@@ -34,7 +35,7 @@ sealed class RemindoDestination(
         )
 
         val all: List<RemindoDestination> = listOf(
-            Home, Reminders, ReminderEditor, ReminderCalendar, Todo, TodoEditor, TodoCalendar, TodoProgress,
+            Home, Reminders, ReminderDetail, ReminderEditor, ReminderCalendar, Todo, TodoEditor, TodoCalendar, TodoProgress,
             Automation, AutomationEditor, Weather, Tablets, AutoReminder, Hydration, Profile, AccountSetup, OnboardingGate, OnboardingAccountSetup, OnboardingPermissions
         )
 

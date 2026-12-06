@@ -29,6 +29,8 @@ on:
       - phase-3.9.8-final-native-integration-validation
       - phase-3.9.9-native-regression-test-foundation
       - phase-3.9.10-final-integration-acceptance
+      - 'phase-4-*'
+      - 'phase-4.*'
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
@@ -51,6 +53,8 @@ on:
   pull_request:
     branches:
       - main
+      - 'phase-4-*'
+      - 'phase-4.*'
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
@@ -126,12 +130,12 @@ jobs:
         run: python3 scripts/verify_native_integration_contracts.py
 
       - name: Run Android debug unit tests
-        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
       - name: Run Android instrumentation tests on API 35 emulator
         id: instrumentation
-        if: github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         continue-on-error: true
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -142,11 +146,30 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save
-          script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
+          emulator-boot-timeout: 900000
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save
+          script: |
+            set -euo pipefail
+            adb start-server
+            adb reconnect offline || true
+            adb -s emulator-5554 wait-for-device
+            for attempt in $(seq 1 90); do
+              booted="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              if [ "$booted" = "1" ]; then
+                break
+              fi
+              sleep 2
+            done
+            booted="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            if [ "$booted" != "1" ]; then
+              echo "API 35 emulator did not reach sys.boot_completed=1"
+              adb devices -l
+              exit 1
+            fi
+            ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
 
       - name: Upload Android instrumentation test reports
-        if: always() && github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-instrumentation-reports
@@ -187,7 +210,7 @@ jobs:
           retention-days: 14
 
       - name: Enforce instrumentation test result after build evidence is collected
-        if: always() && github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
         env:
           INSTRUMENTATION_OUTCOME: ${{ steps.instrumentation.outcome }}
         run: |

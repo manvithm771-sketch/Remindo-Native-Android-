@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,7 +28,9 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import kotlinx.coroutines.launch
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoCard
+import com.pixel.callreminderprototype.core.session.AppSessionCoordinator
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationCategoryScreen
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationEditorScreen
@@ -36,6 +40,7 @@ import com.pixel.callreminderprototype.features.automation.presentation.Automati
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderCalendarScreen
+import com.pixel.callreminderprototype.features.reminders.presentation.ReminderDetailScreen
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderEditorScreen
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderFeatureEvent
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderHomeScreen
@@ -52,6 +57,8 @@ import com.pixel.callreminderprototype.features.weather.presentation.WeatherFeat
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherScreen
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModel
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
+import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
+import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.presentation.AccountSetupScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
@@ -71,6 +78,13 @@ fun RemindoNavHost(
     startDestination: String = RemindoDestination.OnboardingGate.route
 ) {
     val context = LocalContext.current
+    val sessionScope = rememberCoroutineScope()
+    val appSessionCoordinator = remember(context) {
+        AppSessionCoordinator(
+            profileRepository = ProfileRepositoryImpl(context.applicationContext),
+            weatherRepository = WeatherRepositoryImpl(context.applicationContext)
+        )
+    }
     val todoFactory = remember(context) { TodoViewModelFactory(context.applicationContext) }
     val reminderFactory = remember(context) { ReminderViewModelFactory(context.applicationContext) }
     val automationFactory = remember(context) { AutomationViewModelFactory(context.applicationContext) }
@@ -82,6 +96,21 @@ fun RemindoNavHost(
         startDestination = startDestination,
         modifier = modifier
     ) {
+        // The legacy App.tsx home screen is the reminder home destination.
+        // Keep the explicit home route instead of falling through to a placeholder.
+        composable(RemindoDestination.Home.route) {
+            val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
+            ReminderEventEffect(reminderViewModel)
+            ReminderHomeScreen(
+                viewModel = reminderViewModel,
+                onAdd = { navController.navigate(RemindoDestination.ReminderEditor.route) },
+                onCalendar = { navController.navigate(RemindoDestination.ReminderCalendar.route) },
+                onEdit = { item ->
+                    navController.navigate(RemindoDestination.ReminderDetail.route + "?id=" + Uri.encode(item.id))
+                }
+            )
+        }
+
         composable(RemindoDestination.Reminders.route) {
             val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
             ReminderEventEffect(reminderViewModel)
@@ -89,8 +118,50 @@ fun RemindoNavHost(
                 viewModel = reminderViewModel,
                 onAdd = { navController.navigate(RemindoDestination.ReminderEditor.route) },
                 onCalendar = { navController.navigate(RemindoDestination.ReminderCalendar.route) },
-                onEdit = { item -> navController.navigate(RemindoDestination.ReminderEditor.route + "?id=" + item.id) }
+                onEdit = { item -> navController.navigate(RemindoDestination.ReminderDetail.route + "?id=" + item.id) }
             )
+        }
+
+        composable(
+            route = RemindoDestination.ReminderDetail.route + "?id={id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType })
+        ) { entry ->
+            val parentEntry = remember(navController) {
+                navController.getBackStackEntry(RemindoDestination.Reminders.route)
+            }
+            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = reminderFactory)
+            ReminderEventEffect(reminderViewModel)
+            val reminderState by reminderViewModel.uiState.collectAsStateWithLifecycle()
+            val id = entry.arguments?.getString("id")
+            val reminders = (reminderState.reminders as? RemindoUiState.Success)?.data
+            val selected = reminders?.firstOrNull { it.id == id }
+            when {
+                selected != null -> ReminderDetailScreen(
+                    item = selected,
+                    index = reminders?.indexOf(selected) ?: 0,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { item ->
+                        navController.navigate(RemindoDestination.ReminderEditor.route + "?id=" + item.id)
+                    },
+                    onDelete = { reminderId ->
+                        reminderViewModel.delete(reminderId)
+                        navController.popBackStack()
+                    }
+                )
+                reminderState.reminders is RemindoUiState.Loading -> {
+                    Text("Loading reminder details…")
+                }
+                else -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("This reminder is no longer available.", style = MaterialTheme.typography.bodyLarge)
+                        TextButton(onClick = { navController.popBackStack() }) { Text("Back") }
+                    }
+                }
+            }
         }
 
         composable(
@@ -170,8 +241,21 @@ fun RemindoNavHost(
 
         composable(RemindoDestination.Weather.route) {
             val weatherViewModel: WeatherViewModel = viewModel(factory = weatherFactory)
+            val automationViewModel: AutomationViewModel = viewModel(factory = automationFactory)
             WeatherEventEffect(weatherViewModel)
-            WeatherScreen(weatherViewModel)
+            AutomationEventEffect(automationViewModel)
+            WeatherScreen(
+                viewModel = weatherViewModel,
+                automationViewModel = automationViewModel,
+                onAddWeatherReport = {
+                    navController.navigate(RemindoDestination.AutomationEditor.route + "?category=weather&city=" + Uri.encode((weatherViewModel.uiState.value.settings as? RemindoUiState.Success)?.data?.city.orEmpty()))
+                },
+                onEditWeatherReport = { item ->
+                    navController.navigate(
+                        RemindoDestination.AutomationEditor.route + "?category=weather&id=" + Uri.encode(item.id)
+                    )
+                }
+            )
         }
 
         composable(RemindoDestination.Automation.route) {
@@ -239,21 +323,29 @@ fun RemindoNavHost(
         }
 
         composable(
-            route = RemindoDestination.AutomationEditor.route + "?category={category}&id={id}",
+            route = RemindoDestination.AutomationEditor.route + "?category={category}&id={id}&city={city}",
             arguments = listOf(
                 navArgument("category") { type = NavType.StringType; defaultValue = "auto" },
-                navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }
+                navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("city") { type = NavType.StringType; defaultValue = "" }
             )
         ) { entry ->
-            val parentEntry = remember(navController) {
-                navController.getBackStackEntry(RemindoDestination.Automation.route)
+            val category = entry.arguments?.getString("category") ?: "auto"
+            val parentEntry = remember(navController, category) {
+                navController.getBackStackEntry(
+                    if (category == "weather") RemindoDestination.Weather.route else RemindoDestination.Automation.route
+                )
             }
             val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = automationFactory)
             AutomationEventEffect(automationViewModel)
             val state by automationViewModel.uiState.collectAsStateWithLifecycle()
-            val category = entry.arguments?.getString("category") ?: "auto"
             val id = entry.arguments?.getString("id")
-            val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { it.id == id && it.category == category }
+            val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { candidate ->
+                candidate.id == id && (
+                    if (category == "weather") candidate.type == "WEATHER"
+                    else candidate.type == "REMINDER" && candidate.category == category
+                )
+            }
             when {
                 id != null && state.automations !is RemindoUiState.Success -> {
                     Text("Loading automation…", modifier = Modifier.padding(24.dp))
@@ -270,6 +362,7 @@ fun RemindoNavHost(
                 else -> AutomationEditorScreen(
                     category = category,
                     item = selected,
+                    defaultCity = entry.arguments?.getString("city").orEmpty(),
                     onBack = { navController.popBackStack() },
                     onSave = { item ->
                         automationViewModel.save(item)
@@ -336,9 +429,16 @@ fun RemindoNavHost(
                 isEditing = isEditing,
                 onBack = { navController.popBackStack() },
                 onSaved = {
-                    navController.navigate(RemindoDestination.OnboardingPermissions.route) {
-                        popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
-                        launchSingleTop = true
+                    sessionScope.launch {
+                        try {
+                            appSessionCoordinator.synchronizeWeatherCityFromProfile()
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Account saved, but the weather city could not be synchronized.", Toast.LENGTH_LONG).show()
+                        }
+                        navController.navigate(RemindoDestination.OnboardingPermissions.route) {
+                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 },
                 showCancel = false
@@ -365,7 +465,16 @@ fun RemindoNavHost(
                 viewModel = profileViewModel,
                 isEditing = isEditing,
                 onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() }
+                onSaved = {
+                    sessionScope.launch {
+                        try {
+                            appSessionCoordinator.synchronizeWeatherCityFromProfile()
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Account saved, but the weather city could not be synchronized.", Toast.LENGTH_LONG).show()
+                        }
+                        navController.popBackStack()
+                    }
+                }
             )
         }
 
@@ -425,7 +534,8 @@ fun RemindoNavHost(
 
         RemindoDestination.all
             .filterNot {
-                it == RemindoDestination.Reminders ||
+                it == RemindoDestination.Home ||
+                    it == RemindoDestination.Reminders ||
                     it == RemindoDestination.ReminderEditor ||
                     it == RemindoDestination.ReminderCalendar ||
                     it == RemindoDestination.Todo ||
@@ -453,6 +563,19 @@ fun RemindoNavHost(
 @Composable
 private fun ReminderEventEffect(viewModel: ReminderViewModel) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // App.tsx refreshed reminder persistence whenever the WebView regained focus.
+    // Native Telecom can complete a reminder while this Activity is backgrounded,
+    // so refresh the repository when the Compose host returns to the foreground.
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {

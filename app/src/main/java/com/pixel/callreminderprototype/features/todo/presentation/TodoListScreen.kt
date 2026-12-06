@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixel.callreminderprototype.MotivationQuotes
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 
 private val TodoPaper = Color(0xFFFADFB6)
@@ -53,16 +54,9 @@ internal fun TodoListScreen(
     onOpenProgress: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var quoteIndex by remember { mutableIntStateOf(0) }
-    val quotes = remember {
-        listOf(
-            "Success is the sum of small efforts, repeated day in and day out." to "Robert Collier",
-            "Start where you are. Use what you have. Do what you can." to "Arthur Ashe",
-            "Action is the foundational key to all success." to "Pablo Picasso",
-            "Focus on being productive instead of busy." to "Tim Ferriss"
-        )
-    }
-    val quote = quotes[quoteIndex % quotes.size]
+    var quoteIndex by remember { mutableIntStateOf(MotivationQuotes.nextIndex(-1)) }
+    val quote = MotivationQuotes.all[quoteIndex]
+
 
     Column(
         modifier = Modifier
@@ -132,7 +126,7 @@ internal fun TodoListScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(TodoQuotePaper)
-                .clickable { quoteIndex = (quoteIndex + 1) % quotes.size }
+                .clickable { quoteIndex = MotivationQuotes.nextIndex(quoteIndex) }
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Text(

@@ -1,10 +1,8 @@
 package com.pixel.callreminderprototype.features.automation.presentation
 
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,25 +13,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixel.callreminderprototype.core.designsystem.components.NativeTimeWheelField
+import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import java.text.DateFormat
@@ -54,7 +45,6 @@ import java.util.UUID
 
 private val AutomationPaper = Color(0xFFFADFB6)
 private val AutomationInk = Color(0xFF19191D)
-private val AutomationAccent = Color(0xFFB95B1F)
 private val AutomationMint = Color(0xFFE4F1E9)
 private val AutomationGreen = Color(0xFF438568)
 
@@ -90,13 +80,6 @@ private fun tabletMealOptions(hour: Int): List<String> = when {
     else -> emptyList()
 }
 
-private val hydrationQuantities: List<String> =
-    (0 until 18).map { "${100 + it * 50} mL" } +
-        (0 until 19).map {
-            val liters = 1.0 + it * 0.5
-            "${if (liters % 1.0 == 0.0) liters.toInt().toString() else liters.toString()} L"
-        }
-
 @Composable
 internal fun AutomationOverviewScreen(
     viewModel: AutomationViewModel,
@@ -127,7 +110,7 @@ internal fun AutomationOverviewScreen(
                     Text(category.description, color = AutomationInk.copy(alpha = 0.72f), style = MaterialTheme.typography.bodyMedium)
                     val count = (state.automations as? RemindoUiState.Success)?.data
                         ?.count { it.type == "REMINDER" && it.category == category.key } ?: 0
-                    Text("$count saved", color = AutomationAccent, style = MaterialTheme.typography.labelLarge)
+                    Text("$count saved", color = AutomationGreen, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -219,13 +202,15 @@ internal fun AutomationCategoryScreen(
 internal fun AutomationEditorScreen(
     category: String,
     item: AutomationItem?,
+    defaultCity: String = "",
     onBack: () -> Unit,
     onSave: (AutomationItem) -> Unit,
     onDelete: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val isTablets = category == "tablets"
     val isHydration = category == "hydration"
+    val isWeather = category == "weather"
+    var city by remember(item?.id, category, defaultCity) { mutableStateOf(item?.city?.takeIf { it.isNotBlank() } ?: defaultCity) }
     var title by remember(item?.id, category) { mutableStateOf(item?.title.orEmpty()) }
     var note by remember(item?.id, category) {
         mutableStateOf(if (isHydration) item?.subtitle?.takeIf { it.isNotBlank() } ?: item?.title.orEmpty() else item?.subtitle.orEmpty())
@@ -235,8 +220,7 @@ internal fun AutomationEditorScreen(
     var hasTime by remember(item?.id, category) { mutableStateOf(item != null) }
     var mealTiming by remember(item?.id, category) { mutableStateOf(item?.mealTiming.orEmpty()) }
     var validation by remember(item?.id, category) { mutableStateOf<String?>(null) }
-    var quantityMenu by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var pendingSave by remember(item?.id, category) { mutableStateOf<AutomationItem?>(null) }
 
     val mealOptions = if (isTablets) tabletMealOptions(hour) else emptyList()
     val pageTitle = when {
@@ -244,6 +228,8 @@ internal fun AutomationEditorScreen(
         isTablets -> "Add Tablet Reminder"
         isHydration && item != null -> "Edit Hydration Reminder"
         isHydration -> "Add Hydration Reminder"
+        isWeather && item != null -> "Edit Weather Report"
+        isWeather -> "Add Weather Report"
         item != null -> "Edit Auto Reminder"
         else -> "Add Auto Reminder"
     }
@@ -257,7 +243,18 @@ internal fun AutomationEditorScreen(
             Text(pageTitle, color = AutomationInk, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
 
-        if (!isHydration) {
+        if (isWeather) {
+            Text("City", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = city,
+                onValueChange = { city = it; validation = null },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("Enter city (e.g. Bengaluru)") }
+            )
+        }
+
+        if (!isHydration && !isWeather) {
             Text(if (isTablets) "Tablet Name" else "Reminder Name", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = title,
@@ -268,22 +265,13 @@ internal fun AutomationEditorScreen(
             )
         }
 
-        if (!isTablets) {
+        if (!isTablets && !isWeather) {
             Text(if (isHydration) "Quantity" else "What reminds you", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             if (isHydration) {
-                Box {
-                    OutlinedButton(onClick = { quantityMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(note.ifBlank { "Tap to set quantity (100 mL – 10 L)" })
-                    }
-                    DropdownMenu(expanded = quantityMenu, onDismissRequest = { quantityMenu = false }) {
-                        hydrationQuantities.forEach { quantity ->
-                            DropdownMenuItem(
-                                text = { Text(quantity) },
-                                onClick = { note = quantity; quantityMenu = false; validation = null }
-                            )
-                        }
-                    }
-                }
+                HydrationQuantityField(
+                    value = note,
+                    onChange = { note = it; validation = null }
+                )
             } else {
                 OutlinedTextField(
                     value = note,
@@ -296,27 +284,18 @@ internal fun AutomationEditorScreen(
         }
 
         Text("Time", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-        OutlinedButton(
-            onClick = {
-                TimePickerDialog(
-                    context,
-                    { _, selectedHour, selectedMinute ->
-                        hour = selectedHour
-                        minute = selectedMinute
-                        hasTime = true
-                        if (isTablets && tabletMealOptions(selectedHour).none { it == mealTiming }) mealTiming = ""
-                        validation = null
-                    },
-                    hour,
-                    minute,
-                    false
-                ).show()
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Default.Schedule, contentDescription = null)
-            Text(if (hasTime) formatAutomationTime(hour, minute) else "Select time", modifier = Modifier.padding(start = 8.dp))
-        }
+        NativeTimeWheelField(
+            hour24 = hour,
+            minute = minute,
+            isEmpty = !hasTime,
+            onChange = { selectedHour, selectedMinute ->
+                hour = selectedHour
+                minute = selectedMinute
+                hasTime = true
+                if (isTablets && tabletMealOptions(selectedHour).none { it == mealTiming }) mealTiming = ""
+                validation = null
+            }
+        )
 
         if (isTablets && hasTime && mealOptions.isNotEmpty()) {
             Text("Meal Timing", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
@@ -337,67 +316,76 @@ internal fun AutomationEditorScreen(
 
         validation?.let { Text(it, color = Color(0xFFB3261E), style = MaterialTheme.typography.bodySmall) }
 
-        Button(
-            onClick = {
+        SwipeActionButton(
+            label = if (item == null) "Add Reminder" else "Save Reminder",
+            activeLabel = if (item == null) "Adding..." else "Updating...",
+            doneLabel = if (item == null) "Reminder added" else "Reminder updated",
+            trackColor = Color(0xFFF97316),
+            knobContentColor = Color(0xFFF97316),
+            delayMillis = 1_000L,
+            onBegin = {
                 val cleanTitle = title.trim()
                 val cleanNote = note.trim()
+                val now = Calendar.getInstance()
+                val currentMinute = (now.clone() as Calendar).apply {
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val chosenTime = (now.clone() as Calendar).apply {
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val isCurrentMinute = chosenTime.timeInMillis >= currentMinute.timeInMillis &&
+                    chosenTime.timeInMillis < currentMinute.timeInMillis + 60_000L
                 validation = when {
+                    isWeather && city.trim().isBlank() -> "Enter a city for the weather report."
                     isHydration && cleanNote.isBlank() -> "Please set quantity."
                     !hasTime -> "Please select a time."
-                    !isHydration && cleanTitle.isBlank() -> if (isTablets) "Enter tablet name." else "Enter reminder name."
+                    isCurrentMinute -> "Choose a time in the next minute or later."
+                    !isHydration && !isWeather && cleanTitle.isBlank() -> if (isTablets) "Enter tablet name." else "Enter reminder name."
                     isTablets && mealOptions.isNotEmpty() && mealTiming !in mealOptions -> "Select the available before or after meal timing."
-                    !isTablets && !isHydration && cleanNote.isBlank() -> "Enter what you want to be reminded about."
+                    !isTablets && !isHydration && !isWeather && cleanNote.isBlank() -> "Enter what you want to be reminded about."
                     else -> null
                 }
                 if (validation == null) {
-                    onSave(
-                        AutomationItem(
-                            id = item?.id ?: UUID.randomUUID().toString(),
-                            type = "REMINDER",
-                            title = if (isHydration) cleanNote else cleanTitle,
-                            city = "",
-                            hour = hour,
-                            minute = minute,
-                            language = item?.language ?: "en",
-                            enabled = item?.enabled ?: true,
-                            category = category,
-                            subtitle = if (isTablets || isHydration) "" else cleanNote,
-                            mealTiming = if (isTablets && mealTiming in mealOptions) mealTiming else "",
-                            days = emptyList(),
-                            startAt = item?.startAt
-                        )
+                    pendingSave = AutomationItem(
+                        id = item?.id ?: UUID.randomUUID().toString(),
+                        type = if (isWeather) "WEATHER" else "REMINDER",
+                        title = if (isWeather) "Weather - ${city.trim()}" else if (isHydration) cleanNote else cleanTitle,
+                        city = if (isWeather) city.trim() else "",
+                        hour = hour,
+                        minute = minute,
+                        language = item?.language ?: "en",
+                        enabled = item?.enabled ?: true,
+                        category = category,
+                        subtitle = if (isTablets || isHydration) "" else cleanNote,
+                        mealTiming = if (isTablets && mealTiming in mealOptions) mealTiming else "",
+                        days = emptyList(),
+                        startAt = item?.startAt
                     )
+                    true
+                } else {
+                    pendingSave = null
+                    false
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = AutomationAccent)
-        ) {
-            Text(if (item == null) "Add Reminder" else "Save Reminder")
-        }
+            onComplete = {
+                pendingSave?.let(onSave)
+            }
+        )
 
         if (item != null) {
-            OutlinedButton(
-                onClick = { confirmDelete = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3261E))
-            ) {
-                Icon(Icons.Default.DeleteOutline, contentDescription = null)
-                Text("Delete Reminder", modifier = Modifier.padding(start = 8.dp))
-            }
+            SwipeActionButton(
+                label = if (isWeather) "Delete Weather Report" else "Delete Reminder",
+                activeLabel = "Deleting...",
+                doneLabel = "Deleted",
+                trackColor = Color(0xFFDC2626),
+                knobContentColor = Color(0xFFDC2626),
+                delayMillis = 2_000L,
+                onComplete = { onDelete(item.id) }
+            )
         }
-    }
-
-    if (confirmDelete && item != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete reminder?") },
-            text = { Text("${item.title} will be deleted and its daily alarm cancelled.") },
-            confirmButton = {
-                TextButton(onClick = { onDelete(item.id); confirmDelete = false }) {
-                    Text("Delete", color = Color(0xFFB3261E))
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
-        )
     }
 }

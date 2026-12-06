@@ -1,7 +1,6 @@
 package com.pixel.callreminderprototype.features.reminders.presentation
 
 import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,10 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.pixel.callreminderprototype.core.designsystem.components.NativeTimeWheelField
+import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import java.text.DateFormat
 import java.util.Calendar
@@ -42,7 +39,6 @@ import java.util.UUID
 
 private val EditorPaper = Color(0xFFFADFB6)
 private val EditorInk = Color(0xFF19191D)
-private val EditorAccent = Color(0xFFB95B1F)
 
 @Composable
 internal fun ReminderEditorScreen(
@@ -59,9 +55,9 @@ internal fun ReminderEditorScreen(
     var hasTime by remember(item?.id) { mutableStateOf(item != null) }
     var repeat by remember(item?.id) { mutableStateOf(item?.repeat ?: "None") }
     var validationMessage by remember { mutableStateOf<String?>(null) }
+    var pendingSave by remember(item?.id) { mutableStateOf<ReminderItem?>(null) }
 
     val dateLabel = dateMillis?.let { DateFormat.getDateInstance(DateFormat.FULL).format(Date(it)) } ?: "Select date"
-    val timeLabel = if (hasTime) String.format("%02d:%02d", hour, minute) else "Select time"
 
     Column(
         modifier = Modifier.fillMaxSize().background(EditorPaper).padding(horizontal = 20.dp, vertical = 14.dp),
@@ -109,17 +105,20 @@ internal fun ReminderEditorScreen(
                 Icon(Icons.Default.CalendarMonth, contentDescription = null)
                 Text(dateLabel, modifier = Modifier.padding(start = 6.dp), maxLines = 1)
             }
-            OutlinedButton(
-                onClick = {
-                    TimePickerDialog(context, { _, h, m ->
-                        hour = h; minute = m; hasTime = true; validationMessage = null
-                    }, hour, minute, false).show()
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Default.Schedule, contentDescription = null)
-                Text(timeLabel, modifier = Modifier.padding(start = 6.dp))
-            }
+            NativeTimeWheelField(
+                hour24 = hour,
+                minute = minute,
+                isEmpty = !hasTime,
+                modifier = Modifier.weight(1f),
+                selectedDateMillis = dateMillis,
+                allowPastTime = false,
+                onChange = { selectedHour, selectedMinute ->
+                    hour = selectedHour
+                    minute = selectedMinute
+                    hasTime = true
+                    validationMessage = null
+                }
+            )
         }
 
         Text("Repeat", color = EditorInk, style = MaterialTheme.typography.labelLarge)
@@ -135,36 +134,38 @@ internal fun ReminderEditorScreen(
 
         validationMessage?.let { Text(it, color = Color(0xFFB3261E), style = MaterialTheme.typography.bodySmall) }
 
-        Button(
-            onClick = {
+        SwipeActionButton(
+            label = if (item == null) "Add Reminder" else "Edit Reminder",
+            activeLabel = if (item == null) "Adding..." else "Updating...",
+            doneLabel = if (item == null) "Reminder added" else "Reminder updated",
+            trackColor = Color(0xFFF97316),
+            knobContentColor = Color(0xFFF97316),
+            delayMillis = 1_000L,
+            onBegin = {
                 val trimmedTitle = title.trim()
                 val trimmedDescription = description.trim()
-                if (trimmedTitle.isBlank()) {
-                    validationMessage = "Enter a reminder name."
-                    return@Button
+                validationMessage = when {
+                    trimmedTitle.isBlank() -> "Enter a reminder name."
+                    trimmedDescription.isBlank() -> "Enter what reminds you."
+                    dateMillis == null || !hasTime -> "Please select both date and time."
+                    else -> null
                 }
-                if (trimmedDescription.isBlank()) {
-                    validationMessage = "Enter what reminds you."
-                    return@Button
+                val scheduled = dateMillis?.let { selectedDate ->
+                    Calendar.getInstance().apply {
+                        timeInMillis = selectedDate
+                        set(Calendar.HOUR_OF_DAY, hour)
+                        set(Calendar.MINUTE, minute)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
                 }
-                if (dateMillis == null || !hasTime) {
-                    validationMessage = "Please select both date and time."
-                    return@Button
-                }
-                val scheduled = Calendar.getInstance().apply {
-                    timeInMillis = dateMillis!!
-                    set(Calendar.HOUR_OF_DAY, hour)
-                    set(Calendar.MINUTE, minute)
-                    set(Calendar.SECOND, 0)
-                    set(Calendar.MILLISECOND, 0)
-                }.timeInMillis
-                if (scheduled < System.currentTimeMillis() + 60_000L) {
+                if (validationMessage == null && scheduled != null &&
+                    scheduled < System.currentTimeMillis() + 60_000L
+                ) {
                     validationMessage = "Choose a time in the next minute or later."
-                    return@Button
                 }
-                val startAt = item?.startAt ?: scheduled
-                onSave(
-                    ReminderItem(
+                if (validationMessage == null && scheduled != null) {
+                    pendingSave = ReminderItem(
                         id = item?.id ?: UUID.randomUUID().toString(),
                         title = trimmedTitle,
                         timeMillis = scheduled,
@@ -174,14 +175,17 @@ internal fun ReminderEditorScreen(
                         description = trimmedDescription,
                         completedOccurrenceAt = item?.completedOccurrenceAt,
                         hiddenFromHome = item?.hiddenFromHome ?: false,
-                        startAt = startAt
+                        startAt = item?.startAt ?: scheduled
                     )
-                )
+                    true
+                } else {
+                    pendingSave = null
+                    false
+                }
             },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = EditorAccent)
-        ) {
-            Text(if (item == null) "Add Reminder" else "Save Reminder")
-        }
+            onComplete = {
+                pendingSave?.let(onSave)
+            }
+        )
     }
 }
