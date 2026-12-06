@@ -92,7 +92,7 @@ object AutomationStore {
         DurableJsonStore.write(
             context,
             DATA_FILE,
-            AutomationJsonCodec.encodeArray(items.map { it.copy(days = emptyList()) })
+            AutomationJsonCodec.encodeStoredArray(items.map { it.copy(days = emptyList()) })
         )
     }
 }
