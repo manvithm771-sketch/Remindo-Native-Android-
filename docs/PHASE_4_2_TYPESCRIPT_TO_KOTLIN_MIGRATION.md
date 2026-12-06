@@ -51,13 +51,48 @@ The native feature areas already present include reminders, To-do, automation, w
 ### Files changed for this migration
 
 - `app/src/main/java/com/pixel/callreminderprototype/features/reminders/presentation/ReminderDetailScreen.kt` (new)
+- `app/src/main/java/com/pixel/callreminderprototype/features/automation/presentation/HydrationQuantityOptions.kt` (new)
+- `app/src/main/java/com/pixel/callreminderprototype/features/automation/presentation/HydrationQuantityField.kt` (new)
+- `app/src/main/java/com/pixel/callreminderprototype/features/automation/presentation/AutomationTimePickerField.kt` (new)
 - `app/src/main/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionButton.kt` (new)
 - `app/src/main/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionThreshold.kt` (new)
 - `app/src/test/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionThresholdTest.kt` (new)
+- `app/src/test/java/com/pixel/callreminderprototype/features/automation/presentation/HydrationQuantityOptionsTest.kt` (new)
+- `app/src/test/java/com/pixel/callreminderprototype/features/automation/presentation/AutomationTimeWheelTest.kt` (new)
 - `app/src/main/java/com/pixel/callreminderprototype/core/navigation/RemindoDestination.kt`
 - `app/src/main/java/com/pixel/callreminderprototype/core/navigation/RemindoNavHost.kt`
 
 No TypeScript file has been deleted or changed. The React release host remains intact.
+
+## Second migrated gap — Hydration quantity wheel
+
+### Legacy TypeScript behavior
+
+`src/shared/inputs/WaterQuantityField.tsx` presents a modal wheel with 37 choices from 100 mL to 10 L, 44 dp-equivalent rows, a centered selection indicator, scroll snapping, click-to-select, Cancel and Set Quantity. It defaults blank/unknown values to 250 mL and commits only when Set Quantity is pressed.
+
+### Native implementation
+
+- Added `HydrationQuantityOptions.kt` as the single source of the 37 canonical values and normalized lookup/default behavior.
+- Added `HydrationQuantityField.kt` with a native Compose modal wheel, centered snap position, 44 dp rows, click selection and explicit Cancel/Set Quantity actions.
+- Replaced the native automation editor's dropdown menu with the wheel component.
+- Added five JVM test methods for range/count, unit boundary, default behavior and normalized lookup.
+- Existing AutomationViewModel and AutomationRepository remain the persistence/scheduling owners.
+
+## Third migrated gap — Automation time wheel and swipe actions
+
+### Legacy TypeScript behavior
+
+- `src/shared/inputs/TimePickerField.tsx` uses a three-column 12-hour wheel (hour, minute, AM/PM) and converts to 24-hour values.
+- `AutomationItemEditorView.tsx` uses a swipe-to-save control with validation before the one-second completion delay, and a swipe-to-delete control with a two-second delay.
+
+### Native implementation
+
+- Added `AutomationTimePickerField.kt` with three snapping Compose wheel columns and explicit Cancel/Set Time actions.
+- Added `AutomationTimeWheel` conversion policy and four JVM tests covering midnight, noon, afternoon/late-night conversion and minute bounds.
+- Replaced the Android system TimePickerDialog in the native Auto/Tablets/Hydration editor with the Compose time wheel.
+- Replaced the native automation editor's ordinary Save button with the shared swipe-to-save control. Validation runs before the one-second delay and the original reminder model/repository is used for saving.
+- Replaced the native automation editor's confirmation-dialog delete action with the shared swipe-to-delete control and the legacy two-second completion delay.
+- Extended `SwipeActionButton` with an optional pre-completion validation callback; existing reminder-detail callers retain their default behavior.
 
 ## Remaining Phase 4.2 work
 
@@ -82,6 +117,9 @@ No TypeScript file has been deleted or changed. The React release host remains i
 - [ ] Run CI for this branch: React build, JVM tests, debug APK build.
 - [x] Add four JVM tests for the reusable swipe threshold policy (execution still awaits CI).
 - [ ] Confirm native Reminder Detail opens from a reminder card.
+- [ ] Confirm hydration wheel supports all 37 values, snapping, selection, cancel and commit.
+- [ ] Confirm automation time wheel supports hour/minute/AM-PM selection and correct 24-hour conversion.
+- [ ] Confirm Auto/Tablets/Hydration save validates before the one-second swipe completion and delete waits two seconds.
 - [ ] Confirm Edit opens the correct reminder in the native editor.
 - [ ] Confirm Delete requires the full swipe gesture, waits two seconds, removes the reminder and cancels its scheduled alarm through the existing repository/store.
 - [ ] Confirm back navigation returns to the reminder list.
