@@ -67,7 +67,8 @@ import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermi
 @Composable
 fun RemindoNavHost(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startDestination: String = RemindoDestination.OnboardingGate.route
 ) {
     val context = LocalContext.current
     val todoFactory = remember(context) { TodoViewModelFactory(context.applicationContext) }
@@ -78,7 +79,7 @@ fun RemindoNavHost(
 
     NavHost(
         navController = navController,
-        startDestination = RemindoDestination.OnboardingGate.route,
+        startDestination = startDestination,
         modifier = modifier
     ) {
         composable(RemindoDestination.Reminders.route) {
