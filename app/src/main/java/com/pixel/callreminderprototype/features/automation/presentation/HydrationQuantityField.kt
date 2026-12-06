@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pixel.callreminderprototype.core.designsystem.components.WheelTickPlayer
 import kotlinx.coroutines.launch
 
 private val HydrationWheelPaper = Color(0xFFFADFB6)
