@@ -115,7 +115,7 @@ fun AccountSetupScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isSaving && !isLoading,
-                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Outlined
+                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Secondary
             )
         }
 
