@@ -98,7 +98,6 @@ No TypeScript file has been deleted or changed. The React release host remains i
 
 ## Remaining Phase 4.2 work
 
-- Port the React-generated wheel tick sound to native Android audio; the new native wheels currently provide visual scrolling/snapping but do not yet reproduce the synthesized Web Audio tick.
 - Add the legacy reminder time-wheel disabled-item policy for past times on the selected date. The native Reminder editor currently blocks invalid past scheduling at save time, but its wheel still permits selecting those values.
 - Audit every remaining TypeScript/TSX screen and shared component against its native counterpart.
 - Check interaction parity, not merely file-name parity. In particular, compare swipe actions, wheel time selection, hydration quantity selection, and reminder detail flows.
