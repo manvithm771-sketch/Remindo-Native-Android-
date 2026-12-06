@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.features.reminders.data
 import com.pixel.callreminderprototype.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmScheduler
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
+import com.pixel.callreminderprototype.features.reminders.domain.ReminderCompletionPolicy
 
 import android.content.Context
 import java.util.Calendar
