@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.pixel.callreminderprototype.core.designsystem.components.NavigationTabSoundPlayer
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTopAppBar
 import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
 import com.pixel.callreminderprototype.platform.host.ApplyNativeSystemBarStyle
@@ -82,7 +83,16 @@ fun RemindoAppShell(
                         RemindoDestination.bottomBar.forEach { destination ->
                             NavigationBarItem(
                                 selected = currentDestination.route == destination.route,
-                                onClick = { navController.navigateTo(destination) },
+                                onClick = {
+                                    val soundKey = when (destination.route) {
+                                        RemindoDestination.Reminders.route -> "reminder"
+                                        RemindoDestination.Automation.route -> "automation"
+                                        RemindoDestination.Todo.route -> "todo"
+                                        else -> null
+                                    }
+                                    soundKey?.let(NavigationTabSoundPlayer::play)
+                                    navController.navigateTo(destination)
+                                },
                                 icon = { Text(destination.navigationMark) },
                                 label = { Text(destination.navigationLabel) }
                             )
@@ -126,6 +136,7 @@ private fun TodoBottomNavigation(
                 modifier = Modifier.weight(1f),
                 label = "Reminder",
                 destination = RemindoDestination.Reminders,
+                soundKey = "reminder",
                 selected = selected == RemindoDestination.Reminders,
                 onSelect = onSelect
             ) {
@@ -135,6 +146,7 @@ private fun TodoBottomNavigation(
                 modifier = Modifier.weight(1f),
                 label = "Automation",
                 destination = RemindoDestination.Automation,
+                soundKey = "automation",
                 selected = selected == RemindoDestination.Automation,
                 onSelect = onSelect
             ) {
@@ -144,6 +156,7 @@ private fun TodoBottomNavigation(
                 modifier = Modifier.weight(1f),
                 label = "To Do",
                 destination = RemindoDestination.Todo,
+                soundKey = "todo",
                 selected = selected == RemindoDestination.Todo,
                 onSelect = onSelect
             ) {
@@ -153,6 +166,7 @@ private fun TodoBottomNavigation(
                 modifier = Modifier.weight(1f),
                 label = "Profile",
                 destination = RemindoDestination.Profile,
+                soundKey = null,
                 selected = false,
                 onSelect = onSelect
             ) {
@@ -167,12 +181,16 @@ private fun TodoNavigationItem(
     modifier: Modifier,
     label: String,
     destination: RemindoDestination,
+    soundKey: String?,
     selected: Boolean,
     onSelect: (RemindoDestination) -> Unit,
     icon: @Composable () -> Unit
 ) {
     Surface(
-        onClick = { onSelect(destination) },
+        onClick = {
+            soundKey?.let(NavigationTabSoundPlayer::play)
+            onSelect(destination)
+        },
         modifier = modifier.height(54.dp),
         shape = CircleShape,
         color = if (selected) TodoNavTan else Color.Transparent,
