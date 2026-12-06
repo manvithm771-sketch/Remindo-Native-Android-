@@ -3,16 +3,25 @@ package com.pixel.callreminderprototype.core.designsystem.components
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Short, low-level native equivalent of the legacy synthesized wheel tick. */
 internal object WheelTickPlayer {
     private const val SAMPLE_RATE = 44_100
     private const val DURATION_SECONDS = 0.022
+    private var lastPlayUptime = 0L
 
+    @Synchronized
     fun play(direction: String = "down") {
+        val nowUptime = SystemClock.elapsedRealtime()
+        if (nowUptime - lastPlayUptime < 12L) return
+        lastPlayUptime = nowUptime
         var track: AudioTrack? = null
         try {
             val frameCount = (SAMPLE_RATE * DURATION_SECONDS).toInt()
@@ -68,15 +77,19 @@ internal object WheelTickPlayer {
                 player.release()
                 return
             }
-            player.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
-                override fun onMarkerReached(audioTrack: AudioTrack) {
-                    audioTrack.release()
+            val released = AtomicBoolean(false)
+            val releaseOnce = {
+                if (released.compareAndSet(false, true)) {
+                    runCatching { player.release() }
                 }
-
+            }
+            player.setPlaybackPositionUpdateListener(object : AudioTrack.OnPlaybackPositionUpdateListener {
+                override fun onMarkerReached(audioTrack: AudioTrack) = releaseOnce()
                 override fun onPeriodicNotification(audioTrack: AudioTrack) = Unit
             })
             player.setNotificationMarkerPosition(frameCount)
             player.play()
+            Handler(Looper.getMainLooper()).postDelayed({ releaseOnce() }, 100L)
         } catch (_: Exception) {
             runCatching { track?.release() }
         }
