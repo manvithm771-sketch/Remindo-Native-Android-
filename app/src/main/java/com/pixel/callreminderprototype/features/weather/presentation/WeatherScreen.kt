@@ -1,6 +1,8 @@
 package com.pixel.callreminderprototype.features.weather.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,16 +30,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixel.callreminderprototype.core.designsystem.components.NativeBrushStrokeRow
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoButton
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
+import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModel
+import java.text.DateFormat
+import java.util.Calendar
 
 /** Native Weather settings and forecast screen. */
 @Composable
-fun WeatherScreen(viewModel: WeatherViewModel) {
+fun WeatherScreen(viewModel: WeatherViewModel, automationViewModel: AutomationViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val automationState by automationViewModel.uiState.collectAsStateWithLifecycle()
+    val weatherAutomations = (automationState.automations as? RemindoUiState.Success)?.data
+        ?.filter { it.type == "WEATHER" }
+        ?.sortedWith(compareBy<com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem> { it.hour }.thenBy { it.minute })
+        .orEmpty()
     val settings = (state.settings as? RemindoUiState.Success)?.data
     var city by remember(settings) { mutableStateOf(settings?.city.orEmpty()) }
     var language by remember(settings) { mutableStateOf(settings?.language ?: "en") }
@@ -111,6 +122,27 @@ fun WeatherScreen(viewModel: WeatherViewModel) {
             }
         }
 
+        if (weatherAutomations.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+            Text("Scheduled Weather Reports", style = MaterialTheme.typography.titleLarge)
+            weatherAutomations.forEachIndexed { index, item ->
+                val time = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, item.hour)
+                    set(Calendar.MINUTE, item.minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.time
+                val timeLabel = DateFormat.getTimeInstance(DateFormat.SHORT).format(time)
+                val dayLabel = item.days.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "Every day"
+                NativeBrushStrokeRow(
+                    index = index,
+                    title = "Weather Report ${item.city}",
+                    subtitle = "$dayLabel\n$timeLabel",
+                    showSerialNumber = false,
+                    topRightLabel = if (item.enabled) null else "Paused"
+                )
+            }
+        }
         when (val forecast = state.forecast) {
             RemindoUiState.Loading -> {
                 Card(modifier = Modifier.fillMaxWidth()) {
