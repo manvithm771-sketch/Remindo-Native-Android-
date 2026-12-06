@@ -387,26 +387,34 @@ fun RemindoNavHost(
             }
 
             LaunchedEffect(profileState, permissionController) {
-                when (val loaded = profileState.profile) {
-                    RemindoUiState.Loading -> Unit
-                    is RemindoUiState.Error -> Unit
-                    is RemindoUiState.Success -> {
-                        val profile = loaded.data
-                        if (profile == null || profile.city.isBlank()) {
-                            navController.navigate(RemindoDestination.OnboardingAccountSetup.route) {
-                                launchSingleTop = true
-                            }
-                        } else if (permissionController != null) {
-                            val permissionStatus = permissionController.readStatus()
-                            val destination = if (permissionStatus.isComplete) {
-                                RemindoDestination.Reminders
-                            } else {
-                                RemindoDestination.OnboardingPermissions
-                            }
-                            navController.navigate(destination.route) {
-                                popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
+                val loadedProfile = profileState.profile as? RemindoUiState.Success
+                val profile = loadedProfile?.data
+                val permissionStatus = profile?.let { permissionController?.readStatus() }
+                when (
+                    NativeAppEntryPolicy.resolve(
+                        profileLoaded = profileState.profile !is RemindoUiState.Loading,
+                        profileExists = profile != null,
+                        city = profile?.city,
+                        permissionCheckAvailable = permissionController != null,
+                        permissionsComplete = permissionStatus?.isComplete == true
+                    )
+                ) {
+                    NativeAppEntryPolicy.Decision.WAIT -> Unit
+                    NativeAppEntryPolicy.Decision.ACCOUNT_SETUP -> {
+                        navController.navigate(RemindoDestination.OnboardingAccountSetup.route) {
+                            launchSingleTop = true
+                        }
+                    }
+                    NativeAppEntryPolicy.Decision.PERMISSIONS,
+                    NativeAppEntryPolicy.Decision.HOME -> {
+                        val destination = if (permissionStatus?.isComplete == true) {
+                            RemindoDestination.Reminders
+                        } else {
+                            RemindoDestination.OnboardingPermissions
+                        }
+                        navController.navigate(destination.route) {
+                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                            launchSingleTop = true
                         }
                     }
                 }
