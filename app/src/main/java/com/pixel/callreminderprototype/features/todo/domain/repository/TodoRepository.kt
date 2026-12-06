@@ -9,6 +9,7 @@ import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
  */
 interface TodoRepository {
     suspend fun getAll(): List<TodoItem>
+    suspend fun replaceAll(items: List<TodoItem>)
     suspend fun add(title: String, dueAt: Long? = null)
     suspend fun markCompleted(id: String)
     suspend fun markMissed(id: String)
