@@ -9,9 +9,10 @@ import com.pixel.callreminderprototype.features.automation.data.AutomationJsonCo
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
-import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 import com.pixel.callreminderprototype.features.reminders.data.ReminderJsonCodec
+import com.pixel.callreminderprototype.features.reminders.data.ReminderRepositoryImpl
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
+import com.pixel.callreminderprototype.features.reminders.domain.repository.ReminderRepository
 import com.pixel.callreminderprototype.features.todo.data.TodoStore
 import com.pixel.callreminderprototype.features.todo.data.TodoJsonCodec
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
@@ -26,6 +27,9 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         private val profileRepository by lazy { ProfileRepositoryImpl(activity.applicationContext) }
         private val weatherRepository: WeatherRepository by lazy {
             WeatherRepositoryImpl(activity.applicationContext)
+        }
+        private val reminderRepository: ReminderRepository by lazy {
+            ReminderRepositoryImpl(activity.applicationContext)
         }
 
         @JavascriptInterface
@@ -83,17 +87,15 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getReminders(): String = ReminderJsonCodec.encodeArray(ReminderStore.all(activity))
+        fun getReminders(): String = ReminderJsonCodec.encodeArray(runBlocking {
+            reminderRepository.getAll()
+        })
 
         @JavascriptInterface
         fun replaceReminders(raw: String): String {
             return try {
-                val old = ReminderStore.all(activity)
                 val next = ReminderJsonCodec.decodeArrayStrict(raw)
-                ReminderStore.saveAll(activity, next)
-                old.filter { previous -> next.none { it.id == previous.id && it.enabled } }
-                    .forEach { ReminderStore.cancel(activity, it.id) }
-                next.filter { it.enabled }.forEach { ReminderStore.schedule(activity, it) }
+                runBlocking { reminderRepository.replaceAll(next) }
                 getReminders()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save reminders").toString()
