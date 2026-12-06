@@ -123,7 +123,7 @@ No TypeScript file has been deleted or changed. The React release host remains i
 - [ ] Confirm native Reminder Detail opens from a reminder card.
 - [ ] Confirm hydration wheel supports all 37 values, snapping, selection, cancel and commit.
 - [ ] Confirm automation and Reminder time wheels support hour/minute/AM-PM selection and correct 24-hour conversion.
-- [ ] Verify reminder date-aware disabled time choices match the React time-wheel behavior.
+- [x] Implement date-aware disabled time choices and add JVM policy tests; runtime/device confirmation remains pending.
 - [ ] Confirm Reminder and automation save swipes validate before their one-second delay; automation delete uses its two-second delay.
 - [ ] Confirm native wheel tick audio parity or record an approved intentional omission.
 - [ ] Confirm Auto/Tablets/Hydration save validates before the one-second swipe completion and delete waits two seconds.
