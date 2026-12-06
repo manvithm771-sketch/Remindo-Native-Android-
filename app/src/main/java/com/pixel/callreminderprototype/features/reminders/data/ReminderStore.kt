@@ -5,8 +5,6 @@ import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmScheduler
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.Calendar
 
 object ReminderStore {
@@ -21,45 +19,11 @@ object ReminderStore {
             legacyPreferencesName = PREFS,
             legacyKey = KEY_ITEMS
         )
-        val result = mutableListOf<ReminderItem>()
-        try {
-            val array = JSONArray(raw)
-            for (i in 0 until array.length()) {
-                val o = array.getJSONObject(i)
-                result.add(ReminderItem(
-                    o.optString("id"),
-                    o.optString("title"),
-                    o.optLong("timeMillis"),
-                    o.optString("language", "en"),
-                    o.optString("repeat", "None"),
-                    o.optBoolean("enabled", true),
-                    o.optString("description", ""),
-                    if (o.has("completedOccurrenceAt") && !o.isNull("completedOccurrenceAt")) o.optLong("completedOccurrenceAt") else null,
-                    o.optBoolean("hiddenFromHome", false),
-                    if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
-                ))
-            }
-        } catch (_: Exception) { }
-        return result
+        return ReminderJsonCodec.decodeArray(raw)
     }
 
     fun saveAll(context: Context, items: List<ReminderItem>) {
-        val array = JSONArray()
-        items.forEach { item ->
-            array.put(JSONObject().apply {
-                put("id", item.id)
-                put("title", item.title)
-                put("timeMillis", item.timeMillis)
-                put("language", item.language)
-                put("repeat", item.repeat)
-                put("enabled", item.enabled)
-                put("description", item.description)
-                if (item.completedOccurrenceAt != null) put("completedOccurrenceAt", item.completedOccurrenceAt)
-                put("hiddenFromHome", item.hiddenFromHome)
-                if (item.startAt != null) put("startAt", item.startAt)
-            })
-        }
-        DurableJsonStore.write(context, DATA_FILE, array.toString())
+        DurableJsonStore.write(context, DATA_FILE, ReminderJsonCodec.encodeArray(items))
     }
 
     fun save(context: Context, item: ReminderItem) {
