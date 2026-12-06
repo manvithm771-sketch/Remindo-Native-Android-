@@ -392,7 +392,7 @@ fun RemindoNavHost(
                 val permissionStatus = profile?.let { permissionController?.readStatus() }
                 when (
                     NativeAppEntryPolicy.resolve(
-                        profileLoaded = profileState.profile !is RemindoUiState.Loading,
+                        profileLoaded = loadedProfile != null,
                         profileExists = profile != null,
                         city = profile?.city,
                         permissionCheckAvailable = permissionController != null,
