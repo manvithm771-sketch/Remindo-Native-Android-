@@ -14,27 +14,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -55,7 +50,6 @@ internal fun ReminderDetailScreen(
     onEdit: (ReminderItem) -> Unit,
     onDelete: (String) -> Unit
 ) {
-    var showDeleteConfirmation by remember(item.id) { mutableStateOf(false) }
     val dateLabel = remember(item.timeMillis) {
         SimpleDateFormat("EEE, MMM d yyyy", Locale.US).format(Date(item.timeMillis))
     }
@@ -182,45 +176,24 @@ internal fun ReminderDetailScreen(
             }
         }
 
-        OutlinedButton(
-            onClick = { onEdit(item) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Edit Reminder")
-        }
+        SwipeActionButton(
+            label = "Edit Reminder",
+            activeLabel = "Opening...",
+            doneLabel = "Opening...",
+            trackColor = Color(0xFFF97316),
+            knobContentColor = Color(0xFFF97316),
+            delayMillis = 150L,
+            onComplete = { onEdit(item) }
+        )
 
-        Button(
-            onClick = { showDeleteConfirmation = true },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = DetailDanger,
-                contentColor = Color.White
-            )
-        ) {
-            Text("Delete Reminder")
-        }
-    }
-
-    if (showDeleteConfirmation) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete reminder?") },
-            text = { Text("“${item.title}” will be deleted and its scheduled alarm cancelled.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirmation = false
-                        onDelete(item.id)
-                    }
-                ) {
-                    Text("Delete", color = DetailDanger)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Cancel")
-                }
-            }
+        SwipeActionButton(
+            label = "Delete Reminder",
+            activeLabel = "Deleting...",
+            doneLabel = "Deleted",
+            trackColor = DetailDanger,
+            knobContentColor = DetailDanger,
+            delayMillis = 2_000L,
+            onComplete = { onDelete(item.id) }
         )
     }
 }
