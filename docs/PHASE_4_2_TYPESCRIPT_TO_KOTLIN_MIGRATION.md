@@ -89,6 +89,17 @@ Native implementation:
 
 Tests: five JVM methods cover responsive minimum/maximum thresholds, future reveal direction/threshold and rounded non-negative day counts.
 
+## Migrated gap 6 — To-do motivation quote rotation
+
+Legacy source: `src/features/todo/data/motivationQuotes.ts` and `TodoListView.tsx`.
+
+Native implementation:
+- The native `MotivationQuotes.kt` library already contained all 112 quote/author pairs and a no-repeat random-index selector, but `TodoListScreen.kt` was using a separate four-quote hard-coded list.
+- Updated `TodoListScreen.kt` to use the complete 112-entry native library.
+- Initial quote selection is random; tapping the quote selects another entry without immediately repeating the previous quote.
+
+Tests: three JVM methods verify the 112-entry library, valid index selection and no immediate repeat.
+
 ## Migrated gap 5 — Native wheel and swipe sound
 
 - Added `core/designsystem/components/WheelTickPlayer.kt`.
@@ -106,14 +117,15 @@ Runtime loudness, latency and cleanup still require device acceptance.
 - 4 shared time conversion tests.
 - 4 date-aware time-selection tests.
 - 5 To-do swipe-policy tests.
-- **22 new Phase 4.2 JVM test methods authored.** CI execution is not yet confirmed.
+- 3 motivation quote selection tests.
+- **25 new Phase 4.2 JVM test methods authored.** CI execution is not yet confirmed.
 
 ## Remaining Phase 4.2 work
 
 - Audit every remaining TypeScript/TSX screen and shared component against its native counterpart.
 - Compare actual behavior, not filenames: gestures, validation, state transitions, date/time edge cases, audio, persistence and platform calls.
 - Migrate additional missing features into their owning Kotlin packages.
-- Verify onboarding/profile, all reminder paths, To-do (including future-task reveal), Auto/Tablets/Hydration and weather end-to-end.
+- Verify onboarding/profile, all reminder paths, To-do (future-task reveal and all 112 quote rotation), Auto/Tablets/Hydration and weather end-to-end.
 - Produce a reproducible source-line language report and migration matrix.
 - Run JVM tests, Android build and emulator instrumentation; complete owner device acceptance.
 
