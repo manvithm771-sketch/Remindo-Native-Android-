@@ -29,6 +29,7 @@ on:
       - phase-3.9.8-final-native-integration-validation
       - phase-3.9.9-native-regression-test-foundation
       - phase-3.9.10-final-integration-acceptance
+      - 'phase-4-*'
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
