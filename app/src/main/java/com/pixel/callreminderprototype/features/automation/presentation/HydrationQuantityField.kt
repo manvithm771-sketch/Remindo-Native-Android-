@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -150,6 +151,7 @@ private fun HydrationQuantityWheelDialog(
                 )
                 LazyColumn(
                     state = listState,
+                    contentPadding = PaddingValues(vertical = 66.dp),
                     flingBehavior = flingBehavior,
                     modifier = Modifier.fillMaxWidth().height(176.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
