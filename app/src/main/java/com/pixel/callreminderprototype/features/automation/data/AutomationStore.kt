@@ -5,8 +5,6 @@ import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmScheduler
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.Calendar
 
 /**
@@ -31,34 +29,9 @@ object AutomationStore {
             legacyPreferencesName = PREFS,
             legacyKey = KEY_ITEMS
         )
-        val result = mutableListOf<AutomationItem>()
-        try {
-            val array = JSONArray(raw)
-            for (index in 0 until array.length()) {
-                val item = array.getJSONObject(index)
-                result.add(
-                    AutomationItem(
-                        id = item.optString("id"),
-                        type = item.optString("type", TYPE_REMINDER),
-                        title = item.optString("title"),
-                        city = item.optString("city"),
-                        hour = item.optInt("hour", 8).coerceIn(0, 23),
-                        minute = item.optInt("minute", 0).coerceIn(0, 59),
-                        language = item.optString("language", "en"),
-                        enabled = item.optBoolean("enabled", true),
-                        category = item.optString("category", "auto"),
-                        subtitle = item.optString("subtitle", ""),
-                        mealTiming = item.optString("mealTiming", ""),
-                        startAt = if (item.has("startAt") && !item.isNull("startAt")) item.optLong("startAt") else null,
-                        // All four automation templates are daily. Ignore
-                        // any weekday restrictions saved by older versions.
-                        days = emptyList()
-                    )
-                )
-            }
-        } catch (_: Exception) {
-        }
-        return result
+        // All four automation templates are daily. Ignore weekday restrictions
+        // from old versions after decoding the shared bridge/storage contract.
+        return AutomationJsonCodec.decodeArray(raw).map { it.copy(days = emptyList()) }.toMutableList()
     }
 
     fun save(context: Context, item: AutomationItem) {
@@ -116,27 +89,10 @@ object AutomationStore {
     }
 
     private fun persist(context: Context, items: List<AutomationItem>) {
-        val array = JSONArray()
-        items.forEach { item ->
-            array.put(
-                JSONObject().apply {
-                    put("id", item.id)
-                    put("type", item.type)
-                    put("title", item.title)
-                    put("city", item.city)
-                    put("hour", item.hour)
-                    put("minute", item.minute)
-                    put("language", item.language)
-                    put("enabled", item.enabled)
-                    put("category", item.category)
-                    put("subtitle", item.subtitle)
-                    if (item.mealTiming.isNotBlank()) {
-                        put("mealTiming", item.mealTiming)
-                    }
-                    if (item.startAt != null) put("startAt", item.startAt)
-                }
-            )
-        }
-        DurableJsonStore.write(context, DATA_FILE, array.toString())
+        DurableJsonStore.write(
+            context,
+            DATA_FILE,
+            AutomationJsonCodec.encodeArray(items.map { it.copy(days = emptyList()) })
+        )
     }
 }
