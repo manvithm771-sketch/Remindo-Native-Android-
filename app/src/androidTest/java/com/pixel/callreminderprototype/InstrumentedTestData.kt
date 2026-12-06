@@ -12,7 +12,7 @@ internal object InstrumentedTestData {
             "pixel_call_todos",
             "call_reminder_user_account",
             "call_reminder_weather"
-        ).forEach(context::deleteSharedPreferences)
+        ).forEach { context.deleteSharedPreferences(it) }
 
         File(context.filesDir, "remindo-data").deleteRecursively()
     }
