@@ -7,10 +7,13 @@ import android.net.Uri
 import android.webkit.JavascriptInterface
 import com.pixel.callreminderprototype.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.AutomationJsonCodec
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.features.reminders.data.ReminderJsonCodec
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.todo.data.TodoStore
+import com.pixel.callreminderprototype.features.todo.data.TodoJsonCodec
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
@@ -74,40 +77,14 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getReminders(): String = JSONArray().also { array ->
-            ReminderStore.all(activity).forEach { item ->
-                array.put(JSONObject().apply {
-                    put("id", item.id); put("title", item.title); put("timeMillis", item.timeMillis)
-                    if (item.startAt != null) put("startAt", item.startAt)
-                    put("language", item.language); put("repeat", item.repeat); put("enabled", item.enabled)
-                    put("description", item.description)
-                    if (item.completedOccurrenceAt != null) put("completedOccurrenceAt", item.completedOccurrenceAt)
-                    put("hiddenFromHome", item.hiddenFromHome)
-                })
-            }
-        }.toString()
+        fun getReminders(): String = ReminderJsonCodec.encodeArray(ReminderStore.all(activity))
 
+        @JavascriptInterface
         @JavascriptInterface
         fun replaceReminders(raw: String): String {
             return try {
                 val old = ReminderStore.all(activity)
-                val parsed = JSONArray(raw)
-                val next = mutableListOf<ReminderItem>()
-                for (i in 0 until parsed.length()) {
-                    val o = parsed.getJSONObject(i)
-                    next.add(ReminderItem(
-                        id = o.optString("id"),
-                        title = o.optString("title"),
-                        timeMillis = o.optLong("timeMillis"),
-                        language = o.optString("language", "en"),
-                        repeat = o.optString("repeat", "None"),
-                        enabled = o.optBoolean("enabled", true),
-                        description = o.optString("description", ""),
-                        completedOccurrenceAt = if (o.has("completedOccurrenceAt") && !o.isNull("completedOccurrenceAt")) o.optLong("completedOccurrenceAt") else null,
-                        hiddenFromHome = o.optBoolean("hiddenFromHome", false),
-                        startAt = if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
-                    ))
-                }
+                val next = ReminderJsonCodec.decodeArrayStrict(raw)
                 ReminderStore.saveAll(activity, next)
                 old.filter { previous -> next.none { it.id == previous.id && it.enabled } }
                     .forEach { ReminderStore.cancel(activity, it.id) }
@@ -119,41 +96,16 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getTodos(): String = JSONArray().also { array ->
-            TodoStore.all(activity).forEach { item ->
-                array.put(JSONObject().apply {
-                    put("id", item.id)
-                    put("title", item.title)
-                    put("completed", item.completed)
-                    put("createdAt", item.createdAt)
-                    if (item.dueAt != null) put("dueAt", item.dueAt)
-                    put("missed", item.missed)
-                })
-            }
-        }.toString()
+        @JavascriptInterface
+        fun getTodos(): String = TodoJsonCodec.encodeArray(TodoStore.all(activity))
 
+        @JavascriptInterface
         @JavascriptInterface
         fun replaceTodos(raw: String): String {
             return try {
-                val parsed = JSONArray(raw)
-                val normalized = mutableListOf<TodoItem>()
-                for (i in 0 until parsed.length()) {
-                    val item = parsed.getJSONObject(i)
-                    val id = item.optString("id").trim()
-                    val title = item.optString("title").trim()
-                    if (id.isNotBlank() && title.isNotBlank()) {
-                        normalized.add(
-                            TodoItem(
-                                id = id,
-                                title = title,
-                                completed = item.optBoolean("completed", false),
-                                createdAt = item.optLong("createdAt", System.currentTimeMillis()),
-                                dueAt = if (item.has("dueAt") && !item.isNull("dueAt")) item.optLong("dueAt") else null,
-                                missed = item.optBoolean("missed", false)
-                            )
-                        )
-                    }
-                }
+                val normalized = TodoJsonCodec.decodeArrayStrict(raw).filter { item ->
+                    item.id.isNotBlank() && item.title.isNotBlank()
+                }.map { it.copy(id = it.id.trim(), title = it.title.trim()) }
                 TodoStore.saveAll(activity, normalized)
                 getTodos()
             } catch (error: Exception) {
@@ -162,47 +114,15 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getAutomations(): String = JSONArray().also { array ->
-            AutomationStore.all(activity).forEach { item ->
-                array.put(JSONObject().apply {
-                    put("id", item.id); put("type", item.type); put("title", item.title)
-                    put("city", item.city); put("hour", item.hour); put("minute", item.minute)
-                    put("language", item.language); put("enabled", item.enabled)
-                    put("category", item.category); put("subtitle", item.subtitle)
-                    put("mealTiming", item.mealTiming)
-                    put("days", JSONArray(item.days))
-                    if (item.startAt != null) put("startAt", item.startAt)
-                })
-            }
-        }.toString()
+        @JavascriptInterface
+        fun getAutomations(): String = AutomationJsonCodec.encodeArray(AutomationStore.all(activity))
 
+        @JavascriptInterface
         @JavascriptInterface
         fun replaceAutomations(raw: String): String {
             return try {
                 val old = AutomationStore.all(activity)
-                val parsed = JSONArray(raw)
-                val next = mutableListOf<AutomationItem>()
-                for (i in 0 until parsed.length()) {
-                    val o = parsed.getJSONObject(i)
-                    val days = mutableListOf<Int>()
-                    val dayArray = o.optJSONArray("days")
-                    if (dayArray != null) for (j in 0 until dayArray.length()) {
-                        val day = dayArray.optInt(j, -1)
-                        if (day in 0..6 && day !in days) days.add(day)
-                    }
-                    next.add(AutomationItem(
-                        id = o.optString("id"), type = o.optString("type", AutomationStore.TYPE_REMINDER),
-                        title = o.optString("title"), city = o.optString("city"),
-                        hour = o.optInt("hour", 8).coerceIn(0, 23),
-                        minute = o.optInt("minute", 0).coerceIn(0, 59),
-                        language = o.optString("language", "en"), enabled = o.optBoolean("enabled", true),
-                        category = o.optString("category", "auto"),
-                        subtitle = o.optString("subtitle", ""),
-                        mealTiming = o.optString("mealTiming", ""),
-                        days = days,
-                        startAt = if (o.has("startAt") && !o.isNull("startAt")) o.optLong("startAt") else null
-                    ))
-                }
+                val next = AutomationJsonCodec.decodeArrayStrict(raw)
                 old.forEach { previous ->
                     if (next.none { it.id == previous.id }) AutomationStore.delete(activity, previous.id)
                 }
@@ -213,6 +133,7 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
             }
         }
 
+        @JavascriptInterface
         @JavascriptInterface
         fun getWeatherSettings(): String = WeatherSettingsStore.read(activity).toJson().toString()
 
