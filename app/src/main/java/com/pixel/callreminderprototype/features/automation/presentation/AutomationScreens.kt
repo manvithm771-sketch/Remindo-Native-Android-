@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixel.callreminderprototype.core.designsystem.components.NativeTimeWheelField
 import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
@@ -272,7 +273,7 @@ internal fun AutomationEditorScreen(
         }
 
         Text("Time", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-        AutomationTimePickerField(
+        NativeTimeWheelField(
             hour24 = hour,
             minute = minute,
             isEmpty = !hasTime,
