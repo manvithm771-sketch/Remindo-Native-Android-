@@ -1,0 +1,53 @@
+package com.pixel.callreminderprototype.features.reminders.data
+
+import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Single JSON contract for reminder records shared by persistence and the legacy bridge. */
+internal object ReminderJsonCodec {
+    fun decodeArray(raw: String): List<ReminderItem> {
+        val result = mutableListOf<ReminderItem>()
+        try {
+            val array = JSONArray(raw)
+            for (index in 0 until array.length()) {
+                result.add(decode(array.getJSONObject(index)))
+            }
+        } catch (_: Exception) {
+            // Preserve the existing store contract: malformed documents read as an empty list.
+        }
+        return result
+    }
+
+    fun decode(json: JSONObject): ReminderItem = ReminderItem(
+        id = json.optString("id"),
+        title = json.optString("title"),
+        timeMillis = json.optLong("timeMillis"),
+        language = json.optString("language", "en"),
+        repeat = json.optString("repeat", "None"),
+        enabled = json.optBoolean("enabled", true),
+        description = json.optString("description", ""),
+        completedOccurrenceAt = json.optionalLong("completedOccurrenceAt"),
+        hiddenFromHome = json.optBoolean("hiddenFromHome", false),
+        startAt = json.optionalLong("startAt")
+    )
+
+    fun encode(item: ReminderItem): JSONObject = JSONObject().apply {
+        put("id", item.id)
+        put("title", item.title)
+        put("timeMillis", item.timeMillis)
+        put("language", item.language)
+        put("repeat", item.repeat)
+        put("enabled", item.enabled)
+        put("description", item.description)
+        if (item.completedOccurrenceAt != null) put("completedOccurrenceAt", item.completedOccurrenceAt)
+        put("hiddenFromHome", item.hiddenFromHome)
+        if (item.startAt != null) put("startAt", item.startAt)
+    }
+
+    fun encodeArray(items: List<ReminderItem>): String =
+        JSONArray().also { array -> items.forEach { array.put(encode(it)) } }.toString()
+
+    private fun JSONObject.optionalLong(key: String): Long? =
+        if (has(key) && !isNull(key)) optLong(key) else null
+}
