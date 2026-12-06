@@ -88,6 +88,7 @@ internal fun NativeTimeWheelField(
     hour24: Int,
     minute: Int,
     isEmpty: Boolean,
+    modifier: Modifier = Modifier,
     onChange: (Int, Int) -> Unit
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
@@ -103,7 +104,7 @@ internal fun NativeTimeWheelField(
             selectedPeriod = parts.periodIndex
             dialogOpen = true
         },
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Text(if (isEmpty) "Select time" else formatNativeWheelTime(hour24, minute))
     }
