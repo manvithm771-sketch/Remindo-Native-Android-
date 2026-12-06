@@ -15,12 +15,12 @@ object TodoStore {
 
     fun all(context: Context): MutableList<TodoItem> {
         // One-time migration from the previous SharedPreferences store.
-        if (!DurableJsonStore.exists(context, DATA_FILE)) {
-            val legacy = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY_ITEMS, "[]") ?: "[]"
-            if (legacy != "[]") DurableJsonStore.write(context, DATA_FILE, legacy)
-        }
-        val raw = DurableJsonStore.read(context, DATA_FILE, "[]")
+        val raw = DurableJsonStore.readWithLegacyPreferences(
+            context = context,
+            name = DATA_FILE,
+            legacyPreferencesName = PREFS,
+            legacyKey = KEY_ITEMS
+        )
         val result = mutableListOf<TodoItem>()
         try {
             val array = JSONArray(raw)
