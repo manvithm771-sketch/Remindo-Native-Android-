@@ -3,7 +3,6 @@ package com.pixel.callreminderprototype.core.navigation
 import android.net.Uri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +32,7 @@ import androidx.navigation.compose.composable
 import kotlinx.coroutines.launch
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoCard
 import com.pixel.callreminderprototype.core.session.AppSessionCoordinator
+import com.pixel.callreminderprototype.core.presentation.events.NativeUiEventBus
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationCategoryScreen
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationEditorScreen
@@ -443,7 +443,7 @@ fun RemindoNavHost(
                         try {
                             appSessionCoordinator.synchronizeWeatherCityFromProfile()
                         } catch (_: Exception) {
-                            Toast.makeText(context, "Account saved, but the weather city could not be synchronized.", Toast.LENGTH_LONG).show()
+                            NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
                         }
                         navController.navigate(RemindoDestination.OnboardingPermissions.route) {
                             popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
@@ -480,7 +480,7 @@ fun RemindoNavHost(
                         try {
                             appSessionCoordinator.synchronizeWeatherCityFromProfile()
                         } catch (_: Exception) {
-                            Toast.makeText(context, "Account saved, but the weather city could not be synchronized.", Toast.LENGTH_LONG).show()
+                            NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
                         }
                         navController.popBackStack()
                     }
@@ -590,7 +590,7 @@ private fun ReminderEventEffect(viewModel: ReminderViewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is ReminderFeatureEvent.ShowMessage ->
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    NativeUiEventBus.showMessage(event.message)
             }
         }
     }
@@ -603,7 +603,7 @@ private fun TodoEventEffect(viewModel: TodoViewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is TodoFeatureEvent.ShowMessage ->
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    NativeUiEventBus.showMessage(event.message)
             }
         }
     }
@@ -616,7 +616,7 @@ private fun AutomationEventEffect(viewModel: AutomationViewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is AutomationFeatureEvent.ShowMessage ->
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    NativeUiEventBus.showMessage(event.message)
             }
         }
     }
@@ -629,7 +629,7 @@ private fun WeatherEventEffect(viewModel: WeatherViewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is WeatherFeatureEvent.ShowMessage ->
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                    NativeUiEventBus.showMessage(event.message)
             }
         }
     }
