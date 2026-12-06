@@ -13,9 +13,9 @@ import com.pixel.callreminderprototype.features.reminders.data.ReminderJsonCodec
 import com.pixel.callreminderprototype.features.reminders.data.ReminderRepositoryImpl
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.domain.repository.ReminderRepository
-import com.pixel.callreminderprototype.features.todo.data.TodoStore
 import com.pixel.callreminderprototype.features.todo.data.TodoJsonCodec
-import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
+import com.pixel.callreminderprototype.features.todo.data.TodoRepositoryImpl
+import com.pixel.callreminderprototype.features.todo.domain.repository.TodoRepository
 import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
 import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
@@ -30,6 +30,9 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
         private val reminderRepository: ReminderRepository by lazy {
             ReminderRepositoryImpl(activity.applicationContext)
+        }
+        private val todoRepository: TodoRepository by lazy {
+            TodoRepositoryImpl(activity.applicationContext)
         }
 
         @JavascriptInterface
@@ -103,15 +106,13 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getTodos(): String = TodoJsonCodec.encodeArray(TodoStore.all(activity))
+        fun getTodos(): String = TodoJsonCodec.encodeArray(runBlocking { todoRepository.getAll() })
 
         @JavascriptInterface
         fun replaceTodos(raw: String): String {
             return try {
-                val normalized = TodoJsonCodec.decodeArrayStrict(raw).filter { item ->
-                    item.id.isNotBlank() && item.title.isNotBlank()
-                }.map { it.copy(id = it.id.trim(), title = it.title.trim()) }
-                TodoStore.saveAll(activity, normalized)
+                val decoded = TodoJsonCodec.decodeArrayStrict(raw)
+                runBlocking { todoRepository.replaceAll(decoded) }
                 getTodos()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save tasks").toString()
