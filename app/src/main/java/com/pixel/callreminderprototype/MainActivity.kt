@@ -258,6 +258,15 @@ class MainActivity : Activity(), CityLocationPermissionHost {
 
     private fun openCallingAccountsSettings() = telecomAccountCoordinator.openCallingAccountsSettings()
 
-    internal fun requestReminderCall(title: String, message: String): Boolean =
-        telecomAccountCoordinator.requestReminderCall(title, message)
+    internal fun requestReminderCall(
+        title: String,
+        message: String,
+        reminderId: String,
+        occurrenceTimeMillis: Long
+    ): Boolean = telecomAccountCoordinator.requestReminderCall(
+        title,
+        message,
+        reminderId,
+        occurrenceTimeMillis
+    )
 }
