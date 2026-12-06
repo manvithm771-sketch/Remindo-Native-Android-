@@ -27,6 +27,42 @@ object DurableJsonStore {
         atomicFile(context, name).baseFile.exists()
     }
 
+    /**
+     * Reads a durable JSON document, importing its previous SharedPreferences
+     * value exactly once when the durable file does not yet exist.
+     *
+     * The check, legacy read and first write share the same process lock so
+     * concurrent bridge/store reads cannot race the one-time migration.
+     * An empty legacy value keeps the caller's fallback and does not create a
+     * durable document, matching the previous store migration behavior.
+     */
+    fun readWithLegacyPreferences(
+        context: Context,
+        name: String,
+        legacyPreferencesName: String,
+        legacyKey: String,
+        fallback: String = "[]"
+    ): String = synchronized(lock) {
+        val file = atomicFile(context, name)
+        if (file.baseFile.exists()) {
+            return@synchronized try {
+                file.openRead().bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+            } catch (_: Exception) {
+                fallback
+            }
+        }
+
+        val legacyValue = context.getSharedPreferences(
+            legacyPreferencesName,
+            Context.MODE_PRIVATE
+        ).getString(legacyKey, fallback) ?: fallback
+
+        if (legacyValue != fallback) {
+            write(context, name, legacyValue)
+        }
+        legacyValue
+    }
+
     fun read(context: Context, name: String, fallback: String = "[]"): String = synchronized(lock) {
         val file = atomicFile(context, name)
         if (!file.baseFile.exists()) return@synchronized fallback
