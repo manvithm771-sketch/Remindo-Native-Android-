@@ -19,7 +19,7 @@ object ReminderStore {
             legacyPreferencesName = PREFS,
             legacyKey = KEY_ITEMS
         )
-        return ReminderJsonCodec.decodeArray(raw)
+        return ReminderJsonCodec.decodeArray(raw).toMutableList()
     }
 
     fun saveAll(context: Context, items: List<ReminderItem>) {
