@@ -15,14 +15,18 @@ import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderI
 import com.pixel.callreminderprototype.features.todo.data.TodoStore
 import com.pixel.callreminderprototype.features.todo.data.TodoJsonCodec
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
-import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
-import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
+import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
+import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 
 internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         private val profileRepository by lazy { ProfileRepositoryImpl(activity.applicationContext) }
+        private val weatherRepository: WeatherRepository by lazy {
+            WeatherRepositoryImpl(activity.applicationContext)
+        }
 
         @JavascriptInterface
         fun requestCityLocation(): Boolean {
@@ -131,18 +135,24 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getWeatherSettings(): String = WeatherSettingsStore.read(activity).toJson().toString()
+        fun getWeatherSettings(): String {
+            return try {
+                runBlocking { weatherRepository.getSettings() }.toBridgeJson()
+            } catch (_: Exception) {
+                JSONObject().put("error", "Unable to read weather settings").toString()
+            }
+        }
 
         @JavascriptInterface
         fun saveWeatherSettings(raw: String): String {
             return try {
-                val o = JSONObject(raw)
-                val city = o.optString("city", "").trim()
-                val language = o.optString("language", "en")
-                val enabled = o.optBoolean("enabled", false)
-                WeatherSettingsStore.save(activity, city, language, enabled)
-                if (enabled && city.isNotBlank()) WeatherAlarmScheduler.scheduleNext(activity)
-                else WeatherAlarmScheduler.cancelScheduled(activity)
+                val input = JSONObject(raw)
+                val settings = WeatherSettings(
+                    city = input.optString("city", "").trim(),
+                    language = input.optString("language", "en"),
+                    enabled = input.optBoolean("enabled", false)
+                )
+                runBlocking { weatherRepository.saveSettings(settings) }
                 getWeatherSettings()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save weather settings").toString()
@@ -211,6 +221,12 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
                 JSONObject().put("error", error.message ?: "Unable to save user account").toString()
             }
         }
+
+        private fun WeatherSettings.toBridgeJson(): String = JSONObject()
+            .put("city", city)
+            .put("language", language)
+            .put("enabled", enabled)
+            .toString()
 
         private fun UserProfile.toBridgeJson(): String = JSONObject()
             .put("firstName", name)
