@@ -53,7 +53,6 @@ fun RemindoAppShell(
         val currentDestination =
             RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
         val isTodoRoute = route?.startsWith("todo") == true
-        val isTodoRoute = route?.startsWith("todo") == true
         val isReminderRoute = route?.startsWith("reminders") == true || route == RemindoDestination.Home.route
         val rootNavigationSelection = NativeNavigationPolicy.rootSelection(route)
         val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
