@@ -130,7 +130,11 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
       - name: Run Android instrumentation tests on API 35 emulator
+        id: instrumentation
         if: github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        continue-on-error: true
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -181,5 +185,15 @@ jobs:
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Enforce instrumentation test result after build evidence is collected
+        if: always() && github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        env:
+          INSTRUMENTATION_OUTCOME: ${{ steps.instrumentation.outcome }}
+        run: |
+          if [ "$INSTRUMENTATION_OUTCOME" != "success" ]; then
+            echo "Android instrumentation tests did not pass: $INSTRUMENTATION_OUTCOME"
+            exit 1
+          fi
 
 # Phase 3.9.8–3.9.10 validation jobs are branch-scoped above; 3.9.10 adds emulator instrumentation and release-manifest checks.
