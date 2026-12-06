@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixel.callreminderprototype.core.designsystem.components.NativeBrushStrokeRow
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import java.text.DateFormat
@@ -107,9 +108,10 @@ internal fun ReminderHomeScreen(
                         modifier = Modifier.fillMaxSize().weight(1f).padding(top = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(visible, key = { it.id }) { item ->
+                        itemsIndexed(visible, key = { _, item -> item.id }) { index, item ->
                             ReminderCard(
                                 item = item,
+                                index = index,
                                 onEdit = { onEdit(item) },
                                 onToggle = { viewModel.setEnabled(item.id, it) },
                                 onDelete = { pendingDelete = item }
@@ -140,6 +142,7 @@ internal fun ReminderHomeScreen(
 @Composable
 private fun ReminderCard(
     item: ReminderItem,
+    index: Int,
     onEdit: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit
@@ -151,18 +154,18 @@ private fun ReminderCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(item.title, color = ReminderInk, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(item.timeMillis)),
-                        color = ReminderInk.copy(alpha = 0.72f),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
+            NativeBrushStrokeRow(
+                index = index,
+                title = item.title,
+                subtitle = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                    .format(Date(item.timeMillis)),
+                topRightLabel = if (item.enabled) null else "Paused",
+                trailingContent = {
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit reminder", tint = ReminderBrown)
+                    }
                 }
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit reminder", tint = ReminderBrown) }
-            }
+            )
             if (item.description.isNotBlank()) {
                 Text(item.description, color = ReminderInk.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             }
