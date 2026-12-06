@@ -111,7 +111,7 @@ fun RemindoNavHost(
             when {
                 selected != null -> ReminderDetailScreen(
                     item = selected,
-                    index = reminders.indexOf(selected),
+                    index = reminders?.indexOf(selected) ?: 0,
                     onBack = { navController.popBackStack() },
                     onEdit = { item ->
                         navController.navigate(RemindoDestination.ReminderEditor.route + "?id=" + item.id)
