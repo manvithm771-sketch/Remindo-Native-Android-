@@ -66,6 +66,17 @@ internal object AutomationJsonCodec {
     fun encodeArray(items: List<AutomationItem>): String =
         JSONArray().also { array -> items.forEach { array.put(encode(it)) } }.toString()
 
+    /** Preserves the historical durable-file shape (no days key; blank mealTiming omitted). */
+    fun encodeStoredArray(items: List<AutomationItem>): String =
+        JSONArray().also { array ->
+            items.forEach { item ->
+                array.put(encode(item).apply {
+                    remove("days")
+                    if (item.mealTiming.isBlank()) remove("mealTiming")
+                })
+            }
+        }.toString()
+
     private fun JSONObject.optionalLong(key: String): Long? =
         if (has(key) && !isNull(key)) optLong(key) else null
 }
