@@ -296,7 +296,10 @@ private fun TimeWheelColumn(
                 kotlin.math.abs((item.offset + item.size / 2) - center)
             }
             nearest?.let { item ->
-                nearestEnabledWheelIndex(item.index, values.size, isItemEnabled)?.let(onSelect)
+                nearestEnabledWheelIndex(item.index, values.size, isItemEnabled)?.let { target ->
+                    if (target != safeIndex) WheelTickPlayer.play(if (target < safeIndex) "up" else "down")
+                    onSelect(target)
+                }
             }
         }
     }
@@ -311,6 +314,7 @@ private fun TimeWheelColumn(
         itemsIndexed(values) { index, value ->
             Box(
                 modifier = Modifier.fillMaxWidth().height(44.dp).clickable(enabled = isItemEnabled(index)) {
+                    if (index != safeIndex) WheelTickPlayer.play(if (index < safeIndex) "up" else "down")
                     onSelect(index)
                 },
                 contentAlignment = Alignment.Center
