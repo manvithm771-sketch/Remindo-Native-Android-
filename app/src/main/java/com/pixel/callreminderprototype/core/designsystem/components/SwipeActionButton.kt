@@ -53,6 +53,7 @@ internal fun SwipeActionButton(
     knobContentColor: Color,
     delayMillis: Long,
     modifier: Modifier = Modifier,
+    onBegin: () -> Boolean = { true },
     onComplete: () -> Unit
 ) {
     val density = LocalDensity.current
@@ -62,6 +63,7 @@ internal fun SwipeActionButton(
     val maxDragX = (trackWidthPx - knobSizePx - trackPaddingPx).coerceAtLeast(0f)
     var dragX by remember { mutableFloatStateOf(0f) }
     var status by remember { mutableStateOf(SwipeActionStatus.Idle) }
+    val latestOnBegin by rememberUpdatedState(onBegin)
     val latestOnComplete by rememberUpdatedState(onComplete)
 
     LaunchedEffect(status) {
@@ -111,7 +113,7 @@ internal fun SwipeActionButton(
                                     if (maxDragX > 0f) {
                                         dragX = (dragX + dragAmount).coerceIn(0f, maxDragX)
                                         if (SwipeActionThreshold.reachedEnd(dragX, maxDragX)) {
-                                            status = SwipeActionStatus.Waiting
+                                            if (latestOnBegin()) status = SwipeActionStatus.Waiting else dragX = 0f
                                         }
                                     }
                                 },
