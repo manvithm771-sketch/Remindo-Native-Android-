@@ -75,6 +75,20 @@ Native implementation:
 
 Tests: four JVM methods cover midnight, noon, afternoon/late-night conversion and minute bounds. Four more cover date-aware past-time selection, future dates, past dates and allow-past-time behavior.
 
+## Migrated gap 5 — To-do task-card swipe behavior
+
+Legacy source: `src/features/todo/components/TodoTaskCard.tsx`
+
+Native implementation:
+- Restored the future-task swipe reveal instead of disabling all gestures for future tasks.
+- Future tasks reveal the explanatory “days after you complete this task” message after a 55 dp swipe, without marking the task complete or missed.
+- Current/overdue tasks retain right-swipe Complete and left-swipe Missed actions.
+- Restored the responsive completion threshold: 28% of card width, bounded between 64 dp and 120 dp.
+- Preserved the reveal backgrounds and left/right status labels without redesigning the To-do card itself.
+- Added `TodoSwipePolicy.kt` to isolate threshold, future reveal and day-count rules.
+
+Tests: five JVM methods cover responsive minimum/maximum thresholds, future reveal direction/threshold and rounded non-negative day counts.
+
 ## Migrated gap 5 — Native wheel and swipe sound
 
 - Added `core/designsystem/components/WheelTickPlayer.kt`.
@@ -91,14 +105,15 @@ Runtime loudness, latency and cleanup still require device acceptance.
 - 5 hydration quantity option tests.
 - 4 shared time conversion tests.
 - 4 date-aware time-selection tests.
-- **17 new Phase 4.2 JVM test methods authored.** CI execution is not yet confirmed.
+- 5 To-do swipe-policy tests.
+- **22 new Phase 4.2 JVM test methods authored.** CI execution is not yet confirmed.
 
 ## Remaining Phase 4.2 work
 
 - Audit every remaining TypeScript/TSX screen and shared component against its native counterpart.
 - Compare actual behavior, not filenames: gestures, validation, state transitions, date/time edge cases, audio, persistence and platform calls.
 - Migrate additional missing features into their owning Kotlin packages.
-- Verify onboarding/profile, all reminder paths, To-do, Auto/Tablets/Hydration and weather end-to-end.
+- Verify onboarding/profile, all reminder paths, To-do (including future-task reveal), Auto/Tablets/Hydration and weather end-to-end.
 - Produce a reproducible source-line language report and migration matrix.
 - Run JVM tests, Android build and emulator instrumentation; complete owner device acceptance.
 
