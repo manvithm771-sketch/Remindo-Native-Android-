@@ -63,40 +63,55 @@ internal data class TimeWheelParts(
     val periodIndex: Int
 )
 
+internal object NativeTimeSelectionPolicy {
+    fun isSelectable(
+        hour24: Int,
+        minute: Int,
+        selectedDateMillis: Long?,
+        allowPastTime: Boolean,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Boolean {
+        val now = Calendar.getInstance().apply { timeInMillis = nowMillis }
+        val currentMinute = (now.clone() as Calendar).apply {
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val candidate = Calendar.getInstance().apply {
+            timeInMillis = selectedDateMillis ?: nowMillis
+            set(Calendar.HOUR_OF_DAY, hour24)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (selectedDateMillis != null) {
+            val selectedDayStart = (candidate.clone() as Calendar).apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+            }.timeInMillis
+            val todayStart = (now.clone() as Calendar).apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            if (selectedDayStart > todayStart) return true
+        }
+        if (allowPastTime && candidate.timeInMillis < currentMinute.timeInMillis) return true
+        return candidate.timeInMillis >= currentMinute.timeInMillis + 60_000L
+    }
+}
+
 private fun isWheelTimeSelectable(
     hour24: Int,
     minute: Int,
     selectedDateMillis: Long?,
     allowPastTime: Boolean
-): Boolean {
-    val now = Calendar.getInstance()
-    val currentMinute = (now.clone() as Calendar).apply {
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val candidate = Calendar.getInstance().apply {
-        timeInMillis = selectedDateMillis ?: now.timeInMillis
-        set(Calendar.HOUR_OF_DAY, hour24)
-        set(Calendar.MINUTE, minute)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    if (selectedDateMillis != null) {
-        val selectedDayStart = (candidate.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-        }.timeInMillis
-        val todayStart = (now.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        if (selectedDayStart > todayStart) return true
-    }
-    if (allowPastTime && candidate.timeInMillis < currentMinute.timeInMillis) return true
-    return candidate.timeInMillis >= currentMinute.timeInMillis + 60_000L
-}
+): Boolean = NativeTimeSelectionPolicy.isSelectable(
+    hour24 = hour24,
+    minute = minute,
+    selectedDateMillis = selectedDateMillis,
+    allowPastTime = allowPastTime
+)
 
 private fun hourFromWheel(hourIndex: Int, periodIndex: Int): Int {
     val hour12 = TimeWheelHours.getOrNull(hourIndex)?.toIntOrNull() ?: 8
