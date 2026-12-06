@@ -102,10 +102,9 @@ Tests: three JVM methods verify the 112-entry library, valid index selection and
 
 ## Migrated gap 5 — Native wheel and swipe sound
 
-- Added `core/designsystem/components/WheelTickPlayer.kt`.
-- Generates a short directional PCM tick using Android AudioTrack.
-- Hydration and time wheels play ticks as the centered item changes.
-- Swipe actions play a tick when completion is accepted.
+- Added `core/designsystem/components/WheelTickPlayer.kt` and `NavigationTabSoundPlayer.kt`.
+- Generates the legacy directional wheel tick and marimba-like tab-selection sound using Android AudioTrack PCM.
+- Hydration/time wheels play ticks as the centered item changes; swipe actions tick when completion is accepted; native bottom-navigation tabs play their corresponding sound.
 - AudioTrack cleanup uses a playback marker plus a timed fallback; playback is rate-limited to avoid excessive track creation.
 
 Runtime loudness, latency and cleanup still require device acceptance.
