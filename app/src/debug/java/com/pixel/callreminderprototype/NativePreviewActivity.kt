@@ -7,13 +7,18 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import com.pixel.callreminderprototype.core.navigation.RemindoAppShell
 import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
+import com.pixel.callreminderprototype.platform.notification.NativeNotificationRoute
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 
 /**
  * Debug-only launcher for exercising Compose feature migrations.
  * Uses the same shared startup and alarm-restoration lifecycle as production,
  * without creating a WebView. The production launcher remains MainActivity.
  */
-class NativePreviewActivity : ComponentActivity() {
+class NativePreviewActivity : ComponentActivity(), CityLocationPermissionHost {
+    private val cityLocationPermissionController by lazy { CityLocationPermissionController(this) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         RemindoHostLifecycle.initialize(this)
@@ -25,8 +30,27 @@ class NativePreviewActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = true
         }
         setContent {
-            RemindoAppShell()
+            val startDestination = NativeNotificationRoute.destinationFrom(intent)
+                ?: RemindoDestination.OnboardingGate.route
+            RemindoAppShell(startDestination = startDestination)
         }
+    }
+
+    override fun requestCityLocation(
+        onCityDetected: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        cityLocationPermissionController.requestCityLocation(onCityDetected, onError)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
     }
 
     override fun onResume() {
