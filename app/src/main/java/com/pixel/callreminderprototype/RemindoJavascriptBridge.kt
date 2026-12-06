@@ -4,9 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.webkit.JavascriptInterface
-import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.automation.data.AutomationJsonCodec
-import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.features.automation.data.AutomationRepositoryImpl
+import com.pixel.callreminderprototype.features.automation.domain.repository.AutomationRepository
 import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 import com.pixel.callreminderprototype.features.reminders.data.ReminderJsonCodec
@@ -33,6 +33,9 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
         private val todoRepository: TodoRepository by lazy {
             TodoRepositoryImpl(activity.applicationContext)
+        }
+        private val automationRepository: AutomationRepository by lazy {
+            AutomationRepositoryImpl(activity.applicationContext)
         }
 
         @JavascriptInterface
@@ -120,17 +123,15 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getAutomations(): String = AutomationJsonCodec.encodeArray(AutomationStore.all(activity))
+        fun getAutomations(): String = AutomationJsonCodec.encodeArray(runBlocking {
+            automationRepository.getAll()
+        })
 
         @JavascriptInterface
         fun replaceAutomations(raw: String): String {
             return try {
-                val old = AutomationStore.all(activity)
                 val next = AutomationJsonCodec.decodeArrayStrict(raw)
-                old.forEach { previous ->
-                    if (next.none { it.id == previous.id }) AutomationStore.delete(activity, previous.id)
-                }
-                next.forEach { AutomationStore.save(activity, it) }
+                runBlocking { automationRepository.replaceAll(next) }
                 getAutomations()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save automations").toString()
