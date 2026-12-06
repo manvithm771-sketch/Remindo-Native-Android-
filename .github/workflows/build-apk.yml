@@ -138,18 +138,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # The release variant is built only on the 3.9.6 readiness branch.
+      # The release variant is built on the 3.9.6 readiness and 3.9.8 final-validation branches.
       # This is an unsigned verification build, not a Play Store release.
       - name: Build unsigned release variant for readiness verification
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness'
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation'
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
       - name: Verify merged release manifest and rollback boundary
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness'
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation'
         run: python3 scripts/verify_release_host_manifest.py
 
       - name: Upload unsigned release verification APK
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness'
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation'
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-release-unsigned-verification
@@ -157,5 +157,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Phase 3.9.8 source-contract and unit-test validation is branch-scoped above.
-# The source verifier's bridge annotation matcher is validated on this revision.
+# Phase 3.9.8 source-contract, unit-test, and release-manifest validation is branch-scoped above.
