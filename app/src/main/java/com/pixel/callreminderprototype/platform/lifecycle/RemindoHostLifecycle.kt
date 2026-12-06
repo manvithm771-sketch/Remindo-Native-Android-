@@ -3,9 +3,7 @@ package com.pixel.callreminderprototype.platform.lifecycle
 import android.content.Context
 import com.pixel.callreminderprototype.InstallIdentity
 import com.pixel.callreminderprototype.ReminderNotification
-import com.pixel.callreminderprototype.features.automation.data.AutomationStore
-import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
-import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.platform.alarm.NativeAlarmCoordinator
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 
 /**
@@ -32,8 +30,6 @@ object RemindoHostLifecycle {
      */
     fun onHostResumed(context: Context) {
         val appContext = context.applicationContext
-        ReminderStore.scheduleAll(appContext)
-        AutomationStore.scheduleAll(appContext)
-        WeatherAlarmScheduler.scheduleNext(appContext)
+        NativeAlarmCoordinator.reconcileAll(appContext)
     }
 }
