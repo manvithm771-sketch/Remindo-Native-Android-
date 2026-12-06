@@ -4,7 +4,7 @@
         <activity
             android:name=".NativePreviewActivity"
             android:exported="true"
-            android:label="Remindo Native Preview">
+            android:label="Remindo Native Host">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

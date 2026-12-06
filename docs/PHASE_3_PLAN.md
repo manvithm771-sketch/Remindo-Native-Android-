@@ -9,7 +9,10 @@
 - [x] 3.9.4: inventory all 23 JavaScript bridge methods and map each to its current native owner, temporary retention requirement or retirement-candidate decision.
 - [x] 3.9.4: document data ownership, compatibility invariants and non-bridge WebView host contracts.
 - [x] 3.9.4 React/TypeScript call-site audit completed; retirement-candidate owner acceptance remains pending.
-- [ ] 3.9.5: implement the production Compose host behind a reversible test entry; retain MainActivity/WebView as production launcher.
+- [x] 3.9.5: add reusable NativeComposeHostActivity using the shared lifecycle coordinator, native permission/location host contract and validated Compose notification route.
+- [x] 3.9.5: expose the host only through a debug-only NativePreviewActivity subclass and debug launcher entry; MainActivity remains the release launcher.
+- [ ] 3.9.5 integrated debug APK CI succeeds.
+- [ ] 3.9.5 owner device-tests native host launch, onboarding, feature navigation, notification route, location and alarm restoration.
 - [ ] 3.9.6: validate release manifest and build-pipeline readiness while preserving rollback.
 - [ ] 3.9.7: prepare a separate production launcher cutover proposal; requires explicit owner approval.
 - Remove WebView/React only after all required feature replacements are accepted and the owner explicitly approves.

@@ -23,6 +23,7 @@ on:
       - phase-3.9.2-shared-host-lifecycle-implementation
       - phase-3.9.3-native-routing-parity
       - phase-3.9.4-bridge-capability-retirement-matrix
+      - phase-3.9.5-reversible-native-compose-host
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"

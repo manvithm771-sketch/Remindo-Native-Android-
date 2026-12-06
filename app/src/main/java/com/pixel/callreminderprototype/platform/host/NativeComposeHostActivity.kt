@@ -1,0 +1,69 @@
+package com.pixel.callreminderprototype.platform.host
+
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.core.view.WindowCompat
+import com.pixel.callreminderprototype.core.navigation.RemindoAppShell
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
+import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
+import com.pixel.callreminderprototype.platform.notification.NativeNotificationRoute
+
+/**
+ * Reusable Compose application host.
+ *
+ * This class is compiled into the app but is deliberately not registered as a
+ * release launcher in the main manifest. The debug-only NativePreviewActivity
+ * subclasses it so the native host can be exercised without replacing the
+ * existing MainActivity/WebView production entry point.
+ */
+open class NativeComposeHostActivity : ComponentActivity(), CityLocationPermissionHost {
+
+    private val cityLocationPermissionController by lazy {
+        CityLocationPermissionController(this)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        RemindoHostLifecycle.initialize(this)
+
+        window.statusBarColor = Color.rgb(250, 223, 182)
+        window.navigationBarColor = Color.rgb(250, 223, 182)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
+        val startDestination = NativeNotificationRoute.destinationFrom(intent)
+            ?: RemindoDestination.OnboardingGate.route
+
+        setContent {
+            RemindoAppShell(startDestination = startDestination)
+        }
+    }
+
+    override fun requestCityLocation(
+        onCityDetected: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        cityLocationPermissionController.requestCityLocation(onCityDetected, onError)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        RemindoHostLifecycle.onHostResumed(this)
+    }
+}

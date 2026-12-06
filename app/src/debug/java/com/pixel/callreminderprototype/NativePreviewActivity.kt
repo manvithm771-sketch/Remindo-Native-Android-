@@ -1,60 +1,11 @@
 package com.pixel.callreminderprototype
 
-import android.graphics.Color
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.core.view.WindowCompat
-import com.pixel.callreminderprototype.core.navigation.RemindoAppShell
-import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
-import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
-import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
-import com.pixel.callreminderprototype.platform.notification.NativeNotificationRoute
-import com.pixel.callreminderprototype.core.navigation.RemindoDestination
+import com.pixel.callreminderprototype.platform.host.NativeComposeHostActivity
 
 /**
- * Debug-only launcher for exercising Compose feature migrations.
- * Uses the same shared startup and alarm-restoration lifecycle as production,
- * without creating a WebView. The production launcher remains MainActivity.
+ * Debug-only launcher for exercising the reusable native Compose host.
+ *
+ * This Activity exists only in the debug manifest. The release launcher
+ * remains MainActivity until a separately approved production cutover.
  */
-class NativePreviewActivity : ComponentActivity(), CityLocationPermissionHost {
-    private val cityLocationPermissionController by lazy { CityLocationPermissionController(this) }
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        RemindoHostLifecycle.initialize(this)
-
-        window.statusBarColor = Color.rgb(250, 223, 182)
-        window.navigationBarColor = Color.rgb(250, 223, 182)
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
-        setContent {
-            val startDestination = NativeNotificationRoute.destinationFrom(intent)
-                ?: RemindoDestination.OnboardingGate.route
-            RemindoAppShell(startDestination = startDestination)
-        }
-    }
-
-    override fun requestCityLocation(
-        onCityDetected: (String) -> Unit,
-        onError: (String) -> Unit
-    ) {
-        cityLocationPermissionController.requestCityLocation(onCityDetected, onError)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        RemindoHostLifecycle.onHostResumed(this)
-    }
-}
+class NativePreviewActivity : NativeComposeHostActivity()
