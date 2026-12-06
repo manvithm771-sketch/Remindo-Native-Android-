@@ -1,3 +1,20 @@
+### 3.9.8 — Final Native Integration Validation
+
+- [x] Record owner confirmation that the Phase 3.9.5 Native Host works on the physical device.
+- [x] Add a static source-contract verifier for the complete 23-method JavaScript bridge and required native host/platform/feature owners.
+- [x] Define the final feature, data, permission, Telecom, alarm, bridge and rollback acceptance matrix.
+- [ ] CI: static integration-contract verifier passes.
+- [ ] CI: Gradle unit-test task completes; report the actual number of tests (do not imply coverage if no tests exist).
+- [ ] CI: integrated debug APK build and artifact upload pass.
+- [ ] Owner completes remaining end-to-end feature and lifecycle regression.
+- [ ] Owner accepts the final keep/replace/retire disposition for remaining React bridge callers.
+- [ ] Physical-device rollback rehearsal is documented and accepted.
+- [ ] Explicit owner approval for a separate production launcher implementation phase.
+
+Safety: no runtime source, main/release manifest, notification routing, WebView, React assets, bridge API, persistence schema, alarm identity, Telecom identity, signing or publishing changes. Destination main remains untouched. Original RemindoX remains strictly off-limits.
+
+Implementation record: [PHASE_3_9_8_FINAL_NATIVE_INTEGRATION_VALIDATION.md](PHASE_3_9_8_FINAL_NATIVE_INTEGRATION_VALIDATION.md)
+
 ### 3.9 — Full native integration and WebView retirement review
 
 #### Completed engineering / CI work
