@@ -6,6 +6,7 @@ import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderI
 interface ReminderRepository {
     suspend fun getAll(): List<ReminderItem>
     suspend fun save(item: ReminderItem)
+    suspend fun replaceAll(items: List<ReminderItem>)
     suspend fun setEnabled(id: String, enabled: Boolean)
     suspend fun delete(id: String)
 }
