@@ -38,6 +38,8 @@ object ReminderStore {
         val items = all(context)
         val index = items.indexOfFirst { it.id == id }
         if (index < 0) return
+        val currentCompletion = items[index].completedOccurrenceAt
+        if (!ReminderCompletionPolicy.shouldApply(currentCompletion, occurrenceTimeMillis)) return
         items[index] = items[index].copy(completedOccurrenceAt = occurrenceTimeMillis)
         saveAll(context, items)
         android.util.Log.i("ReminderStore", "Marked reminder occurrence completed id=$id")
