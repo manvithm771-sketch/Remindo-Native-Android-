@@ -39,7 +39,10 @@ private val TodoNavBrown = Color(0xFF32190F)
 private val TodoNavTan = Color(0xFFFADFB6)
 
 @Composable
-fun RemindoAppShell(modifier: Modifier = Modifier) {
+fun RemindoAppShell(
+    modifier: Modifier = Modifier,
+    startDestination: String = RemindoDestination.OnboardingGate.route
+) {
     RemindoTheme {
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
@@ -88,7 +91,8 @@ fun RemindoAppShell(modifier: Modifier = Modifier) {
         ) { contentPadding ->
             RemindoNavHost(
                 navController = navController,
-                modifier = Modifier.padding(contentPadding)
+                modifier = Modifier.padding(contentPadding),
+                startDestination = startDestination
             )
         }
     }
