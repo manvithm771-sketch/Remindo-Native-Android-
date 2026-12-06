@@ -107,14 +107,6 @@ fun WeatherScreen(
             ) {
                 Text("Weather settings", style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(
-                    value = city,
-                    onValueChange = { city = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("City") },
-                    placeholder = { Text("Enter city name") },
-                    singleLine = true
-                )
-                OutlinedTextField(
                     value = language,
                     onValueChange = { language = it },
                     modifier = Modifier.fillMaxWidth(),
