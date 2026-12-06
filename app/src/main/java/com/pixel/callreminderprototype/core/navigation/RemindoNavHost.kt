@@ -563,6 +563,19 @@ fun RemindoNavHost(
 @Composable
 private fun ReminderEventEffect(viewModel: ReminderViewModel) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // App.tsx refreshed reminder persistence whenever the WebView regained focus.
+    // Native Telecom can complete a reminder while this Activity is backgrounded,
+    // so refresh the repository when the Compose host returns to the foreground.
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
