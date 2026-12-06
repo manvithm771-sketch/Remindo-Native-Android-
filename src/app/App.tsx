@@ -157,9 +157,12 @@ export function App() {
 
   const handleTriggerCall = useCallback((payload: IncomingCallPayload) => {
     if (typeof window !== "undefined" && window.RemindoNative) {
+      const isReminderOccurrence = payload.occurrenceTimeMillis != null;
       const started = window.RemindoNative.requestIncomingCall(
         payload.title,
-        payload.spokenMessage
+        payload.spokenMessage,
+        isReminderOccurrence ? payload.id : "",
+        isReminderOccurrence ? payload.occurrenceTimeMillis : 0
       );
       if (!started) showToast("Android could not start the reminder call. Check Calling Accounts setup.");
       return;
