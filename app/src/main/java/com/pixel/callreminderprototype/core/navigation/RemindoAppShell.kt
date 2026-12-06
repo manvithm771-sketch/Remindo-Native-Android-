@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTopAppBar
 import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
+import com.pixel.callreminderprototype.platform.host.ApplyNativeSystemBarStyle
 
 private val TodoNavBrown = Color(0xFF32190F)
 private val TodoNavTan = Color(0xFFFADFB6)
@@ -47,6 +48,7 @@ fun RemindoAppShell(
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
         val route = backStackEntry?.destination?.route
+        ApplyNativeSystemBarStyle(route)
         val currentDestination =
             RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
         val isTodoRoute = route?.startsWith("todo") == true
