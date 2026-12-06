@@ -33,12 +33,19 @@ internal class TelecomAccountCoordinator(
         }
     }
 
-    fun requestReminderCall(title: String, message: String): Boolean {
+    fun requestReminderCall(
+        title: String,
+        message: String,
+        reminderId: String,
+        occurrenceTimeMillis: Long
+    ): Boolean {
         return try {
             val extras = ReminderCallContract.createExtras(
                 title = title.ifBlank { "Reminder" },
                 speechLanguage = "en",
-                spokenMessage = message
+                spokenMessage = message,
+                reminderId = reminderId.takeIf { it.isNotBlank() },
+                occurrenceTimeMillis = occurrenceTimeMillis.takeIf { it > 0L }
             )
             telecom.addNewIncomingCall(accountHandle, extras)
             true
