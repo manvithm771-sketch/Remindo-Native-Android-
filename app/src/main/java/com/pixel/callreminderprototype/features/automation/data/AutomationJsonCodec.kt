@@ -6,17 +6,19 @@ import org.json.JSONObject
 
 /** Single JSON contract for automation records shared by persistence and the legacy bridge. */
 internal object AutomationJsonCodec {
-    fun decodeArray(raw: String): List<AutomationItem> {
-        val result = mutableListOf<AutomationItem>()
-        try {
-            val array = JSONArray(raw)
-            for (index in 0 until array.length()) {
-                result.add(decode(array.getJSONObject(index)))
-            }
-        } catch (_: Exception) {
-            // Preserve the existing store contract: malformed documents read as an empty list.
+    fun decodeArray(raw: String): List<AutomationItem> = try {
+        decodeArrayStrict(raw)
+    } catch (_: Exception) {
+        // Preserve the existing store contract: malformed documents read as an empty list.
+        emptyList()
+    }
+
+    /** Strict variant for bridge calls, where malformed input must return an error. */
+    fun decodeArrayStrict(raw: String): List<AutomationItem> {
+        val array = JSONArray(raw)
+        return buildList {
+            for (index in 0 until array.length()) add(decode(array.getJSONObject(index)))
         }
-        return result
     }
 
     fun decode(json: JSONObject): AutomationItem {
