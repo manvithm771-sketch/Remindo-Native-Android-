@@ -28,9 +28,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 internal enum class TodoCardStatus(val label: String, val tint: Color) {
@@ -83,7 +80,7 @@ internal fun TodoTaskCard(
         else -> Color.Transparent
     }
     val futureMessage = run {
-        val days = max(0, ((taskDay - todayStart).toDouble() / 86_400_000.0).roundToInt())
+        val days = TodoSwipePolicy.daysUntilTask(taskDay, todayStart)
         "$days ${if (days == 1) "day" else "days"} after you complete this task"
     }
     val cardShape = RoundedCornerShape(20.dp)
@@ -129,15 +126,16 @@ internal fun TodoTaskCard(
                                 },
                                 onDragEnd = {
                                     if (isFuture) {
-                                        if (abs(dragOffset) >= 55.dp.toPx()) {
+                                        if (TodoSwipePolicy.shouldRevealFutureTask(dragOffset, 55.dp.toPx())) {
                                             futureSwipeDirection = if (dragOffset > 0f) FutureSwipeDirection.Right else FutureSwipeDirection.Left
                                         } else if (futureSwipeDirection != null) {
                                             futureSwipeDirection = null
                                         }
                                     } else {
-                                        val commitThreshold = max(
-                                            64.dp.toPx(),
-                                            min(120.dp.toPx(), size.width * 0.28f)
+                                        val commitThreshold = TodoSwipePolicy.completionThresholdPx(
+                                            widthPx = size.width.toFloat(),
+                                            minimumPx = 64.dp.toPx(),
+                                            maximumPx = 120.dp.toPx()
                                         )
                                         if (dragOffset >= commitThreshold) onCompleteTodo?.invoke(item.id)
                                         else if (dragOffset <= -commitThreshold) onMarkMissed?.invoke(item.id)
