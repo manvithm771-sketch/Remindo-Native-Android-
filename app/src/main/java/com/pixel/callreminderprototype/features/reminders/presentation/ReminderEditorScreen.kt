@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +39,6 @@ import java.util.UUID
 
 private val EditorPaper = Color(0xFFFADFB6)
 private val EditorInk = Color(0xFF19191D)
-private val EditorAccent = Color(0xFFB95B1F)
 
 @Composable
 internal fun ReminderEditorScreen(
