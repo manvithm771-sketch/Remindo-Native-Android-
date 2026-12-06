@@ -30,7 +30,7 @@ class TodoSwipePolicyTest {
 
     @Test
     fun futureTaskDaysAreRoundedAndNeverNegative() {
-        assertEquals(2, TodoSwipePolicy.daysUntilTask(2_000_000L, 0L))
-        assertEquals(0, TodoSwipePolicy.daysUntilTask(0L, 2_000_000L))
+        assertEquals(2, TodoSwipePolicy.daysUntilTask(172_800_000L, 0L))
+        assertEquals(0, TodoSwipePolicy.daysUntilTask(0L, 172_800_000L))
     }
 }
