@@ -135,3 +135,10 @@ Confirmed caller relationships:
 - **Retire only with the React host:** bridge methods whose native replacements are complete but whose React callers remain, including reminder, To-do, automation, weather settings, profile and install-identity adapters.
 - **Candidate for independent retirement:** `testWeatherCall`, subject to confirmation that no diagnostic or product workflow relies on it.
 - **Native host work still required:** move screen-specific system-bar styling into a Compose destination/window-chrome contract. This is an active React dependency and is not yet a completed native parity item.
+
+
+## Build prerequisite carried forward from Phase 3.9.3
+
+The first integrated build for the latest Phase 3.9.3 branch head failed during Kotlin compilation in the debug-only `NativePreviewActivity` permission callback override. The compiler reported that the override signature did not match `ComponentActivity` and that the permissions array type was incompatible.
+
+A narrow compatibility correction is included in this 3.9.4 branch: the `ComponentActivity` override now accepts `Array<String>`, matching the AndroidX API signature. No permission request code, controller call, runtime permission policy or production Activity behaviour was changed. The correction is awaiting the current branch's CI result; it is not yet considered build-verified.
