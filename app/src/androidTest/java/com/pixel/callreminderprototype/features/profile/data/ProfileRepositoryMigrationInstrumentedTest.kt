@@ -40,7 +40,7 @@ class ProfileRepositoryMigrationInstrumentedTest {
         assertEquals("9876543210", migrated?.phoneNumber)
         assertEquals("user@example.com", migrated?.email)
         assertEquals("", migrated?.city)
-        assertEquals(createdAt, migrated?.createdAt)
+        assertEquals(createdAt, migrated?.createdAt ?: -1L)
         assertTrue(DurableJsonStore.exists(context, "user-account"))
 
         context.getSharedPreferences("call_reminder_user_account", Context.MODE_PRIVATE).edit()
