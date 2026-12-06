@@ -3,7 +3,7 @@
 - [x] Configure AndroidJUnitRunner and test-only AndroidX instrumentation dependencies.
 - [x] Add six emulator instrumentation tests for DurableJsonStore, ReminderStore legacy migration, TodoStore migration, AutomationStore migration and ProfileRepository migration.
 - [x] Add API 35 emulator execution and instrumentation-report upload to the final branch workflow.
-- [x] Run source-contract, JVM unit, debug build, unsigned release build and merged release-manifest checks on this branch.
+- [x] Configure source-contract, JVM unit, emulator instrumentation, debug build, unsigned release build and merged release-manifest checks for this branch.
 - [ ] Verify all final CI jobs pass and record executed JVM/instrumentation test counts.
 - [ ] Review and resolve evidence-backed failures.
 - [ ] Keep Phase 3.9.8 owner-controlled physical-device regression, bridge disposition and rollback rehearsal gates pending until explicitly accepted.
