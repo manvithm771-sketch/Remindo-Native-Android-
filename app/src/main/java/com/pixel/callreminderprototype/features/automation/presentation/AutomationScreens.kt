@@ -221,7 +221,7 @@ internal fun AutomationEditorScreen(
     var hasTime by remember(item?.id, category) { mutableStateOf(item != null) }
     var mealTiming by remember(item?.id, category) { mutableStateOf(item?.mealTiming.orEmpty()) }
     var validation by remember(item?.id, category) { mutableStateOf<String?>(null) }
-    var pendingSave by remember(item?.id, category) { mutableStateOf<Pair<String, String>?>(null) }
+    var pendingSave by remember(item?.id, category) { mutableStateOf<AutomationItem?>(null) }
 
     val mealOptions = if (isTablets) tabletMealOptions(hour) else emptyList()
     val pageTitle = when {
@@ -337,7 +337,21 @@ internal fun AutomationEditorScreen(
                     else -> null
                 }
                 if (validation == null) {
-                    pendingSave = cleanTitle to cleanNote
+                    pendingSave = AutomationItem(
+                        id = item?.id ?: UUID.randomUUID().toString(),
+                        type = "REMINDER",
+                        title = if (isHydration) cleanNote else cleanTitle,
+                        city = "",
+                        hour = hour,
+                        minute = minute,
+                        language = item?.language ?: "en",
+                        enabled = item?.enabled ?: true,
+                        category = category,
+                        subtitle = if (isTablets || isHydration) "" else cleanNote,
+                        mealTiming = if (isTablets && mealTiming in mealOptions) mealTiming else "",
+                        days = emptyList(),
+                        startAt = item?.startAt
+                    )
                     true
                 } else {
                     pendingSave = null
@@ -345,25 +359,7 @@ internal fun AutomationEditorScreen(
                 }
             },
             onComplete = {
-                pendingSave?.let { (cleanTitle, cleanNote) ->
-                    onSave(
-                        AutomationItem(
-                            id = item?.id ?: UUID.randomUUID().toString(),
-                            type = "REMINDER",
-                            title = if (isHydration) cleanNote else cleanTitle,
-                            city = "",
-                            hour = hour,
-                            minute = minute,
-                            language = item?.language ?: "en",
-                            enabled = item?.enabled ?: true,
-                            category = category,
-                            subtitle = if (isTablets || isHydration) "" else cleanNote,
-                            mealTiming = if (isTablets && mealTiming in mealOptions) mealTiming else "",
-                            days = emptyList(),
-                            startAt = item?.startAt
-                        )
-                    )
-                }
+                pendingSave?.let(onSave)
             }
         )
 
