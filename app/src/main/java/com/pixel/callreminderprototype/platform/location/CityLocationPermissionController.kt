@@ -38,6 +38,9 @@ internal class CityLocationPermissionController(
         grantResults: IntArray
     ): Boolean {
         if (requestCode != REQUEST_LOCATION_PERMISSION) return false
+        // MainActivity still supports the legacy JavaScript bridge, which owns
+        // its own request callback path for code 915. Do not consume that result.
+        if (pendingCityCallback == null || pendingErrorCallback == null) return false
 
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
