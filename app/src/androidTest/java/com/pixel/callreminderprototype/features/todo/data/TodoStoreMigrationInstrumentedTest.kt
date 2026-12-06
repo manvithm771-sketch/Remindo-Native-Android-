@@ -36,7 +36,7 @@ class TodoStoreMigrationInstrumentedTest {
         assertEquals("Finish lab notes", migrated.title)
         assertTrue(migrated.completed)
         assertEquals(1796553600000L, migrated.createdAt)
-        assertEquals(1796640000000L, migrated.dueAt)
+        assertEquals(1796640000000L, migrated.dueAt ?: -1L)
         assertFalse(migrated.missed)
         assertTrue(DurableJsonStore.exists(context, "todos"))
     }
