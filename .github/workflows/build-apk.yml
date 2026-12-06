@@ -148,10 +148,28 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900000
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save
-          script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
+          script: |
+            set -euo pipefail
+            adb start-server
+            adb reconnect offline || true
+            adb -s emulator-5554 wait-for-device
+            for attempt in $(seq 1 90); do
+              booted="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              if [ "$booted" = "1" ]; then
+                break
+              fi
+              sleep 2
+            done
+            booted="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            if [ "$booted" != "1" ]; then
+              echo "API 35 emulator did not reach sys.boot_completed=1"
+              adb devices -l
+              exit 1
+            fi
+            ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
 
       - name: Upload Android instrumentation test reports
-        if: always() && github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-instrumentation-reports
