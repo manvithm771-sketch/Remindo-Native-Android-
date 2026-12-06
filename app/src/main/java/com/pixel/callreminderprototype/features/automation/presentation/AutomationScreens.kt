@@ -110,7 +110,7 @@ internal fun AutomationOverviewScreen(
                     Text(category.description, color = AutomationInk.copy(alpha = 0.72f), style = MaterialTheme.typography.bodyMedium)
                     val count = (state.automations as? RemindoUiState.Success)?.data
                         ?.count { it.type == "REMINDER" && it.category == category.key } ?: 0
-                    Text("$count saved", color = AutomationAccent, style = MaterialTheme.typography.labelLarge)
+                    Text("$count saved", color = AutomationGreen, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
