@@ -1,6 +1,5 @@
 package com.pixel.callreminderprototype.features.automation.presentation
 
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -214,7 +212,6 @@ internal fun AutomationEditorScreen(
     onSave: (AutomationItem) -> Unit,
     onDelete: (String) -> Unit
 ) {
-    val context = LocalContext.current
     val isTablets = category == "tablets"
     val isHydration = category == "hydration"
     var title by remember(item?.id, category) { mutableStateOf(item?.title.orEmpty()) }
@@ -277,27 +274,18 @@ internal fun AutomationEditorScreen(
         }
 
         Text("Time", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-        OutlinedButton(
-            onClick = {
-                TimePickerDialog(
-                    context,
-                    { _, selectedHour, selectedMinute ->
-                        hour = selectedHour
-                        minute = selectedMinute
-                        hasTime = true
-                        if (isTablets && tabletMealOptions(selectedHour).none { it == mealTiming }) mealTiming = ""
-                        validation = null
-                    },
-                    hour,
-                    minute,
-                    false
-                ).show()
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Default.Schedule, contentDescription = null)
-            Text(if (hasTime) formatAutomationTime(hour, minute) else "Select time", modifier = Modifier.padding(start = 8.dp))
-        }
+        AutomationTimePickerField(
+            hour24 = hour,
+            minute = minute,
+            isEmpty = !hasTime,
+            onChange = { selectedHour, selectedMinute ->
+                hour = selectedHour
+                minute = selectedMinute
+                hasTime = true
+                if (isTablets && tabletMealOptions(selectedHour).none { it == mealTiming }) mealTiming = ""
+                validation = null
+            }
+        )
 
         if (isTablets && hasTime && mealOptions.isNotEmpty()) {
             Text("Meal Timing", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
