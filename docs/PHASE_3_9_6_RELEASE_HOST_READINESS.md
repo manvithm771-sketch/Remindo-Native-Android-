@@ -26,11 +26,29 @@ This phase is a readiness gate only. It does not perform the production launcher
    - Verifies the existing Telecom connection service and reminder/automation/weather alarm receivers remain present.
 
 2. Extended `.github/workflows/build-apk.yml`.
-   - The 3.9.6 branch continues to build and upload the normal debug APK.
+   - The 3.9.6 branch builds and uploads the normal debug APK.
    - Only on this readiness branch, CI additionally runs `assembleRelease`, verifies the merged release manifest, and uploads the unsigned release APK as a separate verification artifact.
    - The workflow retains the React dependency installation and Vite build before Gradle, so this phase does not silently remove the WebView asset pipeline.
 
 3. No application runtime source, manifest, package identity, signing configuration, notification route, WebView, bridge, local storage or platform contract is changed.
+
+## CI verification — successful
+
+GitHub Actions run **47588363252** completed successfully. Every job step passed, including:
+
+- React dependency installation and Vite frontend build.
+- Android debug APK build and artifact upload.
+- Unsigned release variant build.
+- Merged release manifest verification.
+- Unsigned release verification APK upload.
+
+Artifacts:
+- **Remindo-debug-apk** — 24,381,698 bytes; SHA-256 `411982b8f98dee8beda23d7a546f49cdf9f723a569a987b0e6b1b29b9e5b8b3b`.
+- **Remindo-release-unsigned-verification** — 18,060,534 bytes; SHA-256 `c7208f26a3c5e329a6cefef10d212326693c2967cd7b2ab666b844753abd1e8d`.
+
+Run URL: https://github.com/manvithm771-sketch/Remindo-Native-Android-/actions/runs/47588363252
+
+The workflow's manifest-verification step passed. This establishes the assertions in the script against the generated merged release manifest; it is not a substitute for testing the app on a physical device.
 
 ## Why the release APK is unsigned
 
@@ -51,9 +69,9 @@ The additional release artifact is produced by `assembleRelease` without adding 
 - [x] Source audit of main/debug manifest separation and React build dependency.
 - [x] Add automated merged-release-manifest assertions.
 - [x] Add a branch-scoped release build and manifest verification to CI.
-- [ ] Debug APK CI succeeds on this branch.
-- [ ] Unsigned release variant builds successfully on this branch.
-- [ ] Release manifest verification passes in CI.
+- [x] Debug APK CI succeeds on this branch.
+- [x] Unsigned release variant builds successfully on this branch.
+- [x] Release manifest verification passes in CI.
 - [ ] Owner device-tests the debug APK from Phase 3.9.5.
 - [ ] Owner reviews and accepts the release readiness report.
 
