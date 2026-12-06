@@ -30,6 +30,46 @@ class DurableJsonStoreInstrumentedTest {
     }
 
     @Test
+    fun legacyPreferencesAreImportedOnceAndDurableDocumentBecomesAuthoritative() {
+        val legacy = context.getSharedPreferences("pixel_call_todos", Context.MODE_PRIVATE)
+        legacy.edit().putString("items", """[{"id":"legacy-1"}]""").commit()
+
+        val firstRead = DurableJsonStore.readWithLegacyPreferences(
+            context = context,
+            name = "todos",
+            legacyPreferencesName = "pixel_call_todos",
+            legacyKey = "items"
+        )
+        assertEquals("""[{"id":"legacy-1"}]""", firstRead)
+        assertTrue(DurableJsonStore.exists(context, "todos"))
+
+        legacy.edit().putString("items", """[{"id":"changed-legacy"}]""").commit()
+        val secondRead = DurableJsonStore.readWithLegacyPreferences(
+            context = context,
+            name = "todos",
+            legacyPreferencesName = "pixel_call_todos",
+            legacyKey = "items"
+        )
+        assertEquals("""[{"id":"legacy-1"}]""", secondRead)
+    }
+
+    @Test
+    fun emptyLegacyPreferencesDoNotCreateAnEmptyDurableDocument() {
+        context.getSharedPreferences("pixel_call_todos", Context.MODE_PRIVATE)
+            .edit().putString("items", "[]").commit()
+
+        val raw = DurableJsonStore.readWithLegacyPreferences(
+            context = context,
+            name = "todos",
+            legacyPreferencesName = "pixel_call_todos",
+            legacyKey = "items"
+        )
+
+        assertEquals("[]", raw)
+        assertFalse(DurableJsonStore.exists(context, "todos"))
+    }
+
+    @Test
     fun writesAndReplacementsAreReadableAsCompleteDocuments() {
         DurableJsonStore.write(context, "instrumented-test", "{\"version\":1}")
         assertTrue(DurableJsonStore.exists(context, "instrumented-test"))
