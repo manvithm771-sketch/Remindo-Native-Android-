@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoButton
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTextField
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
 
 /** Native account creation/edit form. Onboarding permissions are deliberately handled in a later phase. */
 @Composable
@@ -40,6 +42,7 @@ fun AccountSetupScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val locationHost = remember(context) { CityLocationPermissionHost.find(context) }
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
@@ -101,6 +104,21 @@ fun AccountSetupScreen(
             enabled = !state.isSaving && !isLoading,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
+        if (locationHost != null) {
+            RemindoButton(
+                label = "Use current location",
+                onClick = {
+                    locationHost.requestCityLocation(
+                        onCityDetected = viewModel::updateCity,
+                        onError = { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isSaving && !isLoading,
+                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Outlined
+            )
+        }
+
         RemindoTextField(
             value = state.city,
             onValueChange = viewModel::updateCity,
