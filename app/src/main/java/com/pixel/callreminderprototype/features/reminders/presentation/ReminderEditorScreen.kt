@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.pixel.callreminderprototype.core.designsystem.components.NativeTimeWheelField
 import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
@@ -47,6 +48,7 @@ internal fun ReminderEditorScreen(
     onBack: () -> Unit,
     onSave: (ReminderItem) -> Unit
 ) {
+    val context = LocalContext.current
     var title by remember(item?.id) { mutableStateOf(item?.title.orEmpty()) }
     var description by remember(item?.id) { mutableStateOf(item?.description.orEmpty()) }
     var dateMillis by remember(item?.id) { mutableStateOf(item?.timeMillis) }
