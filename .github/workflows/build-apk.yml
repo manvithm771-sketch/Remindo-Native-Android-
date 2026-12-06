@@ -21,6 +21,7 @@ on:
       - phase-3.9.1-production-host-readiness-audit
       - phase-3.9.2-shared-native-host-lifecycle-design
       - phase-3.9.2-shared-host-lifecycle-implementation
+      - phase-3.9.3-native-routing-parity
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
