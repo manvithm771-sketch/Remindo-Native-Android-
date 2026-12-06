@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -66,14 +66,16 @@ internal fun TodoTaskCard(
         TodoCardStatus.Missed -> Color(0xFFEF4444)
         null -> Color(0xFFFEEBCC)
     }
+    val density = LocalDensity.current
     val futureRevealOffset = when (futureSwipeDirection) {
         FutureSwipeDirection.Right -> 148.dp
         FutureSwipeDirection.Left -> -148.dp
         null -> 0.dp
     }
-    val cardOffset = if (isFuture && !isSwiping) futureRevealOffset else with(androidx.compose.ui.platform.LocalDensity.current) { dragOffset.toDp() }
-    val showLeftReveal = enableSwipe && if (isFuture) futureSwipeDirection == FutureSwipeDirection.Right else isSwiping && dragOffset > 4.dp.toPx()
-    val showRightReveal = enableSwipe && if (isFuture) futureSwipeDirection == FutureSwipeDirection.Left else isSwiping && dragOffset < -4.dp.toPx()
+    val cardOffsetPx = if (isFuture && !isSwiping) with(density) { futureRevealOffset.toPx() } else dragOffset
+    val revealThresholdPx = with(density) { 4.dp.toPx() }
+    val showLeftReveal = enableSwipe && if (isFuture) futureSwipeDirection == FutureSwipeDirection.Right else isSwiping && dragOffset > revealThresholdPx
+    val showRightReveal = enableSwipe && if (isFuture) futureSwipeDirection == FutureSwipeDirection.Left else isSwiping && dragOffset < -revealThresholdPx
     val revealColor = when {
         isFuture && futureSwipeDirection != null -> Color(0xFF4A2B16)
         showLeftReveal -> Color(0xFF053B29)
@@ -81,7 +83,7 @@ internal fun TodoTaskCard(
         else -> Color.Transparent
     }
     val futureMessage = run {
-        val days = kotlin.math.max(0, ((taskDay - todayStart) / 86_400_000L).toInt())
+        val days = max(0, ((taskDay - todayStart).toDouble() / 86_400_000.0).roundToInt())
         "$days ${if (days == 1) "day" else "days"} after you complete this task"
     }
     val cardShape = RoundedCornerShape(20.dp)
@@ -95,7 +97,6 @@ internal fun TodoTaskCard(
             Text(
                 text = if (isFuture) futureMessage else "Completed",
                 modifier = Modifier.weight(1f),
-                color = Color.White,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 maxLines = 2,
@@ -113,7 +114,7 @@ internal fun TodoTaskCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset { IntOffset(cardOffset.roundToPx(), 0) }
+                .offset { IntOffset(cardOffsetPx.roundToInt(), 0) }
                 .then(
                     if (enableSwipe) {
                         Modifier.pointerInput(item.id, isFuture, futureSwipeDirection) {
