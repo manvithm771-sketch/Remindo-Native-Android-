@@ -80,12 +80,12 @@ internal fun AutomationTimePickerField(
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
     var selectedHour by remember(hour24, minute) { mutableIntStateOf(AutomationTimeWheel.toParts(hour24, minute).hourIndex) }
-    var selectedMinute by remember(hour24, minute) { mutableIntStateOf(toTimeWheelParts(hour24, minute).minuteIndex) }
-    var selectedPeriod by remember(hour24, minute) { mutableIntStateOf(toTimeWheelParts(hour24, minute).periodIndex) }
+    var selectedMinute by remember(hour24, minute) { mutableIntStateOf(AutomationTimeWheel.toParts(hour24, minute).minuteIndex) }
+    var selectedPeriod by remember(hour24, minute) { mutableIntStateOf(AutomationTimeWheel.toParts(hour24, minute).periodIndex) }
 
     OutlinedButton(
         onClick = {
-            val parts = toTimeWheelParts(hour24, minute)
+            val parts = AutomationTimeWheel.toParts(hour24, minute)
             selectedHour = parts.hourIndex
             selectedMinute = parts.minuteIndex
             selectedPeriod = parts.periodIndex
