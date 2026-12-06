@@ -8,6 +8,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ApplicationInfo
+import com.pixel.callreminderprototype.platform.notification.NativeNotificationRoute
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 import android.os.Build
 import android.util.Log
 
@@ -43,7 +46,15 @@ object ReminderNotification {
             return
         }
 
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
+        val isDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val launchIntent = if (isDebuggable) {
+            // Debug builds exercise the real Compose notification route. Release
+            // builds retain the production WebView launcher until cutover approval.
+            Intent().setClassName(context, context.packageName + ".NativePreviewActivity")
+                .putExtra(NativeNotificationRoute.EXTRA_DESTINATION, RemindoDestination.Reminders.route)
+        } else {
+            Intent(context, MainActivity::class.java)
+        }.apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
