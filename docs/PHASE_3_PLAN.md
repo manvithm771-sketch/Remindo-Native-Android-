@@ -3,15 +3,18 @@
 - [x] Record owner confirmation that the Phase 3.9.5 Native Host works on the physical device.
 - [x] Add a static source-contract verifier for the complete 23-method JavaScript bridge and required native host/platform/feature owners.
 - [x] Define the final feature, data, permission, Telecom, alarm, bridge and rollback acceptance matrix.
-- [ ] CI: static integration-contract verifier passes.
-- [ ] CI: Gradle unit-test task completes; report the actual number of tests (do not imply coverage if no tests exist).
-- [ ] CI: integrated debug APK build and artifact upload pass.
+- [x] CI: static integration-contract verifier passes (run 47635726831).
+- [x] CI: Gradle unit-test task completes successfully; repository has no `app/src/test` or `app/src/androidTest` source tree, so this is not evidence of behavioral test coverage.
+- [x] CI: integrated debug APK build and artifact upload pass (run 47635726831).
+- [x] CI: unsigned release APK build, merged release-manifest verification and artifact upload pass (run 47635726831).
 - [ ] Owner completes remaining end-to-end feature and lifecycle regression.
 - [ ] Owner accepts the final keep/replace/retire disposition for remaining React bridge callers.
 - [ ] Physical-device rollback rehearsal is documented and accepted.
-- [ ] Explicit owner approval for a separate production launcher implementation phase.
+- [ ] Owner accepts the final integration report.
 
-Safety: no runtime source, main/release manifest, notification routing, WebView, React assets, bridge API, persistence schema, alarm identity, Telecom identity, signing or publishing changes. Destination main remains untouched. Original RemindoX remains strictly off-limits.
+**Engineering disposition:** Implementation and CI work for 3.9.8 is complete. The phase remains open for the owner-controlled physical regression, bridge disposition and rollback gates above. Any production launcher implementation is a separate phase and requires separate explicit approval.
+
+Safety: no runtime source, main/release manifest, notification routing, WebView, React assets, bridge API, persistence schema, alarm identity, Telecom identity, signing or publishing changes. Destination main remains untouched. Original RemindoX remains strictly off-limits and was not inspected or modified.
 
 Implementation record: [PHASE_3_9_8_FINAL_NATIVE_INTEGRATION_VALIDATION.md](PHASE_3_9_8_FINAL_NATIVE_INTEGRATION_VALIDATION.md)
 
@@ -35,13 +38,12 @@ Implementation record: [PHASE_3_9_8_FINAL_NATIVE_INTEGRATION_VALIDATION.md](PHAS
 - [x] 3.9.7: keep production runtime source and release launcher unchanged; no cutover is implemented or authorized by this proposal.
 
 #### Owner acceptance gates — still pending
-- [ ] Owner device-tests Phase 3.9.5 Native Host (both launchers, onboarding, native destinations, city lookup, notification route, alarms and reminder-call speech).
 - [ ] Owner reviews and accepts Phase 3.9.6 release readiness report.
 - [ ] End-to-end native feature regression accepted.
 - [ ] Remaining React/bridge callers dispositioned; arbitrary Web Speech, status-bar styling, incoming-call adapter, city/permission events and file chooser explicitly resolved.
 - [ ] Native UI fidelity reviewed and accepted; known To-do visual gap must be addressed or explicitly accepted.
 - [ ] Rollback rehearsal completed.
-- [ ] Explicit owner approval for a separate production launcher implementation phase.
+- [ ] Separate explicit owner approval for a production launcher implementation phase.
 - [ ] Signed release candidate and physical-device acceptance before publishing.
 
 #### Cutover safety
@@ -49,7 +51,7 @@ Implementation record: [PHASE_3_9_8_FINAL_NATIVE_INTEGRATION_VALIDATION.md](PHAS
 - Do not delete MainActivity, WebView, React assets, RemindoJavascriptBridge or legacy compatibility code as part of the first native-primary release.
 - Keep the existing application ID, local data formats, preferences, install identity, alarm PendingIntent identities, receiver/service names, Telecom PhoneAccount and permission request codes.
 - Keep a tested rollback path until the native-primary release acceptance window is complete.
-- Original RemindoX remains read-only; destination main remains untouched; no PR is merged without explicit approval.
+- Original RemindoX remains strictly off-limits; destination main remains untouched; no PR is merged without explicit approval.
 
 Implementation records:
 - [PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md](PHASE_3_9_1_PRODUCTION_HOST_READINESS_AUDIT.md)
