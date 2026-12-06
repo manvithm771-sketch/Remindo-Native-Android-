@@ -92,10 +92,12 @@ No TypeScript file has been deleted or changed. The React release host remains i
 - Replaced the Android system TimePickerDialog in the native Auto/Tablets/Hydration editor with the Compose time wheel.
 - Replaced the native automation editor's ordinary Save button with the shared swipe-to-save control. Validation runs before the one-second delay and the original reminder model/repository is used for saving.
 - Replaced the native automation editor's confirmation-dialog delete action with the shared swipe-to-delete control and the legacy two-second completion delay.
+- Replaced the native automation editor's confirmation-dialog delete action with the shared swipe-to-delete control and the legacy two-second completion delay.
 - Extended `SwipeActionButton` with an optional pre-completion validation callback; existing reminder-detail callers retain their default behavior.
 
 ## Remaining Phase 4.2 work
 
+- Port the React-generated wheel tick sound to native Android audio; the new native wheels currently provide visual scrolling/snapping but do not yet reproduce the synthesized Web Audio tick.
 - Audit every remaining TypeScript/TSX screen and shared component against its native counterpart.
 - Check interaction parity, not merely file-name parity. In particular, compare swipe actions, wheel time selection, hydration quantity selection, and reminder detail flows.
 - Migrate any missing native behavior into the owning Kotlin feature package.
@@ -119,6 +121,8 @@ No TypeScript file has been deleted or changed. The React release host remains i
 - [ ] Confirm native Reminder Detail opens from a reminder card.
 - [ ] Confirm hydration wheel supports all 37 values, snapping, selection, cancel and commit.
 - [ ] Confirm automation time wheel supports hour/minute/AM-PM selection and correct 24-hour conversion.
+- [ ] Confirm the save swipe validates before its one-second delay and delete swipe uses its two-second delay.
+- [ ] Confirm native wheel tick audio parity or record an approved intentional omission.
 - [ ] Confirm Auto/Tablets/Hydration save validates before the one-second swipe completion and delete waits two seconds.
 - [ ] Confirm Edit opens the correct reminder in the native editor.
 - [ ] Confirm Delete requires the full swipe gesture, waits two seconds, removes the reminder and cancels its scheduled alarm through the existing repository/store.
