@@ -15,8 +15,8 @@
 - [ ] 3.9.5 owner device-tests native host launch, onboarding, feature navigation, notification route, location and alarm restoration.
 - [x] 3.9.6: add merged release-manifest assertions for the existing MainActivity launcher, native-host exclusion and required Telecom/alarm components.
 - [x] 3.9.6: add branch-scoped unsigned release build and manifest verification while retaining the React/Vite asset build pipeline.
-- [ ] 3.9.6 debug APK CI succeeds.
-- [ ] 3.9.6 unsigned release variant builds and manifest verification passes.
+- [x] 3.9.6 debug APK CI succeeds (run 47588363252).
+- [x] 3.9.6 unsigned release variant builds and manifest verification passes (run 47588363252).
 - [ ] 3.9.6 owner reviews and accepts release readiness report.
 - [ ] 3.9.7: prepare a separate production launcher cutover proposal; requires explicit owner approval.
 - Remove WebView/React only after all required feature replacements are accepted and the owner explicitly approves.
