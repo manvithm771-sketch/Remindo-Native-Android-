@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pixel.callreminderprototype.core.designsystem.components.WheelTickPlayer
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 private val HydrationWheelPaper = Color(0xFFFADFB6)
@@ -93,9 +96,28 @@ private fun HydrationQuantityWheelDialog(
     )
     val scope = rememberCoroutineScope()
     var selectedIndex by remember { mutableIntStateOf(initialIndex.coerceIn(0, HydrationQuantityOptions.values.lastIndex)) }
+    var lastTickIndex by remember { mutableIntStateOf(initialIndex.coerceIn(0, HydrationQuantityOptions.values.lastIndex)) }
 
     LaunchedEffect(Unit) {
         listState.scrollToItem(selectedIndex)
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val layout = listState.layoutInfo
+            val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+            layout.visibleItemsInfo.minByOrNull { item ->
+                kotlin.math.abs((item.offset + item.size / 2) - center)
+            }?.index
+        }.distinctUntilChanged().collect { centeredIndex ->
+            centeredIndex?.let { index ->
+                if (index != lastTickIndex) {
+                    WheelTickPlayer.play(if (index < lastTickIndex) "up" else "down")
+                    lastTickIndex = index
+                }
+                selectedIndex = index
+            }
+        }
     }
 
     LaunchedEffect(listState.isScrollInProgress) {
@@ -166,7 +188,6 @@ private fun HydrationQuantityWheelDialog(
                                 .fillMaxWidth()
                                 .height(44.dp)
                                  .clickable {
-                                    if (index != selectedIndex) WheelTickPlayer.play(if (index < selectedIndex) "up" else "down")
                                     selectedIndex = index
                                     scope.launch { listState.animateScrollToItem(index) }
                                 },
