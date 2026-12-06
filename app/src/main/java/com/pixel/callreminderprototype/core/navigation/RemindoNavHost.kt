@@ -221,7 +221,7 @@ fun RemindoNavHost(
                 viewModel = weatherViewModel,
                 automationViewModel = automationViewModel,
                 onAddWeatherReport = {
-                    navController.navigate(RemindoDestination.AutomationEditor.route + "?category=weather")
+                    navController.navigate(RemindoDestination.AutomationEditor.route + "?category=weather&city=" + Uri.encode((weatherViewModel.uiState.value.settings as? RemindoUiState.Success)?.data?.city.orEmpty()))
                 },
                 onEditWeatherReport = { item ->
                     navController.navigate(
@@ -296,10 +296,11 @@ fun RemindoNavHost(
         }
 
         composable(
-            route = RemindoDestination.AutomationEditor.route + "?category={category}&id={id}",
+            route = RemindoDestination.AutomationEditor.route + "?category={category}&id={id}&city={city}",
             arguments = listOf(
                 navArgument("category") { type = NavType.StringType; defaultValue = "auto" },
-                navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }
+                navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("city") { type = NavType.StringType; defaultValue = "" }
             )
         ) { entry ->
             val parentEntry = remember(navController) {
@@ -310,7 +311,9 @@ fun RemindoNavHost(
             val state by automationViewModel.uiState.collectAsStateWithLifecycle()
             val category = entry.arguments?.getString("category") ?: "auto"
             val id = entry.arguments?.getString("id")
-            val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { it.id == id && it.category == category }
+            val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { candidate ->
+                candidate.id == id && if (category == "weather") candidate.type == "WEATHER" else candidate.type == "REMINDER" && candidate.category == category
+            }
             when {
                 id != null && state.automations !is RemindoUiState.Success -> {
                     Text("Loading automation…", modifier = Modifier.padding(24.dp))
@@ -327,6 +330,7 @@ fun RemindoNavHost(
                 else -> AutomationEditorScreen(
                     category = category,
                     item = selected,
+                    defaultCity = entry.arguments?.getString("city").orEmpty(),
                     onBack = { navController.popBackStack() },
                     onSave = { item ->
                         automationViewModel.save(item)
