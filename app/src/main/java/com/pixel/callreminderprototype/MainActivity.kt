@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype
 import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
+import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 import com.pixel.callreminderprototype.platform.tts.WebSpeechCoordinator
@@ -36,6 +37,7 @@ class MainActivity : Activity(), CityLocationPermissionHost {
     internal lateinit var telecom: TelecomManager
     internal lateinit var accountHandle: PhoneAccountHandle
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    internal var waitingForCityPermission = false
     private val fileChooserRequest = 7401
     internal val webSpeechCoordinator by lazy { WebSpeechCoordinator(this) { if (::webView.isInitialized) webView else null } }
     private val cityLocationPermissionController by lazy { CityLocationPermissionController(this) }
@@ -178,6 +180,10 @@ class MainActivity : Activity(), CityLocationPermissionHost {
         cityLocationPermissionController.requestCityLocation(onCityDetected, onError)
     }
 
+    internal fun fetchCurrentCity() {
+        CityLocationCoordinator(this, ::dispatchCityDetected, ::dispatchCityError).fetchCurrentCity()
+    }
+
     internal fun dispatchCityError(message: String) {
         if (!::webView.isInitialized) return
         val detail = JSONObject().put("message", message).toString()
@@ -224,7 +230,13 @@ class MainActivity : Activity(), CityLocationPermissionHost {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 913 || requestCode == 914) notifyPermissionStatusChanged()
-        cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
+        val handledByNativeHost = cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
+        if (requestCode == 915 && !handledByNativeHost) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted && waitingForCityPermission) fetchCurrentCity()
+            else dispatchCityError("Location permission was not granted. You can enter your city manually.")
+            waitingForCityPermission = false
+        }
     }
 
     override fun onDestroy() {
