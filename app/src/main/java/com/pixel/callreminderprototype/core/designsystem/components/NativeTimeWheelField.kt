@@ -43,7 +43,7 @@ import java.util.Calendar
 private val TimeWheelPaper = Color(0xFFFADFB6)
 private val TimeWheelInk = Color(0xFF19191D)
 private val TimeWheelCard = Color(0xFFF3E9D9)
-private val TimeWheelHours = (1..12).map(Int::toString)
+private val TimeWheelHours = (1..12).map { it.toString() }
 private val TimeWheelMinutes = (0..59).map { it.toString().padStart(2, '0') }
 private val TimeWheelPeriods = listOf("AM", "PM")
 
