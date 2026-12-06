@@ -23,11 +23,22 @@ import org.junit.runner.RunWith
 class AutomationStoreMigrationInstrumentedTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
+    private val weatherTestIds = listOf(
+        "weather-persist-001",
+        "weather-edit-001",
+        "weather-lifecycle-001"
+    )
+
     @Before
-    fun setUp() = InstrumentedTestData.clear(context)
+    fun setUp() = clearTestData()
 
     @After
-    fun tearDown() = InstrumentedTestData.clear(context)
+    fun tearDown() = clearTestData()
+
+    private fun clearTestData() {
+        weatherTestIds.forEach { AutomationStore.cancel(context, it) }
+        InstrumentedTestData.clear(context)
+    }
 
     @Test
     fun legacyAutomationKeepsTemplateFieldsAndNormalizesToDailySchedule() {
@@ -75,7 +86,7 @@ class AutomationStoreMigrationInstrumentedTest {
         assertEquals(45, restored.minute)
         assertEquals("kn", restored.language)
         assertTrue(restored.enabled)
-        assertEquals(1796553600000L, restored.startAt)
+        assertEquals(1796553600000L, restored.startAt ?: -1L)
         assertTrue(restored.days.isEmpty())
         assertNotNull(findAutomationAlarm(weather.id))
     }
