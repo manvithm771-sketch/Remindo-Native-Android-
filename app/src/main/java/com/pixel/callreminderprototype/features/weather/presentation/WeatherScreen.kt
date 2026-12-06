@@ -35,12 +35,18 @@ import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModel
+import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import java.text.DateFormat
 import java.util.Calendar
 
 /** Native Weather settings and forecast screen. */
 @Composable
-fun WeatherScreen(viewModel: WeatherViewModel, automationViewModel: AutomationViewModel) {
+fun WeatherScreen(
+    viewModel: WeatherViewModel,
+    automationViewModel: AutomationViewModel,
+    onAddWeatherReport: () -> Unit,
+    onEditWeatherReport: (AutomationItem) -> Unit
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val automationState by automationViewModel.uiState.collectAsStateWithLifecycle()
     val weatherAutomations = (automationState.automations as? RemindoUiState.Success)?.data
@@ -120,6 +126,12 @@ fun WeatherScreen(viewModel: WeatherViewModel, automationViewModel: AutomationVi
             }
         }
 
+        RemindoButton(
+            label = "Add Weather Report",
+            onClick = onAddWeatherReport,
+            modifier = Modifier.fillMaxWidth()
+        )
+
         if (weatherAutomations.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             Text("Scheduled Weather Reports", style = MaterialTheme.typography.titleLarge)
@@ -137,7 +149,8 @@ fun WeatherScreen(viewModel: WeatherViewModel, automationViewModel: AutomationVi
                     title = "Weather Report ${item.city}",
                     subtitle = "$dayLabel\n$timeLabel",
                     showSerialNumber = false,
-                    topRightLabel = if (item.enabled) null else "Paused"
+                    topRightLabel = if (item.enabled) null else "Paused",
+                    onClick = { onEditWeatherReport(item) }
                 )
             }
         }
