@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import java.text.DateFormat
@@ -223,6 +224,7 @@ internal fun AutomationEditorScreen(
     var hasTime by remember(item?.id, category) { mutableStateOf(item != null) }
     var mealTiming by remember(item?.id, category) { mutableStateOf(item?.mealTiming.orEmpty()) }
     var validation by remember(item?.id, category) { mutableStateOf<String?>(null) }
+    var pendingSave by remember(item?.id, category) { mutableStateOf<Pair<String, String>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     val mealOptions = if (isTablets) tabletMealOptions(hour) else emptyList()
@@ -306,19 +308,48 @@ internal fun AutomationEditorScreen(
 
         validation?.let { Text(it, color = Color(0xFFB3261E), style = MaterialTheme.typography.bodySmall) }
 
-        Button(
-            onClick = {
+        SwipeActionButton(
+            label = if (item == null) "Add Reminder" else "Save Reminder",
+            activeLabel = if (item == null) "Adding..." else "Updating...",
+            doneLabel = if (item == null) "Reminder added" else "Reminder updated",
+            trackColor = Color(0xFFF97316),
+            knobContentColor = Color(0xFFF97316),
+            delayMillis = 1_000L,
+            onBegin = {
                 val cleanTitle = title.trim()
                 val cleanNote = note.trim()
+                val now = Calendar.getInstance()
+                val currentMinute = (now.clone() as Calendar).apply {
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val chosenTime = (now.clone() as Calendar).apply {
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val isCurrentMinute = chosenTime.timeInMillis >= currentMinute.timeInMillis &&
+                    chosenTime.timeInMillis < currentMinute.timeInMillis + 60_000L
                 validation = when {
                     isHydration && cleanNote.isBlank() -> "Please set quantity."
                     !hasTime -> "Please select a time."
+                    isCurrentMinute -> "Choose a time in the next minute or later."
                     !isHydration && cleanTitle.isBlank() -> if (isTablets) "Enter tablet name." else "Enter reminder name."
                     isTablets && mealOptions.isNotEmpty() && mealTiming !in mealOptions -> "Select the available before or after meal timing."
                     !isTablets && !isHydration && cleanNote.isBlank() -> "Enter what you want to be reminded about."
                     else -> null
                 }
                 if (validation == null) {
+                    pendingSave = cleanTitle to cleanNote
+                    true
+                } else {
+                    pendingSave = null
+                    false
+                }
+            },
+            onComplete = {
+                pendingSave?.let { (cleanTitle, cleanNote) ->
                     onSave(
                         AutomationItem(
                             id = item?.id ?: UUID.randomUUID().toString(),
@@ -337,12 +368,8 @@ internal fun AutomationEditorScreen(
                         )
                     )
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = AutomationAccent)
-        ) {
-            Text(if (item == null) "Add Reminder" else "Save Reminder")
-        }
+            }
+        )
 
         if (item != null) {
             OutlinedButton(
