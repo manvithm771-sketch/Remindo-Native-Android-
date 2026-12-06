@@ -183,11 +183,13 @@ internal class RemindoJavascriptBridge(private val activity: MainActivity) {
         }
 
         @JavascriptInterface
-        fun getUserAccount(): String = try {
-            val profile = runBlocking { profileRepository.getProfile() } ?: return ""
-            profile.toBridgeJson()
-        } catch (_: Exception) {
-            ""
+        fun getUserAccount(): String {
+            return try {
+                val profile = runBlocking { profileRepository.getProfile() } ?: return ""
+                profile.toBridgeJson()
+            } catch (_: Exception) {
+                ""
+            }
         }
 
         @JavascriptInterface
