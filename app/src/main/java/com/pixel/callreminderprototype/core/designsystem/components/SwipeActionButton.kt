@@ -120,7 +120,7 @@ internal fun SwipeActionButton(
                                 onDragEnd = {
                                     if (status == SwipeActionStatus.Idle) {
                                         if (SwipeActionThreshold.reachedReleaseThreshold(dragX, maxDragX)) {
-                                            status = SwipeActionStatus.Waiting
+                                            if (latestOnBegin()) status = SwipeActionStatus.Waiting else dragX = 0f
                                         } else {
                                             dragX = 0f
                                         }
