@@ -120,7 +120,7 @@ internal fun SwipeActionButton(
                                 onDragEnd = {
                                     if (status == SwipeActionStatus.Idle) {
                                         if (SwipeActionThreshold.reachedReleaseThreshold(dragX, maxDragX)) {
-                                            if (latestOnBegin()) status = SwipeActionStatus.Waiting else dragX = 0f
+                                            if (latestOnBegin()) { WheelTickPlayer.play("up"); status = SwipeActionStatus.Waiting } else dragX = 0f
                                         } else {
                                             dragX = 0f
                                         }
