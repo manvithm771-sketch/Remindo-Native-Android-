@@ -20,9 +20,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +40,7 @@ import com.pixel.callreminderprototype.core.designsystem.components.NavigationTa
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTopAppBar
 import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
 import com.pixel.callreminderprototype.platform.host.ApplyNativeSystemBarStyle
+import com.pixel.callreminderprototype.core.presentation.events.NativeUiEventBus
 
 private val TodoNavBrown = Color(0xFF32190F)
 private val TodoNavTan = Color(0xFFFADFB6)
@@ -47,6 +52,12 @@ fun RemindoAppShell(
 ) {
     RemindoTheme {
         val navController = rememberNavController()
+        val snackbarHostState = remember { SnackbarHostState() }
+        LaunchedEffect(snackbarHostState) {
+            NativeUiEventBus.messages.collect { message ->
+                snackbarHostState.showSnackbar(message)
+            }
+        }
         val backStackEntry by navController.currentBackStackEntryAsState()
         val route = backStackEntry?.destination?.route
         ApplyNativeSystemBarStyle(route)
@@ -65,6 +76,7 @@ fun RemindoAppShell(
 
         Scaffold(
             modifier = modifier,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             containerColor = when { isTodoRoute -> TodoNavTan; isReminderCalendar -> Color(0xFF050506); isReminderRoute -> TodoNavTan; else -> Color(0xFF0F0F10) },
             topBar = {
                 if (!isTodoRoute && !isReminderRoute && !isAutomationRoute && !isOnboardingRoute) {
