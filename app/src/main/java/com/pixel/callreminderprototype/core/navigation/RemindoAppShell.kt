@@ -54,8 +54,8 @@ fun RemindoAppShell(
             RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
         val isTodoRoute = route?.startsWith("todo") == true
         val isTodoRoot = route == RemindoDestination.Todo.route
-        val isReminderRoute = route?.startsWith("reminders") == true
-        val isReminderRoot = route == RemindoDestination.Reminders.route
+        val isReminderRoute = route?.startsWith("reminders") == true || route == RemindoDestination.Home.route
+        val isReminderRoot = route == RemindoDestination.Reminders.route || route == RemindoDestination.Home.route
         val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
         val isOnboardingRoute = route?.startsWith("onboarding") == true
         val isAutomationRoute = route?.startsWith("automation") == true ||
