@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Calendar
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 private val TimeWheelPaper = Color(0xFFFADFB6)
 private val TimeWheelInk = Color(0xFF19191D)
@@ -274,6 +276,7 @@ private fun TimeWheelColumn(
 ) {
     val safeIndex = selectedIndex.coerceIn(0, values.lastIndex)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = safeIndex)
+    var lastTickIndex by remember { mutableIntStateOf(safeIndex) }
     val flingBehavior = rememberSnapFlingBehavior(
         lazyListState = listState,
         snapPosition = SnapPosition.Center
@@ -288,6 +291,23 @@ private fun TimeWheelColumn(
             listState.scrollToItem(safeIndex)
         }
     }
+    LaunchedEffect(listState, isItemEnabled) {
+        snapshotFlow {
+            val layout = listState.layoutInfo
+            val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+            layout.visibleItemsInfo.minByOrNull { item ->
+                kotlin.math.abs((item.offset + item.size / 2) - center)
+            }?.index
+        }.distinctUntilChanged().collect { centeredIndex ->
+            centeredIndex?.let { index ->
+                val target = nearestEnabledWheelIndex(index, values.size, isItemEnabled)
+                if (target != null && target != lastTickIndex) {
+                    WheelTickPlayer.play(if (target < lastTickIndex) "up" else "down")
+                    lastTickIndex = target
+                }
+            }
+        }
+    }
     LaunchedEffect(listState.isScrollInProgress) {
         if (!listState.isScrollInProgress) {
             val layout = listState.layoutInfo
@@ -297,7 +317,6 @@ private fun TimeWheelColumn(
             }
             nearest?.let { item ->
                 nearestEnabledWheelIndex(item.index, values.size, isItemEnabled)?.let { target ->
-                    if (target != safeIndex) WheelTickPlayer.play(if (target < safeIndex) "up" else "down")
                     onSelect(target)
                 }
             }
@@ -314,7 +333,6 @@ private fun TimeWheelColumn(
         itemsIndexed(values) { index, value ->
             Box(
                 modifier = Modifier.fillMaxWidth().height(44.dp).clickable(enabled = isItemEnabled(index)) {
-                    if (index != safeIndex) WheelTickPlayer.play(if (index < safeIndex) "up" else "down")
                     onSelect(index)
                 },
                 contentAlignment = Alignment.Center
