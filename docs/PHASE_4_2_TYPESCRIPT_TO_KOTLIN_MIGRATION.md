@@ -38,16 +38,19 @@ The native feature areas already present include reminders, To-do, automation, w
 ### Native implementation
 
 - Added `features/reminders/presentation/ReminderDetailScreen.kt`.
+- Added reusable `core/designsystem/components/SwipeActionButton.kt`, porting the legacy right-swipe threshold, early-release reset, waiting state and delayed completion behavior.
 - Added `RemindoDestination.ReminderDetail`.
 - Changed the native reminder-list selection route to open the detail screen instead of jumping directly to the editor.
 - Added the detail destination to `RemindoNavHost`, sharing the existing reminder ViewModel/repository and persistence authority.
 - Detail Edit opens the existing native editor for the selected reminder.
-- Detail Delete uses a confirmation dialog, delegates deletion to the existing ReminderViewModel/repository, and returns to the reminder list.
+- Detail Edit uses the native swipe action with the legacy 150 ms completion delay.
+- Detail Delete uses the native swipe action with the legacy 2-second completion delay, delegates deletion to the existing ReminderViewModel/repository, and returns to the reminder list.
 - The screen shows title, description, date, time, repeat mode and enabled state.
 
 ### Files changed for this migration
 
 - `app/src/main/java/com/pixel/callreminderprototype/features/reminders/presentation/ReminderDetailScreen.kt` (new)
+- `app/src/main/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionButton.kt` (new)
 - `app/src/main/java/com/pixel/callreminderprototype/core/navigation/RemindoDestination.kt`
 - `app/src/main/java/com/pixel/callreminderprototype/core/navigation/RemindoNavHost.kt`
 
@@ -76,7 +79,7 @@ No TypeScript file has been deleted or changed. The React release host remains i
 - [ ] Run CI for this branch: React build, JVM tests, debug APK build.
 - [ ] Confirm native Reminder Detail opens from a reminder card.
 - [ ] Confirm Edit opens the correct reminder in the native editor.
-- [ ] Confirm Delete requires confirmation, removes the reminder and cancels its scheduled alarm through the existing repository/store.
+- [ ] Confirm Delete requires the full swipe gesture, waits two seconds, removes the reminder and cancels its scheduled alarm through the existing repository/store.
 - [ ] Confirm back navigation returns to the reminder list.
 - [ ] User physical-device acceptance.
 - [ ] Continue the TypeScript-to-Kotlin audit and close additional parity gaps before claiming Phase 4.2 complete.
