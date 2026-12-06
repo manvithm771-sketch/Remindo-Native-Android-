@@ -303,16 +303,21 @@ fun RemindoNavHost(
                 navArgument("city") { type = NavType.StringType; defaultValue = "" }
             )
         ) { entry ->
-            val parentEntry = remember(navController) {
-                navController.getBackStackEntry(RemindoDestination.Automation.route)
+            val category = entry.arguments?.getString("category") ?: "auto"
+            val parentEntry = remember(navController, category) {
+                navController.getBackStackEntry(
+                    if (category == "weather") RemindoDestination.Weather.route else RemindoDestination.Automation.route
+                )
             }
             val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = automationFactory)
             AutomationEventEffect(automationViewModel)
             val state by automationViewModel.uiState.collectAsStateWithLifecycle()
-            val category = entry.arguments?.getString("category") ?: "auto"
             val id = entry.arguments?.getString("id")
             val selected = (state.automations as? RemindoUiState.Success)?.data?.firstOrNull { candidate ->
-                candidate.id == id && if (category == "weather") candidate.type == "WEATHER" else candidate.type == "REMINDER" && candidate.category == category
+                candidate.id == id && (
+                    if (category == "weather") candidate.type == "WEATHER"
+                    else candidate.type == "REMINDER" && candidate.category == category
+                )
             }
             when {
                 id != null && state.automations !is RemindoUiState.Success -> {
