@@ -13,10 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +59,8 @@ fun WeatherScreen(
     var city by remember(settings) { mutableStateOf(settings?.city.orEmpty()) }
     var language by remember(settings) { mutableStateOf(settings?.language ?: "en") }
     var enabled by remember(settings) { mutableStateOf(settings?.enabled ?: false) }
+    var cityDialogOpen by remember { mutableStateOf(false) }
+    var cityDialogInput by remember(settings) { mutableStateOf(settings?.city.orEmpty()) }
 
     Column(
         modifier = Modifier
@@ -65,7 +69,28 @@ fun WeatherScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Weather", style = MaterialTheme.typography.headlineMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Weather", style = MaterialTheme.typography.headlineMedium)
+            TextButton(onClick = viewModel::retryForecast) { Text("Refresh") }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Current city: ${settings?.city?.takeIf { it.isNotBlank() } ?: "Bengaluru"}",
+                style = MaterialTheme.typography.titleMedium
+            )
+            TextButton(onClick = {
+                cityDialogInput = settings?.city.orEmpty()
+                cityDialogOpen = true
+            }) { Text("Change city") }
+        }
         Text(
             "Set your city and weather reminder preferences.",
             style = MaterialTheme.typography.bodyMedium,
@@ -186,6 +211,42 @@ fun WeatherScreen(
             is RemindoUiState.Success -> WeatherForecastCard(forecast.data)
         }
     }
+
+    if (cityDialogOpen) {
+        AlertDialog(
+            onDismissRequest = { cityDialogOpen = false },
+            title = { Text("Change city") },
+            text = {
+                OutlinedTextField(
+                    value = cityDialogInput,
+                    onValueChange = { cityDialogInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("City") },
+                    placeholder = { Text("Enter city (e.g. Bengaluru)") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = cityDialogInput.trim().isNotEmpty() && !state.isSaving,
+                    onClick = {
+                        val nextCity = cityDialogInput.trim()
+                        city = nextCity
+                        viewModel.saveSettings(
+                            city = nextCity,
+                            language = settings?.language ?: language,
+                            enabled = settings?.enabled ?: enabled
+                        )
+                        cityDialogOpen = false
+                    }
+                ) { Text("Save city") }
+            },
+            dismissButton = {
+                TextButton(onClick = { cityDialogOpen = false }) { Text("Cancel") }
+            }
+        )
+    }
+
 }
 
 @Composable
