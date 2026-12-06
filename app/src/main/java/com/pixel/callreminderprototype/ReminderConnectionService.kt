@@ -50,6 +50,7 @@ class ReminderConnectionService : ConnectionService() {
             private var connectionEnded = false
             private var answeredAtMs = 0L
             private var answerHandled = false
+            private var completionHandled = false
             private var answerDelayElapsed = false
             private var reminderTtsReady = false
             private var reminderSpeechStarted = false
@@ -68,6 +69,7 @@ class ReminderConnectionService : ConnectionService() {
                 if (answerHandled || connectionEnded) return
                 answerHandled = true
                 answeredAtMs = System.currentTimeMillis()
+                markReminderOccurrenceCompleted()
                 Log.i(TAG, "Reminder answered; reminder speech scheduled 1000ms after answer")
                 setActive()
                 // postDelayed uses the main looper's uptime clock.
@@ -105,7 +107,8 @@ class ReminderConnectionService : ConnectionService() {
             }
 
             private fun markReminderOccurrenceCompleted() {
-                if (reminderId.isBlank()) return
+                if (completionHandled || reminderId.isBlank() || occurrenceTimeMillis <= 0L) return
+                completionHandled = true
                 ReminderStore.markOccurrenceCompleted(
                     this@ReminderConnectionService,
                     reminderId,
