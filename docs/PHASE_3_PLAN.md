@@ -1,3 +1,17 @@
+### 3.9.10 — Final Phase 3 Integration and Release-Readiness Acceptance
+
+- [x] Configure AndroidJUnitRunner and test-only AndroidX instrumentation dependencies.
+- [x] Add six emulator instrumentation tests for DurableJsonStore, ReminderStore legacy migration, TodoStore migration, AutomationStore migration and ProfileRepository migration.
+- [x] Add API 35 emulator execution and instrumentation-report upload to the final branch workflow.
+- [x] Run source-contract, JVM unit, debug build, unsigned release build and merged release-manifest checks on this branch.
+- [ ] Verify all final CI jobs pass and record executed JVM/instrumentation test counts.
+- [ ] Review and resolve evidence-backed failures.
+- [ ] Keep Phase 3.9.8 owner-controlled physical-device regression, bridge disposition and rollback rehearsal gates pending until explicitly accepted.
+
+Scope: final engineering validation only. No production launcher, notification target, alarm identity, Telecom identity, persistence schema, WebView/React/bridge removal, signing, publishing or main-branch merge. Original RemindoX remains strictly off-limits.
+
+Implementation record: [PHASE_3_9_10_FINAL_INTEGRATION_ACCEPTANCE.md](PHASE_3_9_10_FINAL_INTEGRATION_ACCEPTANCE.md)
+
 ### 3.9.9 — Native Regression Test Foundation
 
 - [x] Add JUnit 4.13.2 as app-module test-only dependency.
