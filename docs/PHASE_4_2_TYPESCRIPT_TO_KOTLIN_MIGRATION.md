@@ -39,6 +39,7 @@ The native feature areas already present include reminders, To-do, automation, w
 
 - Added `features/reminders/presentation/ReminderDetailScreen.kt`.
 - Added reusable `core/designsystem/components/SwipeActionButton.kt`, porting the legacy right-swipe threshold, early-release reset, waiting state and delayed completion behavior.
+- Extracted the gesture completion thresholds into `SwipeActionThreshold.kt` and added four JVM tests for edge completion, 85% release, below-threshold reset and zero-width safety.
 - Added `RemindoDestination.ReminderDetail`.
 - Changed the native reminder-list selection route to open the detail screen instead of jumping directly to the editor.
 - Added the detail destination to `RemindoNavHost`, sharing the existing reminder ViewModel/repository and persistence authority.
@@ -51,6 +52,8 @@ The native feature areas already present include reminders, To-do, automation, w
 
 - `app/src/main/java/com/pixel/callreminderprototype/features/reminders/presentation/ReminderDetailScreen.kt` (new)
 - `app/src/main/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionButton.kt` (new)
+- `app/src/main/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionThreshold.kt` (new)
+- `app/src/test/java/com/pixel/callreminderprototype/core/designsystem/components/SwipeActionThresholdTest.kt` (new)
 - `app/src/main/java/com/pixel/callreminderprototype/core/navigation/RemindoDestination.kt`
 - `app/src/main/java/com/pixel/callreminderprototype/core/navigation/RemindoNavHost.kt`
 
@@ -77,6 +80,7 @@ No TypeScript file has been deleted or changed. The React release host remains i
 ## Validation and exit criteria
 
 - [ ] Run CI for this branch: React build, JVM tests, debug APK build.
+- [x] Add four JVM tests for the reusable swipe threshold policy (execution still awaits CI).
 - [ ] Confirm native Reminder Detail opens from a reminder card.
 - [ ] Confirm Edit opens the correct reminder in the native editor.
 - [ ] Confirm Delete requires the full swipe gesture, waits two seconds, removes the reminder and cancels its scheduled alarm through the existing repository/store.
