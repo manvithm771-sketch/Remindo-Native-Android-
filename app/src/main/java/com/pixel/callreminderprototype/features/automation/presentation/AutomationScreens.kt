@@ -14,10 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -30,7 +28,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -225,7 +222,6 @@ internal fun AutomationEditorScreen(
     var mealTiming by remember(item?.id, category) { mutableStateOf(item?.mealTiming.orEmpty()) }
     var validation by remember(item?.id, category) { mutableStateOf<String?>(null) }
     var pendingSave by remember(item?.id, category) { mutableStateOf<Pair<String, String>?>(null) }
-    var confirmDelete by remember { mutableStateOf(false) }
 
     val mealOptions = if (isTablets) tabletMealOptions(hour) else emptyList()
     val pageTitle = when {
@@ -372,28 +368,15 @@ internal fun AutomationEditorScreen(
         )
 
         if (item != null) {
-            OutlinedButton(
-                onClick = { confirmDelete = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFB3261E))
-            ) {
-                Icon(Icons.Default.DeleteOutline, contentDescription = null)
-                Text("Delete Reminder", modifier = Modifier.padding(start = 8.dp))
-            }
+            SwipeActionButton(
+                label = "Delete Reminder",
+                activeLabel = "Deleting...",
+                doneLabel = "Deleted",
+                trackColor = Color(0xFFDC2626),
+                knobContentColor = Color(0xFFDC2626),
+                delayMillis = 2_000L,
+                onComplete = { onDelete(item.id) }
+            )
         }
-    }
-
-    if (confirmDelete && item != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete reminder?") },
-            text = { Text("${item.title} will be deleted and its daily alarm cancelled.") },
-            confirmButton = {
-                TextButton(onClick = { onDelete(item.id); confirmDelete = false }) {
-                    Text("Delete", color = Color(0xFFB3261E))
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
-        )
     }
 }
