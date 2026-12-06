@@ -2,7 +2,7 @@
 
 ## Status
 
-**Implementation started; final CI and emulator validation pending.** This is the final planned engineering phase in the 3.9 integration sequence. It strengthens validation of Android-backed persistence and migration contracts, then performs a final debug/release build and manifest audit. It does not authorize a production launcher cutover or close owner-controlled physical-device gates by inference.
+**Implementation complete; final CI validation is being rerun after correcting the emulator runner configuration.** This is the final planned engineering phase in the 3.9 integration sequence. It strengthens validation of Android-backed persistence and migration contracts, then performs a final debug/release build and manifest audit. It does not authorize a production launcher cutover or close owner-controlled physical-device gates by inference.
 
 ## Baseline carried forward
 
@@ -61,7 +61,7 @@ On phase-3.9.10-final-integration-acceptance, CI is configured to:
 - Verify the merged release manifest and rollback boundary.
 - Upload the unsigned release verification APK.
 
-The CI job timeout is increased to 50 minutes to accommodate emulator boot and test execution. These are validation artifacts only; the release APK is unsigned and is not publishable as a Play Store release.
+The CI job timeout is increased to 50 minutes to accommodate emulator boot and test execution. The first 3.9.10 run (`47639949665`) confirmed that the emulator process exited before registering with ADB: the runner had disabled hardware acceleration, while the emulator explicitly rejected software CPU emulation unless `ANDROID_I_WANT_MY_TCG=yes` was set. This was an emulator infrastructure/configuration failure; the six instrumentation methods did not execute. The workflow was corrected to set that documented TCG opt-in and to continue collecting debug/release build evidence even if instrumentation fails; the job is still marked failed at the end when instrumentation does not pass. These are validation artifacts only; the release APK is unsigned and is not publishable as a Play Store release.
 
 ## Acceptance limits
 
@@ -91,10 +91,10 @@ The Phase 3.9.8 physical acceptance matrix, bridge disposition and rollback rehe
 - [x] Add six Android instrumentation test methods for durable JSON and legacy store/profile migration.
 - [x] Add API 35 emulator execution and report upload to the final branch workflow.
 - [x] Scope debug, unsigned release and merged-manifest validation to the final branch.
-- [ ] CI completes with JVM tests, emulator instrumentation tests, debug build and unsigned release build all passing.
+- [ ] Corrected CI rerun completes with JVM tests, emulator instrumentation tests, debug build and unsigned release build all passing.
 - [ ] Record the actual JVM and instrumentation executed-test counts from reports.
 - [ ] Review and fix only evidence-backed failures.
 - [ ] Final manifest/source-contract checks pass on the final branch.
 - [ ] Final report records owner-controlled device, bridge and rollback gates as pending unless explicitly accepted by the owner.
 
-**Phase disposition:** Engineering implementation is in progress. The final 3.9.10 status will be determined by the actual workflow and emulator test results. A successful CI run is not production cutover approval. The production launcher remains MainActivity; native-primary launcher implementation requires a separate explicit authorization.
+**Phase disposition:** Engineering implementation is complete. Final 3.9.10 acceptance remains pending the corrected workflow results. A successful CI run is not production cutover approval. The production launcher remains MainActivity; native-primary launcher implementation requires a separate explicit authorization.
