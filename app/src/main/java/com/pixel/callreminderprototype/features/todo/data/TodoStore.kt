@@ -4,8 +4,6 @@ import com.pixel.callreminderprototype.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.UUID
 
 object TodoStore {
@@ -21,41 +19,11 @@ object TodoStore {
             legacyPreferencesName = PREFS,
             legacyKey = KEY_ITEMS
         )
-        val result = mutableListOf<TodoItem>()
-        try {
-            val array = JSONArray(raw)
-            for (i in 0 until array.length()) {
-                val o = array.getJSONObject(i)
-                val created = o.optLong("createdAt", System.currentTimeMillis())
-                result.add(
-                    TodoItem(
-                        id = o.optString("id"),
-                        title = o.optString("title"),
-                        completed = o.optBoolean("completed", false),
-                        createdAt = created,
-                        dueAt = if (o.has("dueAt") && !o.isNull("dueAt")) o.optLong("dueAt") else null,
-                        missed = o.optBoolean("missed", false)
-                    )
-                )
-            }
-        } catch (_: Exception) {
-        }
-        return result
+        return TodoJsonCodec.decodeArray(raw)
     }
 
     fun saveAll(context: Context, items: List<TodoItem>) {
-        val array = JSONArray()
-        items.forEach { item ->
-            array.put(JSONObject().apply {
-                put("id", item.id)
-                put("title", item.title)
-                put("completed", item.completed)
-                put("createdAt", item.createdAt)
-                if (item.dueAt != null) put("dueAt", item.dueAt)
-                put("missed", item.missed)
-            })
-        }
-        DurableJsonStore.write(context, DATA_FILE, array.toString())
+        DurableJsonStore.write(context, DATA_FILE, TodoJsonCodec.encodeArray(items))
     }
 
     fun add(context: Context, title: String, dueAt: Long? = null) {
