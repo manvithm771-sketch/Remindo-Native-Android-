@@ -6,17 +6,19 @@ import org.json.JSONObject
 
 /** Single JSON contract for reminder records shared by persistence and the legacy bridge. */
 internal object ReminderJsonCodec {
-    fun decodeArray(raw: String): List<ReminderItem> {
-        val result = mutableListOf<ReminderItem>()
-        try {
-            val array = JSONArray(raw)
-            for (index in 0 until array.length()) {
-                result.add(decode(array.getJSONObject(index)))
-            }
-        } catch (_: Exception) {
-            // Preserve the existing store contract: malformed documents read as an empty list.
+    fun decodeArray(raw: String): List<ReminderItem> = try {
+        decodeArrayStrict(raw)
+    } catch (_: Exception) {
+        // Preserve the existing store contract: malformed documents read as an empty list.
+        emptyList()
+    }
+
+    /** Strict variant for bridge calls, where malformed input must return an error. */
+    fun decodeArrayStrict(raw: String): List<ReminderItem> {
+        val array = JSONArray(raw)
+        return buildList {
+            for (index in 0 until array.length()) add(decode(array.getJSONObject(index)))
         }
-        return result
     }
 
     fun decode(json: JSONObject): ReminderItem = ReminderItem(
