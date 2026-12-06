@@ -28,6 +28,7 @@ on:
       - phase-3.9.7-production-cutover-proposal
       - phase-3.9.8-final-native-integration-validation
       - phase-3.9.9-native-regression-test-foundation
+      - phase-3.9.10-final-integration-acceptance
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
@@ -121,12 +122,35 @@ jobs:
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
 
       - name: Verify native integration source contracts
-        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation'
+        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
         run: python3 scripts/verify_native_integration_contracts.py
 
       - name: Run Android debug unit tests
-        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation'
+        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Run Android instrumentation tests on API 35 emulator
+        if: github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save
+          script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
+
+      - name: Upload Android instrumentation test reports
+        if: always() && github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remindo-android-instrumentation-reports
+          path: |
+            app/build/reports/androidTests/connected/**
+            app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Build debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
@@ -142,11 +166,11 @@ jobs:
       # The release variant is built on the 3.9.6 readiness and 3.9.8 final-validation branches.
       # This is an unsigned verification build, not a Play Store release.
       - name: Build unsigned release variant for readiness verification
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation'
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
       - name: Verify merged release manifest and rollback boundary
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation'
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
         run: python3 scripts/verify_release_host_manifest.py
 
       - name: Upload unsigned release verification APK
@@ -158,4 +182,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Phase 3.9.8/3.9.9 source-contract and unit-test validation is branch-scoped above.
+# Phase 3.9.8–3.9.10 validation jobs are branch-scoped above; 3.9.10 adds emulator instrumentation and release-manifest checks.
