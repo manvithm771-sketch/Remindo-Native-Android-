@@ -265,7 +265,7 @@ internal fun AutomationEditorScreen(
             )
         }
 
-        if (!isTablets) {
+        if (!isTablets && !isWeather) {
             Text(if (isHydration) "Quantity" else "What reminds you", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             if (isHydration) {
                 HydrationQuantityField(
