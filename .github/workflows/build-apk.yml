@@ -52,6 +52,7 @@ on:
   pull_request:
     branches:
       - main
+      - 'phase-4-*'
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
