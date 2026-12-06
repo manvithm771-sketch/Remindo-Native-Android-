@@ -1,7 +1,9 @@
 package com.pixel.callreminderprototype
 
-import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
+import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 import com.pixel.callreminderprototype.platform.tts.WebSpeechCoordinator
@@ -22,13 +24,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.json.JSONObject
 
 /**
  * Android host for the React frontend built from the Google AI Studio UI.
  * All visible product screens are rendered by the bundled web app.
  * Android alarm, storage, weather and Telecom services remain native.
  */
-class MainActivity : Activity() {
+class MainActivity : Activity(), CityLocationPermissionHost {
     private lateinit var webView: WebView
     internal lateinit var rootLayout: FrameLayout
     internal lateinit var telecom: TelecomManager
@@ -37,6 +40,7 @@ class MainActivity : Activity() {
     internal var waitingForCityPermission = false
     private val fileChooserRequest = 7401
     internal val webSpeechCoordinator by lazy { WebSpeechCoordinator(this) { if (::webView.isInitialized) webView else null } }
+    private val cityLocationPermissionController by lazy { CityLocationPermissionController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -152,10 +156,8 @@ class MainActivity : Activity() {
         super.onResume()
         RemindoHostLifecycle.onHostResumed(this)
         if (::webView.isInitialized) {
-            // Telecom settings on some Android builds persist the enabled
-            // PhoneAccount shortly after the settings Activity returns.
-            // Re-read status more than once so the WebView does not remain
-            // stuck on the permission gate with a stale pre-settings result.
+            // Keep the existing delayed refreshes for Telecom settings that
+            // may persist the enabled PhoneAccount shortly after returning.
             val refreshPermissionEvent = Runnable {
                 if (::webView.isInitialized) {
                     webView.evaluateJavascript(
@@ -171,7 +173,38 @@ class MainActivity : Activity() {
         }
     }
 
-    private val cityLocationCoordinator by lazy { CityLocationCoordinator(this) { if (::webView.isInitialized) webView else null } }
+    override fun requestCityLocation(
+        onCityDetected: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        cityLocationPermissionController.requestCityLocation(onCityDetected, onError)
+    }
+
+    internal fun fetchCurrentCity() {
+        CityLocationCoordinator(this, ::dispatchCityDetected, ::dispatchCityError).fetchCurrentCity()
+    }
+
+    internal fun dispatchCityError(message: String) {
+        if (!::webView.isInitialized) return
+        val detail = JSONObject().put("message", message).toString()
+        webView.post {
+            webView.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('remindo-city-error',{detail:$detail}));",
+                null
+            )
+        }
+    }
+
+    internal fun dispatchCityDetected(city: String) {
+        if (!::webView.isInitialized) return
+        val detail = JSONObject().put("city", city).toString()
+        webView.post {
+            webView.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('remindo-city-detected',{detail:$detail}));",
+                null
+            )
+        }
+    }
 
     internal fun applyStatusBarBackground(color: Int) {
         runOnUiThread {
@@ -181,10 +214,6 @@ class MainActivity : Activity() {
                 android.graphics.Color.luminance(color) > 0.5f
         }
     }
-
-    internal fun dispatchCityError(message: String) = cityLocationCoordinator.dispatchError(message)
-
-    internal fun fetchCurrentCity() = cityLocationCoordinator.fetchCurrentCity()
 
     internal fun notifyPermissionStatusChanged() {
         if (!::webView.isInitialized) return
@@ -201,7 +230,8 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 913 || requestCode == 914) notifyPermissionStatusChanged()
-        if (requestCode == 915) {
+        val handledByNativeHost = cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
+        if (requestCode == 915 && !handledByNativeHost) {
             val granted = grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
             if (granted && waitingForCityPermission) fetchCurrentCity()
             else dispatchCityError("Location permission was not granted. You can enter your city manually.")
