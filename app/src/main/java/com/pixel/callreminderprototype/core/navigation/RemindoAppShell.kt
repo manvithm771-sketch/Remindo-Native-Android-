@@ -53,9 +53,9 @@ fun RemindoAppShell(
         val currentDestination =
             RemindoDestination.fromRoute(route) ?: RemindoDestination.Home
         val isTodoRoute = route?.startsWith("todo") == true
-        val isTodoRoot = route == RemindoDestination.Todo.route
+        val isTodoRoute = route?.startsWith("todo") == true
         val isReminderRoute = route?.startsWith("reminders") == true || route == RemindoDestination.Home.route
-        val isReminderRoot = route == RemindoDestination.Reminders.route || route == RemindoDestination.Home.route
+        val rootNavigationSelection = NativeNavigationPolicy.rootSelection(route)
         val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
         val isOnboardingRoute = route?.startsWith("onboarding") == true
         val isAutomationRoute = route?.startsWith("automation") == true ||
@@ -73,9 +73,9 @@ fun RemindoAppShell(
                 }
             },
             bottomBar = {
-                if (isTodoRoot || isReminderRoot) {
+                if (rootNavigationSelection != null) {
                     TodoBottomNavigation(
-                        selected = if (isTodoRoot) RemindoDestination.Todo else RemindoDestination.Reminders,
+                        selected = rootNavigationSelection,
                         onSelect = { destination -> navController.navigateTo(destination) }
                     )
                 } else if (showBottomBar) {
