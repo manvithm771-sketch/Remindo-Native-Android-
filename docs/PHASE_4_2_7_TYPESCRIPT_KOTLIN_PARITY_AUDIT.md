@@ -92,7 +92,7 @@ Status meanings:
 
 | TypeScript source | Kotlin counterpart / owner | Audit status |
 |---|---|---|
-| `src/shared/components/BrushStrokeRow.tsx` | No clearly identified direct Compose equivalent in the audited tree | Gap to verify; determine whether it is decorative-only, used by a still-active React screen, or needs a reusable Compose component. |
+| `src/shared/components/BrushStrokeRow.tsx` | No clearly identified direct reusable Compose equivalent; used by `ReminderHomeView.tsx` and `WeatherReportView.tsx` | Confirmed visual-parity gap. The component renders the numbered brush-stroke image rows, title/subtitle and optional top-right label. Native Reminder Home and Weather screens need a matching shared Compose row (or documented deliberate redesign) before the legacy visual behavior can be retired. |
 | `src/shared/components/IncomingCallOverlay.tsx` | `ReminderConnectionService.kt`, `ReminderSpeechController.kt`, `ReminderNotification.kt` | Native Telecom incoming-call path exists, but browser overlay lifecycle and generic speech fallback are not a one-to-one Compose screen. Retain compatibility until call UX is explicitly accepted. |
 | `src/shared/components/SwipeDeleteButton.tsx` | `SwipeActionButton.kt`, `SwipeActionThreshold.kt` | Native shared swipe action exists; gesture, delay and callback parity need device tests. |
 | `src/shared/components/SwipeRightButton.tsx` | `SwipeActionButton.kt`, `SwipeActionThreshold.kt` | Native shared swipe action exists; validation and completion threshold need device tests. |
@@ -107,7 +107,7 @@ Status meanings:
 
 1. **The production app is not Kotlin-only.** The release launcher remains `MainActivity`, which loads the React app through WebView and attaches the JavaScript bridge. Native Compose is available through the native/debug host, but production cutover has not been approved.
 2. **Most user-facing feature areas now have Kotlin counterparts.** This is not equivalent to complete parity. The largest remaining work is behavioral comparison, not blindly creating another screen for every TypeScript file.
-3. **Shared decorative component gap:** `BrushStrokeRow.tsx` has no clear direct Compose counterpart in the audited tree. Confirm its current usage and visual importance before deciding whether to migrate it.
+3. **Confirmed shared visual component gap:** `BrushStrokeRow.tsx` is actively used by the legacy Reminder Home and Weather Report screens. No direct reusable Compose counterpart was identified. Its numbered brush-stroke image row, title/subtitle and optional label need a native equivalent or an explicitly accepted redesign.
 4. **Incoming-call UI is an architectural difference:** Android Telecom owns the native incoming-call presentation. The React overlay also contains browser speech fallback behavior. Do not build a duplicate call UI; test the actual Telecom call experience and retain bridge fallback until owner acceptance.
 5. **Cross-layer behavior still requires explicit audits:** scheduling, durable storage, permission denial/settings return, profile migration, weather timezone/failure handling, reminder repeat rules and notification/deep-link routing.
 6. **Type declarations remain in TypeScript** because the React/WebView compatibility app still compiles. They must not be deleted while TS callers depend on them.
