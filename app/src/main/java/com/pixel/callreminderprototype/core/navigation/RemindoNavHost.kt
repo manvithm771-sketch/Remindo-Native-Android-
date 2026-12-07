@@ -85,49 +85,7 @@ fun RemindoNavHost(
     ) {
         registerReminderDestinations(navController, appContainer)
 
-        composable(RemindoDestination.Todo.route) {
-            val todoViewModel: TodoViewModel = viewModel(factory = appContainer.todoViewModelFactory)
-            TodoEventEffect(todoViewModel)
-            TodoListScreen(
-                viewModel = todoViewModel,
-                onOpenAddTodo = { navController.navigate(RemindoDestination.TodoEditor.route) },
-                onOpenCalendar = { navController.navigate(RemindoDestination.TodoCalendar.route) },
-                onOpenProgress = { navController.navigate(RemindoDestination.TodoProgress.route) }
-            )
-        }
-
-        composable(RemindoDestination.TodoEditor.route) {
-            val parentEntry = remember(navController) {
-                navController.getBackStackEntry(RemindoDestination.Todo.route)
-            }
-            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = appContainer.todoViewModelFactory)
-            TodoEventEffect(todoViewModel)
-            TodoEditorScreen(
-                onBack = { navController.popBackStack() },
-                onSave = { title, dueAt ->
-                    todoViewModel.addTask(title, dueAt)
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        composable(RemindoDestination.TodoCalendar.route) {
-            val parentEntry = remember(navController) {
-                navController.getBackStackEntry(RemindoDestination.Todo.route)
-            }
-            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = appContainer.todoViewModelFactory)
-            TodoEventEffect(todoViewModel)
-            TodoCalendarScreen(todoViewModel, onBack = { navController.popBackStack() })
-        }
-
-        composable(RemindoDestination.TodoProgress.route) {
-            val parentEntry = remember(navController) {
-                navController.getBackStackEntry(RemindoDestination.Todo.route)
-            }
-            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = appContainer.todoViewModelFactory)
-            TodoEventEffect(todoViewModel)
-            TodoProgressScreen(todoViewModel, onBack = { navController.popBackStack() })
-        }
+        registerTodoDestinations(navController, appContainer)
 
         composable(RemindoDestination.Weather.route) {
             val weatherViewModel: WeatherViewModel = viewModel(factory = appContainer.weatherViewModelFactory)
@@ -462,7 +420,7 @@ fun RemindoNavHost(
 }
 
 @Composable
-private fun ReminderEventEffect(viewModel: ReminderViewModel) {
+internal fun ReminderEventEffect(viewModel: ReminderViewModel) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -488,7 +446,7 @@ private fun ReminderEventEffect(viewModel: ReminderViewModel) {
 }
 
 @Composable
-private fun TodoEventEffect(viewModel: TodoViewModel) {
+internal fun TodoEventEffect(viewModel: TodoViewModel) {
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
@@ -501,7 +459,7 @@ private fun TodoEventEffect(viewModel: TodoViewModel) {
 }
 
 @Composable
-private fun AutomationEventEffect(viewModel: AutomationViewModel) {
+internal fun AutomationEventEffect(viewModel: AutomationViewModel) {
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
@@ -514,7 +472,7 @@ private fun AutomationEventEffect(viewModel: AutomationViewModel) {
 }
 
 @Composable
-private fun WeatherEventEffect(viewModel: WeatherViewModel) {
+internal fun WeatherEventEffect(viewModel: WeatherViewModel) {
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
