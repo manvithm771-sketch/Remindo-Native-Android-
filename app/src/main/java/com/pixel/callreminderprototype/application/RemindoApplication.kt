@@ -1,7 +1,7 @@
 package com.pixel.callreminderprototype.application
 
 import android.app.Application
-import com.pixel.callreminderprototype.core.di.RemindoAppContainer
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 
 /**
  * Process-level application root.
