@@ -5,6 +5,7 @@ import com.pixel.callreminderprototype.platform.location.CityLocationPermissionC
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
 import com.pixel.callreminderprototype.platform.location.CityLocationCoordinator
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
+import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 import com.pixel.callreminderprototype.platform.permission.PermissionCoordinator
 import com.pixel.callreminderprototype.platform.tts.WebSpeechCoordinator
 import com.pixel.callreminderprototype.platform.webview.RemindoWebViewFactory
@@ -47,10 +48,7 @@ class MainActivity : Activity(), CityLocationPermissionHost {
         // Shared app-wide identity, TTS warm-up and notification channel setup.
         RemindoHostLifecycle.initialize(this)
         telecom = getSystemService(TelecomManager::class.java)
-        accountHandle = PhoneAccountHandle(
-            ComponentName(this, ReminderConnectionService::class.java),
-            "call_reminder_managed_account"
-        )
+        accountHandle = ReminderTelecomGateway.accountHandle(this)
 
         // Keep the tan status-bar area, but use black behind the app content
         // so no tan strip is exposed at the bottom edge in edge-to-edge screens.
