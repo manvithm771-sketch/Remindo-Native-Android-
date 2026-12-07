@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContentColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
@@ -151,7 +150,7 @@ private fun RootBottomNavigation(
                 selected = selected == RemindoDestination.Automation,
                 onSelect = onSelect
             ) {
-                AutomationNodesIcon()
+                AutomationNodesIcon(color = if (selected == RemindoDestination.Automation) RootNavBrown else RootNavInactive)
             }
             RootNavigationItem(
                 modifier = Modifier.weight(1f),
@@ -168,8 +167,8 @@ private fun RootBottomNavigation(
 }
 
 @Composable
-private fun AutomationNodesIcon() {
-    val iconColor = LocalContentColor.current
+private fun AutomationNodesIcon(color: Color) {
+    val iconColor = color
     Canvas(modifier = Modifier.size(23.dp)) {
         val left = Offset(size.width * 0.24f, size.height * 0.24f)
         val right = Offset(size.width * 0.76f, size.height * 0.24f)
