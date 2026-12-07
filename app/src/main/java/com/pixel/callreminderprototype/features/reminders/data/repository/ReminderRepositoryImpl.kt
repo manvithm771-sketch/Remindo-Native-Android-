@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.data
+package com.pixel.callreminderprototype.features.reminders.data.repository
 
 import android.content.Context
 import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource

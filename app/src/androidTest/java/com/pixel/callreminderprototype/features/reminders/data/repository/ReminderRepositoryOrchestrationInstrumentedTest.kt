@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.data
+package com.pixel.callreminderprototype.features.reminders.data.repository
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
+import com.pixel.callreminderprototype.features.reminders.data.repository.ReminderRepositoryImpl
 import com.pixel.callreminderprototype.platform.alarm.AndroidReminderAlarmController
 import kotlinx.coroutines.runBlocking
 import org.junit.After

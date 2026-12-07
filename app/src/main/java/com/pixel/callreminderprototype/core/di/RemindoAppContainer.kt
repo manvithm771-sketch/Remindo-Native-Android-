@@ -7,7 +7,7 @@ import com.pixel.callreminderprototype.platform.alarm.AndroidAutomationAlarmCont
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
 import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
-import com.pixel.callreminderprototype.features.reminders.data.ReminderRepositoryImpl
+import com.pixel.callreminderprototype.features.reminders.data.repository.ReminderRepositoryImpl
 import com.pixel.callreminderprototype.platform.alarm.AndroidReminderAlarmController
 import com.pixel.callreminderprototype.platform.alarm.AndroidWeatherAlarmController
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModelFactory
