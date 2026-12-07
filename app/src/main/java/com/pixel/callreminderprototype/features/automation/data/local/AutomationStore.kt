@@ -15,7 +15,7 @@ import android.content.Context
  * local device time until the user deletes them. The legacy days field is
  * intentionally ignored so older weekday-only records become daily too.
  */
-object AutomationStore {
+object AutomationLocalDataSource {
     private const val PREFS = "pixel_daily_automations"
     private const val KEY_ITEMS = "items"
     private const val DATA_FILE = "automations"
