@@ -20,9 +20,9 @@ REQUIRED_FILES = [
     "platform/telecom/ReminderTelecomGateway.kt",
     "platform/tts/NativeSpeechCoordinator.kt",
     "features/reminders/data/local/ReminderLocalDataSource.kt",
-    "features/automation/data/AutomationStore.kt",
-    "features/todo/data/TodoStore.kt",
-    "features/weather/data/WeatherSettingsStore.kt",
+    "features/automation/data/local/AutomationStore.kt",
+    "features/todo/data/local/TodoStore.kt",
+    "features/weather/data/local/WeatherSettingsStore.kt",
     "core/navigation/RemindoNavHost.kt",
     "core/navigation/RemindoAppShell.kt",
 ]
