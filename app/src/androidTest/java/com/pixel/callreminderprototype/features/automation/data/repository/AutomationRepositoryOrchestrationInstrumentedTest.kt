@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.features.automation.data
+package com.pixel.callreminderprototype.features.automation.data.repository
+
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

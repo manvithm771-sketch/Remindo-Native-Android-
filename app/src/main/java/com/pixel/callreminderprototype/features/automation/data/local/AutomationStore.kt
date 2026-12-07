@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.features.automation.data
+package com.pixel.callreminderprototype.features.automation.data.local
+
+import com.pixel.callreminderprototype.features.automation.data.mapper.AutomationJsonCodec
 
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem

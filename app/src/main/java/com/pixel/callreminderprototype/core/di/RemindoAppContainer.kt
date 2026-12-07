@@ -2,7 +2,7 @@ package com.pixel.callreminderprototype.core.di
 
 import android.content.Context
 import com.pixel.callreminderprototype.application.session.AppSessionCoordinator
-import com.pixel.callreminderprototype.features.automation.data.AutomationRepositoryImpl
+import com.pixel.callreminderprototype.features.automation.data.repository.AutomationRepositoryImpl
 import com.pixel.callreminderprototype.platform.alarm.AndroidAutomationAlarmController
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
 import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl

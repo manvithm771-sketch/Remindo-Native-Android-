@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.features.automation.data
+package com.pixel.callreminderprototype.features.automation.data.mapper
+
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem

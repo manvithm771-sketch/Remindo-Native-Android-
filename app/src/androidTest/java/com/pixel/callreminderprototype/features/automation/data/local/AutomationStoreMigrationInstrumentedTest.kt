@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.automation.data
+package com.pixel.callreminderprototype.features.automation.data.local
 
 import android.app.PendingIntent
 import android.content.Context

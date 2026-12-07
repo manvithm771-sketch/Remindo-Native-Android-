@@ -4,7 +4,7 @@ import com.pixel.callreminderprototype.platform.notification.ReminderNotificatio
 
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.automation.domain.AutomationSpeechMessageFactory
-import com.pixel.callreminderprototype.features.automation.data.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
 import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
 import android.content.BroadcastReceiver

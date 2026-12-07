@@ -1,6 +1,7 @@
-package com.pixel.callreminderprototype.features.automation.data
+package com.pixel.callreminderprototype.features.automation.data.mapper
 
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -32,7 +33,7 @@ internal object AutomationJsonCodec {
         }
         return AutomationItem(
             id = json.optString("id"),
-            type = json.optString("type", AutomationStore.TYPE_REMINDER),
+            type = json.optString("type", "REMINDER"),
             title = json.optString("title"),
             city = json.optString("city"),
             hour = json.optInt("hour", 8).coerceIn(0, 23),
