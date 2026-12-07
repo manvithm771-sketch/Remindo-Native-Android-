@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.automation.domain
+package com.pixel.callreminderprototype.features.automation.domain.policy
 
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import org.junit.Assert.assertEquals

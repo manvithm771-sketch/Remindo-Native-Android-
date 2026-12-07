@@ -3,7 +3,7 @@ package com.pixel.callreminderprototype.platform.alarm
 import com.pixel.callreminderprototype.platform.notification.ReminderNotification
 
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
-import com.pixel.callreminderprototype.features.automation.domain.AutomationSpeechMessageFactory
+import com.pixel.callreminderprototype.features.automation.domain.policy.AutomationSpeechMessageFactory
 import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
 import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
