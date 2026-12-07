@@ -8,7 +8,7 @@ import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 import android.content.Context
 import java.util.UUID
 
-object TodoStore {
+object TodoLocalDataSource {
     private const val PREFS = "pixel_call_todos"
     private const val KEY_ITEMS = "items"
     private const val DATA_FILE = "todos"
