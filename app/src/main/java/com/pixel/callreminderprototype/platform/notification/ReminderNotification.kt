@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype
+package com.pixel.callreminderprototype.platform.notification
 
 import android.Manifest
 import android.app.Notification

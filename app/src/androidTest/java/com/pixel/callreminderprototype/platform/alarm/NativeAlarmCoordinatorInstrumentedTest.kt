@@ -5,10 +5,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.pixel.callreminderprototype.AutomationAlarmReceiver
+import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.InstrumentedTestData
-import com.pixel.callreminderprototype.ReminderAlarmReceiver
-import com.pixel.callreminderprototype.WeatherAlarmReceiver
+import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmReceiver
+import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmReceiver
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore

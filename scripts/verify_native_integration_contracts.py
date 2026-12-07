@@ -105,7 +105,7 @@ for receiver in (".platform.alarm.ReminderAlarmReceiver", ".platform.alarm.Autom
     if receiver not in receivers:
         fail(f"required alarm receiver missing: {receiver}")
 
-notification = (JAVA / "ReminderNotification.kt").read_text(encoding="utf-8")
+notification = (JAVA / "platform/notification/ReminderNotification.kt").read_text(encoding="utf-8")
 if "NativeComposeHostActivity::class.java" not in notification:
     fail("reminder notifications must open the native Compose host")
 

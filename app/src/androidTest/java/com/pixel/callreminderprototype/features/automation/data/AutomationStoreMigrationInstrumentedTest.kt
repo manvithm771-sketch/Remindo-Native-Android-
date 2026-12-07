@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.pixel.callreminderprototype.AutomationAlarmReceiver
+import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
