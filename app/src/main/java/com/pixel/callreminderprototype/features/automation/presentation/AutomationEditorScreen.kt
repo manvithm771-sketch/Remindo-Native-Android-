@@ -39,6 +39,7 @@ import com.pixel.callreminderprototype.core.designsystem.components.NativeTimeWh
 import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionButton
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.features.automation.domain.policy.tablets.TabletMealTimingPolicy
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.UUID
@@ -67,7 +68,7 @@ internal fun AutomationEditorScreen(
     var validation by remember(item?.id, category) { mutableStateOf<String?>(null) }
     var pendingSave by remember(item?.id, category) { mutableStateOf<AutomationItem?>(null) }
 
-    val mealOptions = if (isTablets) tabletMealOptions(hour) else emptyList()
+    val mealOptions = if (isTablets) TabletMealTimingPolicy.availableOptions(hour) else emptyList()
     val pageTitle = when {
         isTablets && item != null -> "Edit Tablet Reminder"
         isTablets -> "Add Tablet Reminder"
@@ -137,7 +138,7 @@ internal fun AutomationEditorScreen(
                 hour = selectedHour
                 minute = selectedMinute
                 hasTime = true
-                if (isTablets && tabletMealOptions(selectedHour).none { it == mealTiming }) mealTiming = ""
+                if (isTablets && TabletMealTimingPolicy.availableOptions(selectedHour).none { it == mealTiming }) mealTiming = ""
                 validation = null
             }
         )

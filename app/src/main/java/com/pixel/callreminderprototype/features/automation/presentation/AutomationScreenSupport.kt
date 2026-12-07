@@ -34,10 +34,3 @@ internal fun formatAutomationTime(hour: Int, minute: Int): String {
     return DateFormat.getTimeInstance(DateFormat.SHORT).format(calendar.time)
 }
 
-internal fun tabletMealOptions(hour: Int): List<String> = when {
-    hour >= 5 && hour < 12 -> listOf("Before Breakfast", "After Breakfast")
-    hour >= 12 && hour < 15 -> listOf("Before Lunch", "After Lunch")
-    hour >= 18 && hour < 23 -> listOf("Before Dinner", "After Dinner")
-    else -> emptyList()
-}
-
