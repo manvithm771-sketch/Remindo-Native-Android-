@@ -10,6 +10,7 @@ import com.pixel.callreminderprototype.features.automation.domain.model.Automati
  */
 interface AutomationRepository {
     suspend fun getAll(): List<AutomationItem>
+    suspend fun reconcileAlarms()
     suspend fun replaceAll(items: List<AutomationItem>)
     suspend fun save(item: AutomationItem)
     suspend fun setEnabled(id: String, enabled: Boolean)

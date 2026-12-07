@@ -26,6 +26,14 @@ class AutomationRepositoryImpl(
         AutomationStore.all(appContext).toList()
     }
 
+    override suspend fun reconcileAlarms() {
+        withContext(Dispatchers.IO) {
+            AutomationStore.all(appContext).forEach { item ->
+                if (item.enabled) alarmController.schedule(item) else alarmController.cancel(item.id)
+            }
+        }
+    }
+
     /** Reconciles persisted automation records and their corresponding alarms. */
     override suspend fun replaceAll(items: List<AutomationItem>) {
         withContext(Dispatchers.IO) {
