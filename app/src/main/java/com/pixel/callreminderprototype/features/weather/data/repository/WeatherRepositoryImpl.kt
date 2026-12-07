@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.weather.data.repository
 
-import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsLocalDataSource
 import com.pixel.callreminderprototype.features.weather.data.mapper.SpokenWeatherReportMapper
 
 import android.content.Context
@@ -27,7 +27,7 @@ class WeatherRepositoryImpl(
     private val appContext = context.applicationContext
 
     override suspend fun getSettings(): WeatherSettings = withContext(Dispatchers.IO) {
-        WeatherSettingsStore.read(appContext).let { stored ->
+        WeatherSettingsLocalDataSource.read(appContext).let { stored ->
             WeatherSettings(
                 city = stored.city,
                 language = stored.language,
@@ -38,7 +38,7 @@ class WeatherRepositoryImpl(
 
     override suspend fun reconcileScheduledAlarm() {
         withContext(Dispatchers.IO) {
-            val settings = WeatherSettingsStore.read(appContext)
+            val settings = WeatherSettingsLocalDataSource.read(appContext)
             val city = settings.city.trim()
             if (settings.enabled && city.isNotBlank()) {
                 alarmController.scheduleNext(enabled = true, city = city)
@@ -51,7 +51,7 @@ class WeatherRepositoryImpl(
     override suspend fun saveSettings(settings: WeatherSettings) {
         withContext(Dispatchers.IO) {
             val city = settings.city.trim()
-            WeatherSettingsStore.save(
+            WeatherSettingsLocalDataSource.save(
                 context = appContext,
                 city = city,
                 language = settings.language,
