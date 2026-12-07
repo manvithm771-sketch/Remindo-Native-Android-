@@ -13,6 +13,8 @@ import com.pixel.callreminderprototype.platform.location.CityLocationPermissionH
 import com.pixel.callreminderprototype.platform.notification.NativeNotificationRoute
 import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionController
 import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionHost
+import com.pixel.callreminderprototype.platform.tts.NativeSpeechCoordinator
+import com.pixel.callreminderprototype.platform.tts.NativeSpeechHost
 
 /**
  * Reusable Compose application host.
@@ -29,7 +31,8 @@ import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermi
 open class NativeComposeHostActivity :
     ComponentActivity(),
     CityLocationPermissionHost,
-    NativeOnboardingPermissionHost {
+    NativeOnboardingPermissionHost,
+    NativeSpeechHost {
 
     private val cityLocationPermissionController by lazy {
         CityLocationPermissionController(this)
@@ -37,6 +40,10 @@ open class NativeComposeHostActivity :
 
     private val onboardingPermissionController by lazy {
         NativeOnboardingPermissionController(this)
+    }
+
+    private val nativeSpeechCoordinator by lazy {
+        NativeSpeechCoordinator(this, ::onNativeSpeechEvent)
     }
 
     override fun readPermissionStatus() = onboardingPermissionController.readStatus()
@@ -48,6 +55,14 @@ open class NativeComposeHostActivity :
     override fun openExactAlarmSettings() = onboardingPermissionController.openExactAlarmSettings()
 
     override fun openCallingAccountSettings() = onboardingPermissionController.openCallingAccountSettings()
+
+    override fun speakText(text: String, rate: Float, pitch: Float, utteranceId: String): Boolean =
+        nativeSpeechCoordinator.speakText(text, rate, pitch, utteranceId)
+
+    override fun stopSpeech() = nativeSpeechCoordinator.stopSpeech()
+
+    /** Subclasses may observe native utterance lifecycle without a WebView event bridge. */
+    protected open fun onNativeSpeechEvent(type: String, utteranceId: String) = Unit
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,5 +99,10 @@ open class NativeComposeHostActivity :
     override fun onResume() {
         super.onResume()
         RemindoHostLifecycle.onHostResumed(this)
+    }
+
+    override fun onDestroy() {
+        nativeSpeechCoordinator.release()
+        super.onDestroy()
     }
 }
