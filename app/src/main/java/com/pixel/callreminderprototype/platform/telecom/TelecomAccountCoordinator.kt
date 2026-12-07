@@ -47,8 +47,7 @@ internal class TelecomAccountCoordinator(
                 reminderId = reminderId.takeIf { it.isNotBlank() },
                 occurrenceTimeMillis = occurrenceTimeMillis.takeIf { it > 0L }
             )
-            telecom.addNewIncomingCall(accountHandle, extras)
-            true
+            ReminderTelecomGateway.requestIncomingCall(activity, extras)
         } catch (error: Exception) {
             activity.runOnUiThread {
                 Toast.makeText(activity, "Could not start reminder call: ${error.message}", Toast.LENGTH_LONG).show()
