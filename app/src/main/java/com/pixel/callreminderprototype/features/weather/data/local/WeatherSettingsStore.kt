@@ -7,7 +7,7 @@ import org.json.JSONObject
  * Owns the existing weather SharedPreferences contract.
  * Preference file and keys remain unchanged for installed-user compatibility.
  */
-internal object WeatherSettingsStore {
+internal object WeatherSettingsLocalDataSource {
     const val PREFS = "call_reminder_weather"
     const val KEY_CITY = "weather_city"
     const val KEY_LANGUAGE = "weather_language"
