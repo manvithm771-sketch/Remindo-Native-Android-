@@ -70,8 +70,8 @@ object ReminderStore {
     }
 
     fun scheduleAll(context: Context) {
-        all(context).filter { it.enabled }.forEach {
-            schedule(context, it)
+        all(context).forEach { item ->
+            if (item.enabled) schedule(context, item) else cancel(context, item.id)
         }
     }
 
