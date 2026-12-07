@@ -8,9 +8,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.ReminderAlarmReceiver
+import com.pixel.callreminderprototype.WeatherAlarmReceiver
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import org.junit.After
 import org.junit.Assert.assertNotNull
@@ -79,17 +81,16 @@ class NativeAlarmCoordinatorInstrumentedTest {
 
     @Test
     fun reconcileAllDoesNotCreateAlarmsForDisabledRecords() {
-        ReminderStore.save(
-            context,
-            ReminderItem(
-                id = reminderId,
-                title = "Disabled reminder",
-                timeMillis = System.currentTimeMillis() + 3_600_000L,
-                language = "en",
-                repeat = "None",
-                enabled = false
-            )
+        val previouslyScheduled = ReminderItem(
+            id = reminderId,
+            title = "Previously scheduled reminder",
+            timeMillis = System.currentTimeMillis() + 3_600_000L,
+            language = "en",
+            repeat = "None",
+            enabled = true
         )
+        ReminderAlarmScheduler.schedule(context, previouslyScheduled)
+        ReminderStore.saveAll(context, listOf(previouslyScheduled.copy(enabled = false)))
         AutomationStore.save(
             context,
             AutomationItem(
@@ -109,6 +110,34 @@ class NativeAlarmCoordinatorInstrumentedTest {
         assertNull(reminderPendingIntent())
         assertNull(automationPendingIntent())
     }
+
+
+    @Test
+    fun weatherReconciliationCancelsStaleAlarmWhenSettingsAreDisabledOrCityIsBlank() {
+        WeatherSettingsStore.save(context, "Bengaluru", "en", true)
+        WeatherAlarmScheduler.scheduleNext(context)
+        assertNotNull(weatherPendingIntent())
+
+        WeatherSettingsStore.save(context, "Bengaluru", "en", false)
+        WeatherAlarmScheduler.scheduleNext(context)
+        assertNull(weatherPendingIntent())
+
+        WeatherSettingsStore.save(context, "Bengaluru", "en", true)
+        WeatherAlarmScheduler.scheduleNext(context)
+        assertNotNull(weatherPendingIntent())
+
+        WeatherSettingsStore.save(context, "", "en", true)
+        WeatherAlarmScheduler.scheduleNext(context)
+        assertNull(weatherPendingIntent())
+    }
+
+    private fun weatherPendingIntent(): PendingIntent? = PendingIntent.getBroadcast(
+        context,
+        8021,
+        Intent(context, WeatherAlarmReceiver::class.java)
+            .setAction("com.pixel.callreminderprototype.WEATHER_CALL"),
+        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+    )
 
     private fun reminderPendingIntent(): PendingIntent? = PendingIntent.getBroadcast(
         context,
