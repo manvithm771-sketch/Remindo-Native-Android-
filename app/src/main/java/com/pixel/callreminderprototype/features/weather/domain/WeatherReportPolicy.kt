@@ -68,12 +68,33 @@ internal object WeatherReportPolicy {
         val high = daily.getJSONArray("temperature_2m_max").optDouble(0)
         val low = daily.getJSONArray("temperature_2m_min").optDouble(0)
         val rain = daily.getJSONArray("precipitation_probability_max").optInt(0)
-        val sunrise = format12Hour(daily.getJSONArray("sunrise").optString(0))
-        val sunset = format12Hour(daily.getJSONArray("sunset").optString(0))
-        val temp = current.getDouble("temperature_2m").toInt()
-        val todayHigh = high.toInt()
-        val todayLow = low.toInt()
-        val rainAdvice = if (rain >= 60) {
+        return buildSpokenReport(
+            city = city,
+            currentTemperatureC = current.getDouble("temperature_2m"),
+            highTemperatureC = high,
+            lowTemperatureC = low,
+            rainProbabilityPercent = rain,
+            sunriseIso = daily.getJSONArray("sunrise").optString(0),
+            sunsetIso = daily.getJSONArray("sunset").optString(0)
+        )
+    }
+
+    /** Pure policy overload: keeps forecast JSON parsing outside business-rule tests. */
+    fun buildSpokenReport(
+        city: String,
+        currentTemperatureC: Double,
+        highTemperatureC: Double,
+        lowTemperatureC: Double,
+        rainProbabilityPercent: Int,
+        sunriseIso: String,
+        sunsetIso: String
+    ): String {
+        val sunrise = format12Hour(sunriseIso)
+        val sunset = format12Hour(sunsetIso)
+        val temp = currentTemperatureC.toInt()
+        val todayHigh = highTemperatureC.toInt()
+        val todayLow = lowTemperatureC.toInt()
+        val rainAdvice = if (rainProbabilityPercent >= 60) {
             "Rain is likely today. Carry an umbrella if you're going outside."
         } else {
             "No significant rain is expected today. You can go outside freely without an umbrella."
