@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype
+package com.pixel.callreminderprototype.platform.identity
 
 import android.content.Context
 import android.content.pm.PackageInfo

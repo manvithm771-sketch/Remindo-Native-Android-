@@ -1,7 +1,7 @@
 package com.pixel.callreminderprototype.platform.lifecycle
 
 import android.content.Context
-import com.pixel.callreminderprototype.InstallIdentity
+import com.pixel.callreminderprototype.platform.identity.InstallIdentity
 import com.pixel.callreminderprototype.platform.notification.ReminderNotification
 import com.pixel.callreminderprototype.platform.alarm.NativeAlarmCoordinator
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader

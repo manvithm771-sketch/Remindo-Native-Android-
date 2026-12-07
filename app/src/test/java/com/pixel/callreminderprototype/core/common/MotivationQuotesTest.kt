@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype
+package com.pixel.callreminderprototype.core.common
+
+import com.pixel.callreminderprototype.core.common.MotivationQuotes
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
