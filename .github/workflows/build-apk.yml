@@ -133,6 +133,15 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
+      - name: Upload Android unit test reports
+        if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remindo-android-unit-test-reports
+          path: app/build/test-results/testDebugUnitTest/**
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Run Android instrumentation tests on API 35 emulator
         id: instrumentation
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
