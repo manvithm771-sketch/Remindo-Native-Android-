@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.application.session
 import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 import com.pixel.callreminderprototype.features.profile.domain.repository.ProfileRepository
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
+import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeatherReportInput
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
 import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
 import kotlinx.coroutines.runBlocking
@@ -57,6 +58,9 @@ class AppSessionCoordinatorTest {
         override suspend fun getSettings(): WeatherSettings = settings
         override suspend fun saveSettings(settings: WeatherSettings) {
             this.settings = settings
+        }
+        override suspend fun getSpokenWeatherReportInput(city: String): SpokenWeatherReportInput {
+            error("Spoken report retrieval is not used by this coordinator")
         }
         override suspend fun getDetailedWeather(city: String): DetailedWeather {
             error("Forecast retrieval is not used by this coordinator")
