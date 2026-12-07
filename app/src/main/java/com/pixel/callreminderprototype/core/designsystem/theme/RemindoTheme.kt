@@ -19,12 +19,7 @@ private val RemindoDarkColorScheme = darkColorScheme(
     outline = RemindoColors.Outline
 )
 
-/**
- * Shared Material 3 theme for new native Remindo screens.
- *
- * This is intentionally not installed into MainActivity yet; the current
- * WebView UI remains the active application interface during Phase 3.1.
- */
+/** Shared Material 3 theme applied to the production native Compose application. */
 @Composable
 fun RemindoTheme(
     content: @Composable () -> Unit
