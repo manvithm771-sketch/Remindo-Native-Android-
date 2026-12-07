@@ -1,7 +1,5 @@
 package com.pixel.callreminderprototype.features.weather.domain
 
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,19 +66,15 @@ class WeatherReportPolicyTest {
         assertTrue(report.contains("sun will rise at 6:15 AM and set at 6:05 PM"))
     }
 
-    private fun buildReport(high: Int, rain: Int): String {
-        val current = JSONObject()
-            .put("temperature_2m", 27.9)
-        val daily = JSONObject()
-            .put("temperature_2m_max", JSONArray().put(high))
-            .put("temperature_2m_min", JSONArray().put(18))
-            .put("precipitation_probability_max", JSONArray().put(rain))
-            .put("sunrise", JSONArray().put("2026-12-07T06:15"))
-            .put("sunset", JSONArray().put("2026-12-07T18:05"))
-        return WeatherReportPolicy.buildSpokenReport(
-            "Bengaluru",
-            JSONObject().put("current", current).put("daily", daily)
+    private fun buildReport(high: Int, rain: Int): String =
+        WeatherReportPolicy.buildSpokenReport(
+            city = "Bengaluru",
+            currentTemperatureC = 27.9,
+            highTemperatureC = high.toDouble(),
+            lowTemperatureC = 18.0,
+            rainProbabilityPercent = rain,
+            sunriseIso = "2026-12-07T06:15",
+            sunsetIso = "2026-12-07T18:05"
         )
-    }
 
 }
