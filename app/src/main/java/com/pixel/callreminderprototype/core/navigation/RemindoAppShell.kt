@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype.core.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -29,6 +29,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.StrokeCap
+import androidx.compose.ui.platform.LocalContentColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
@@ -148,7 +152,7 @@ private fun RootBottomNavigation(
                 selected = selected == RemindoDestination.Automation,
                 onSelect = onSelect
             ) {
-                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(23.dp))
+                AutomationNodesIcon()
             }
             RootNavigationItem(
                 modifier = Modifier.weight(1f),
@@ -161,6 +165,25 @@ private fun RootBottomNavigation(
                 Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(23.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun AutomationNodesIcon() {
+    val iconColor = LocalContentColor.current
+    Canvas(modifier = Modifier.size(23.dp)) {
+        val left = Offset(size.width * 0.24f, size.height * 0.24f)
+        val right = Offset(size.width * 0.76f, size.height * 0.24f)
+        val bottom = Offset(size.width * 0.50f, size.height * 0.76f)
+        val strokeWidth = 1.8.dp.toPx()
+        val radius = 3.1.dp.toPx()
+
+        drawLine(iconColor, left, bottom, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+        drawLine(iconColor, right, bottom, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+        drawLine(iconColor, left, right, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+        drawCircle(iconColor, radius, left)
+        drawCircle(iconColor, radius, right)
+        drawCircle(iconColor, radius, bottom)
     }
 }
 
