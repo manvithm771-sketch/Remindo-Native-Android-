@@ -2,7 +2,7 @@ package com.pixel.callreminderprototype.features.weather.data.mapper
 
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.HourlyWeatherSlot
-import com.pixel.callreminderprototype.features.weather.domain.WeatherReportPolicy
+import com.pixel.callreminderprototype.features.weather.domain.policy.WeatherReportPolicy
 
 import org.json.JSONObject
 

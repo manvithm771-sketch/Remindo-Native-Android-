@@ -1,11 +1,11 @@
-package com.pixel.callreminderprototype.features.weather.domain
+package com.pixel.callreminderprototype.features.weather.domain.policy
 
-import org.json.JSONObject
 import java.util.Calendar
 
 /**
  * Pure weather interpretation and spoken-report policy.
- * This class does not perform network, Android, alarm, notification or Telecom work.
+ * This layer accepts typed domain values and has no JSON, Android, network,
+ * alarm, notification or Telecom dependency.
  */
 internal object WeatherReportPolicy {
     fun format12Hour(isoLocal: String): String {
@@ -17,6 +17,7 @@ internal object WeatherReportPolicy {
         val h12 = if (h24 % 12 == 0) 12 else h24 % 12
         return String.format("%d:%02d %s", h12, m, period)
     }
+
     fun toLocalMinutesKey(isoLocal: String): Long {
         val datePart = isoLocal.substringBefore("T", "")
         val timePart = isoLocal.substringAfter("T", "")
@@ -36,6 +37,7 @@ internal object WeatherReportPolicy {
         }
         return cal.timeInMillis / 60000L
     }
+
     fun buildHourlySummary(codes: List<Int>, lowC: Int): String {
         val upcoming = codes.take(6)
         val lead = when {
@@ -49,6 +51,7 @@ internal object WeatherReportPolicy {
         }
         return "$lead Low ${lowC}C."
     }
+
     fun conditionText(code: Int): String = when (code) {
         0 -> "clear skies"
         1 -> "mainly clear"
@@ -62,39 +65,13 @@ internal object WeatherReportPolicy {
         else -> "variable conditions"
     }
 
-    fun buildSpokenReport(city: String, forecast: JSONObject): String {
-        val current = forecast.getJSONObject("current")
-        val daily = forecast.getJSONObject("daily")
-        val high = daily.getJSONArray("temperature_2m_max").optDouble(0)
-        val low = daily.getJSONArray("temperature_2m_min").optDouble(0)
-        val rain = daily.getJSONArray("precipitation_probability_max").optInt(0)
-        return buildSpokenReport(
-            city = city,
-            currentTemperatureC = current.getDouble("temperature_2m"),
-            highTemperatureC = high,
-            lowTemperatureC = low,
-            rainProbabilityPercent = rain,
-            sunriseIso = daily.getJSONArray("sunrise").optString(0),
-            sunsetIso = daily.getJSONArray("sunset").optString(0)
-        )
-    }
-
-    /** Pure policy overload: keeps forecast JSON parsing outside business-rule tests. */
-    fun buildSpokenReport(
-        city: String,
-        currentTemperatureC: Double,
-        highTemperatureC: Double,
-        lowTemperatureC: Double,
-        rainProbabilityPercent: Int,
-        sunriseIso: String,
-        sunsetIso: String
-    ): String {
-        val sunrise = format12Hour(sunriseIso)
-        val sunset = format12Hour(sunsetIso)
-        val temp = currentTemperatureC.toInt()
-        val todayHigh = highTemperatureC.toInt()
-        val todayLow = lowTemperatureC.toInt()
-        val rainAdvice = if (rainProbabilityPercent >= 60) {
+    fun buildSpokenReport(input: SpokenWeatherReportInput): String {
+        val sunrise = format12Hour(input.sunriseIso)
+        val sunset = format12Hour(input.sunsetIso)
+        val temp = input.currentTemperatureC.toInt()
+        val todayHigh = input.highTemperatureC.toInt()
+        val todayLow = input.lowTemperatureC.toInt()
+        val rainAdvice = if (input.rainProbabilityPercent >= 60) {
             "Rain is likely today. Carry an umbrella if you're going outside."
         } else {
             "No significant rain is expected today. You can go outside freely without an umbrella."
@@ -109,6 +86,6 @@ internal object WeatherReportPolicy {
             else -> ""
         }
         val advicePart = if (temperatureAdvice.isNotBlank()) " $temperatureAdvice" else ""
-        return "Here's your weather update for today. Today in $city, the current temperature is $temp degrees Celsius. The highest temperature today will be around $todayHigh degrees, and the lowest will be $todayLow degrees. $rainAdvice$advicePart The sun will rise at $sunrise and set at $sunset. That's your weather update, boss. Have a wonderful day!"
+        return "Here's your weather update for today. Today in ${input.city}, the current temperature is $temp degrees Celsius. The highest temperature today will be around $todayHigh degrees, and the lowest will be $todayLow degrees. $rainAdvice$advicePart The sun will rise at $sunrise and set at $sunset. That's your weather update, boss. Have a wonderful day!"
     }
 }

@@ -1,8 +1,9 @@
 package com.pixel.callreminderprototype.platform.telecom
 
 import com.pixel.callreminderprototype.platform.notification.ReminderNotification
+import com.pixel.callreminderprototype.features.weather.data.mapper.SpokenWeatherReportMapper
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
-import com.pixel.callreminderprototype.features.weather.domain.WeatherReportPolicy
+import com.pixel.callreminderprototype.features.weather.domain.policy.WeatherReportPolicy
 
 import android.content.Context
 import android.util.Log
@@ -18,7 +19,8 @@ object WeatherCallCoordinator {
         Thread {
             try {
                 val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
-                val report = WeatherReportPolicy.buildSpokenReport(forecast.city, forecast.forecast)
+                val reportInput = SpokenWeatherReportMapper.map(forecast.city, forecast.forecast)
+                val report = WeatherReportPolicy.buildSpokenReport(reportInput)
                 ReminderNotification.show(
                     context,
                     "Weather update",

@@ -1,5 +1,6 @@
-package com.pixel.callreminderprototype.features.weather.domain
+package com.pixel.callreminderprototype.features.weather.domain.policy
 
+import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeatherReportInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -35,11 +36,11 @@ class WeatherReportPolicyTest {
             WeatherReportPolicy.buildHourlySummary(listOf(0, 1, 2, 0, 0, 0, 95), 20)
         )
     }
+
     @Test
     fun spokenReportUsesTheLegacySixtyPercentRainThreshold() {
         val likely = buildReport(high = 28, rain = 60)
         val notLikely = buildReport(high = 28, rain = 59)
-
         assertTrue(likely.contains("Rain is likely today. Carry an umbrella"))
         assertTrue(notLikely.contains("No significant rain is expected today."))
     }
@@ -51,7 +52,6 @@ class WeatherReportPolicyTest {
         assertTrue(buildReport(high = 30, rain = 0).contains("between 24 and 30 degrees Celsius"))
         assertTrue(buildReport(high = 32, rain = 0).contains("between 32 and 35 degrees Celsius"))
         assertTrue(buildReport(high = 35, rain = 0).contains("between 32 and 35 degrees Celsius"))
-
         assertFalse(buildReport(high = 23, rain = 0).contains("Today’s weather is cool"))
         assertFalse(buildReport(high = 31, rain = 0).contains("Today’s temperature is between"))
         assertFalse(buildReport(high = 36, rain = 0).contains("Today’s temperature is between"))
@@ -68,13 +68,14 @@ class WeatherReportPolicyTest {
 
     private fun buildReport(high: Int, rain: Int): String =
         WeatherReportPolicy.buildSpokenReport(
-            city = "Bengaluru",
-            currentTemperatureC = 27.9,
-            highTemperatureC = high.toDouble(),
-            lowTemperatureC = 18.0,
-            rainProbabilityPercent = rain,
-            sunriseIso = "2026-12-07T06:15",
-            sunsetIso = "2026-12-07T18:05"
+            SpokenWeatherReportInput(
+                city = "Bengaluru",
+                currentTemperatureC = 27.9,
+                highTemperatureC = high.toDouble(),
+                lowTemperatureC = 18.0,
+                rainProbabilityPercent = rain,
+                sunriseIso = "2026-12-07T06:15",
+                sunsetIso = "2026-12-07T18:05"
+            )
         )
-
 }
