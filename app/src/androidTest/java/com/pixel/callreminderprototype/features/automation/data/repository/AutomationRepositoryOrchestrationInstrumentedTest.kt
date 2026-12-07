@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.automation.data.repository
 
-import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationLocalDataSource
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -38,7 +38,7 @@ class AutomationRepositoryOrchestrationInstrumentedTest {
             listOf(
                 AutomationItem(
                     id = "automation-replace-1",
-                    type = AutomationStore.TYPE_REMINDER,
+                    type = AutomationLocalDataSource.TYPE_REMINDER,
                     title = "Vitamin reminder",
                     city = "",
                     hour = 8,
@@ -72,7 +72,7 @@ class AutomationRepositoryOrchestrationInstrumentedTest {
             listOf(
                 AutomationItem(
                     id = "automation-old",
-                    type = AutomationStore.TYPE_REMINDER,
+                    type = AutomationLocalDataSource.TYPE_REMINDER,
                     title = "Old reminder",
                     city = "",
                     hour = 7,
@@ -87,7 +87,7 @@ class AutomationRepositoryOrchestrationInstrumentedTest {
             listOf(
                 AutomationItem(
                     id = "automation-new",
-                    type = AutomationStore.TYPE_REMINDER,
+                    type = AutomationLocalDataSource.TYPE_REMINDER,
                     title = "New reminder",
                     city = "",
                     hour = 9,
@@ -109,7 +109,7 @@ class AutomationRepositoryOrchestrationInstrumentedTest {
             listOf(
                 AutomationItem(
                     id = "automation-clear",
-                    type = AutomationStore.TYPE_REMINDER,
+                    type = AutomationLocalDataSource.TYPE_REMINDER,
                     title = "Temporary reminder",
                     city = "",
                     hour = 10,
