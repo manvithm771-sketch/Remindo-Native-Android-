@@ -39,8 +39,11 @@ import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
 import com.pixel.callreminderprototype.platform.host.ApplyNativeSystemBarStyle
 import com.pixel.callreminderprototype.core.presentation.events.NativeUiEventBus
 
-private val TodoNavBrown = Color(0xFF362013)
-private val TodoNavTan = Color(0xFFE3CEAE)
+private val RootNavBrown = Color(0xFF362013)
+private val RootNavSelected = Color(0xFFE3CEAE)
+private val RootNavInactive = Color(0xFFDFCAAF)
+private val RemindoPaper = Color(0xFFFADFB6)
+private val WeatherPaper = Color(0xFFF5FAF7)
 
 @Composable
 fun RemindoAppShell(
@@ -74,7 +77,11 @@ fun RemindoAppShell(
         Scaffold(
             modifier = modifier,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            containerColor = when { isTodoRoute -> TodoNavTan; isReminderCalendar -> Color(0xFF050506); isReminderRoute -> TodoNavTan; else -> Color(0xFF0F0F10) },
+            containerColor = when {
+                isReminderCalendar -> Color(0xFF050506)
+                route == RemindoDestination.Weather.route -> WeatherPaper
+                else -> RemindoPaper
+            },
             topBar = {
                 if (!isTodoRoute && !isReminderRoute && !isAutomationRoute && !isOnboardingRoute) {
                     RemindoTopAppBar(title = currentDestination.title)
@@ -106,7 +113,6 @@ private fun RootBottomNavigation(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(TodoNavTan)
             .navigationBarsPadding()
             .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
         contentAlignment = Alignment.Center
@@ -114,8 +120,9 @@ private fun RootBottomNavigation(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = 356.dp)
                 .height(64.dp)
-                .background(TodoNavBrown, RoundedCornerShape(40.dp))
+                .background(RootNavBrown, RoundedCornerShape(40.dp))
                 .padding(5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -171,8 +178,8 @@ private fun RootNavigationItem(
         },
         modifier = modifier.height(54.dp),
         shape = CircleShape,
-        color = if (selected) TodoNavTan else Color.Transparent,
-        contentColor = if (selected) TodoNavBrown else Color(0xFFDFCAAF)
+        color = if (selected) RootNavSelected else Color.Transparent,
+        contentColor = if (selected) RootNavBrown else RootNavInactive
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 5.dp),
