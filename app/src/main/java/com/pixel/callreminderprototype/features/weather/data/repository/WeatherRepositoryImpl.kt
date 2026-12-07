@@ -1,11 +1,13 @@
 package com.pixel.callreminderprototype.features.weather.data.repository
 
 import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.data.mapper.SpokenWeatherReportMapper
 
 import android.content.Context
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
+import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeatherReportInput
 import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
 import com.pixel.callreminderprototype.features.weather.domain.scheduling.WeatherAlarmController
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +54,16 @@ class WeatherRepositoryImpl(
             }
         }
     }
+
+    override suspend fun getSpokenWeatherReportInput(city: String): SpokenWeatherReportInput =
+        withContext(Dispatchers.IO) {
+            val forecast = OpenMeteoWeatherDataSource.fetchForecast(
+                city,
+                forecastDays = 1,
+                includeHourly = false
+            )
+            SpokenWeatherReportMapper.map(forecast.city, forecast.forecast)
+        }
 
     override suspend fun getDetailedWeather(city: String): DetailedWeather =
         withContext(Dispatchers.IO) {

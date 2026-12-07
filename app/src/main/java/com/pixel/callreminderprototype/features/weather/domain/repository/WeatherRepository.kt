@@ -2,6 +2,7 @@ package com.pixel.callreminderprototype.features.weather.domain.repository
 
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
+import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeatherReportInput
 
 /**
  * Domain-facing boundary for weather configuration and forecast retrieval.
@@ -18,6 +19,9 @@ interface WeatherRepository {
      * schedule only when enabled and a non-blank city is configured.
      */
     suspend fun saveSettings(settings: WeatherSettings)
+
+    /** Fetches the exact typed values used by the established spoken weather script. */
+    suspend fun getSpokenWeatherReportInput(city: String): SpokenWeatherReportInput
 
     /** Fetches the existing detailed Open-Meteo forecast for the requested city. */
     suspend fun getDetailedWeather(city: String): DetailedWeather

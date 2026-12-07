@@ -1,28 +1,18 @@
 package com.pixel.callreminderprototype.features.weather.domain.usecase
 
-import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeatherReportInput
 import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
 import com.pixel.callreminderprototype.features.weather.domain.policy.WeatherReportPolicy
 
 /**
- * Builds the established spoken briefing from the feature's domain repository.
- * Network transport and JSON decoding remain behind WeatherRepository.
+ * Builds the established spoken briefing from typed weather repository data.
+ * The repository preserves the exact values and ISO timestamps used by the
+ * existing spoken-weather flow; the policy remains pure Kotlin.
  */
 class CreateSpokenWeatherBriefing(
     private val weatherRepository: WeatherRepository
 ) {
     suspend operator fun invoke(city: String): String {
-        val weather = weatherRepository.getDetailedWeather(city)
-        return WeatherReportPolicy.buildSpokenReport(
-            SpokenWeatherReportInput(
-                city = weather.city,
-                currentTemperatureC = weather.temperatureC.toDouble(),
-                highTemperatureC = weather.highC.toDouble(),
-                lowTemperatureC = weather.lowC.toDouble(),
-                rainProbabilityPercent = weather.rainChancePercent,
-                sunriseIso = weather.sunrise,
-                sunsetIso = weather.sunset
-            )
-        )
+        val input = weatherRepository.getSpokenWeatherReportInput(city)
+        return WeatherReportPolicy.buildSpokenReport(input)
     }
 }
