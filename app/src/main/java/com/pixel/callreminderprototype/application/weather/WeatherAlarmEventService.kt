@@ -1,29 +1,34 @@
 package com.pixel.callreminderprototype.application.weather
 
 import android.content.Context
-import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
-import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
-import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import kotlinx.coroutines.runBlocking
 
-/** Application-owned access to weather alarm settings and detailed forecast retrieval. */
+/**
+ * Application orchestration for weather alarm events.
+ * Weather persistence, network access and alarm scheduling stay behind WeatherRepository.
+ */
 object WeatherAlarmEventService {
-    const val PREFS = WeatherSettingsStore.PREFS
-    const val KEY_CITY = WeatherSettingsStore.KEY_CITY
-    const val KEY_LANGUAGE = WeatherSettingsStore.KEY_LANGUAGE
-    const val KEY_ENABLED = WeatherSettingsStore.KEY_ENABLED
+    // Stable legacy preference identifiers retained for compatibility checks.
+    const val PREFS = "call_reminder_weather"
+    const val KEY_CITY = "weather_city"
+    const val KEY_LANGUAGE = "weather_language"
+    const val KEY_ENABLED = "weather_enabled"
+
+    private fun repository(context: Context) =
+        RemindoAppContainer(context.applicationContext).weatherRepository
 
     fun readSettings(context: Context): WeatherSettings =
-        WeatherSettingsStore.read(context.applicationContext).let { stored ->
-            WeatherSettings(stored.city, stored.language, stored.enabled)
-        }
+        runBlocking { repository(context).getSettings() }
 
     fun restoreAlarm(context: Context) {
-        val settings = readSettings(context)
-        WeatherAlarmScheduler.scheduleNext(context.applicationContext, settings.enabled, settings.city)
+        runBlocking { repository(context).reconcileScheduledAlarm() }
     }
 
-    fun fetchDetailedWeather(city: String): DetailedWeather =
-        OpenMeteoWeatherDataSource.fetchDetailedWeather(city)
+    fun fetchDetailedWeather(city: String, context: Context? = null): DetailedWeather {
+        requireNotNull(context) { "Application context is required for weather repository access" }
+        return runBlocking { repository(context).getDetailedWeather(city) }
+    }
 }
