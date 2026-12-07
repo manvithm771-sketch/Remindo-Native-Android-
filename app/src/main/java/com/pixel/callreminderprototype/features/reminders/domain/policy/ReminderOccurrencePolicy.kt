@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.domain
+package com.pixel.callreminderprototype.features.reminders.domain.policy
 
 import java.util.Calendar
 

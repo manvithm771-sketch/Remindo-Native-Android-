@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.domain
+package com.pixel.callreminderprototype.features.reminders.domain.policy
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

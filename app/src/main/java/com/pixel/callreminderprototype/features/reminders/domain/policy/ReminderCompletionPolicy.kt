@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.domain
+package com.pixel.callreminderprototype.features.reminders.domain.policy
 
 /**
  * Prevents late or repeated Telecom callbacks from replacing a newer completed
