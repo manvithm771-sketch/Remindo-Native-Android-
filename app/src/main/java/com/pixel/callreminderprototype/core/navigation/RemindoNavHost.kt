@@ -548,6 +548,7 @@ fun RemindoNavHost(
             .filterNot {
                 it == RemindoDestination.Home ||
                     it == RemindoDestination.Reminders ||
+                    it == RemindoDestination.ReminderDetail ||
                     it == RemindoDestination.ReminderEditor ||
                     it == RemindoDestination.ReminderCalendar ||
                     it == RemindoDestination.Todo ||
