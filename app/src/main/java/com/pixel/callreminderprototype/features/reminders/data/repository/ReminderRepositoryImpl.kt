@@ -60,6 +60,33 @@ class ReminderRepositoryImpl(
         }
     }
 
+    override suspend fun hideOneTimeReminderFromHome(id: String) {
+        withContext(Dispatchers.IO) {
+            ReminderLocalDataSource.hideFromHome(appContext, id)
+        }
+    }
+
+    override suspend fun rescheduleRecurringReminder(id: String) {
+        withContext(Dispatchers.IO) {
+            ReminderLocalDataSource.all(appContext).firstOrNull { it.id == id }
+                ?.let { alarmController.schedule(it) }
+        }
+    }
+
+    override suspend fun markOccurrenceCompleted(id: String, occurrenceTimeMillis: Long) {
+        withContext(Dispatchers.IO) {
+            ReminderLocalDataSource.markOccurrenceCompleted(appContext, id, occurrenceTimeMillis)
+        }
+    }
+
+    override suspend fun reconcileAlarms() {
+        withContext(Dispatchers.IO) {
+            ReminderLocalDataSource.all(appContext).forEach { item ->
+                if (item.enabled) alarmController.schedule(item) else alarmController.cancel(item.id)
+            }
+        }
+    }
+
     override suspend fun delete(id: String) {
         withContext(Dispatchers.IO) {
             ReminderLocalDataSource.delete(appContext, id)

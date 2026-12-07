@@ -9,4 +9,8 @@ interface ReminderRepository {
     suspend fun replaceAll(items: List<ReminderItem>)
     suspend fun setEnabled(id: String, enabled: Boolean)
     suspend fun delete(id: String)
+    suspend fun hideOneTimeReminderFromHome(id: String)
+    suspend fun rescheduleRecurringReminder(id: String)
+    suspend fun markOccurrenceCompleted(id: String, occurrenceTimeMillis: Long)
+    suspend fun reconcileAlarms()
 }
