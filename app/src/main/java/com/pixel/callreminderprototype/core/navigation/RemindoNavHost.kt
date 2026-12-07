@@ -98,8 +98,7 @@ fun RemindoNavHost(
         startDestination = startDestination,
         modifier = modifier
     ) {
-        // The legacy App.tsx home screen is the reminder home destination.
-        // Keep the explicit home route instead of falling through to a placeholder.
+        // The Home route is an explicit alias for the native reminder home.
         composable(RemindoDestination.Home.route) {
             val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
             ReminderEventEffect(reminderViewModel)
