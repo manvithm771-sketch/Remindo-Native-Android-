@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class AutomationStoreMigrationInstrumentedTest {
+class AutomationLocalDataSourceMigrationInstrumentedTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private val weatherTestIds = listOf(
@@ -49,7 +49,7 @@ class AutomationStoreMigrationInstrumentedTest {
                 """[{"id":"legacy-tablet","type":"REMINDER","title":"Vitamin D","city":"","hour":8,"minute":30,"language":"en","enabled":true,"category":"tablets","subtitle":"Tablet reminder","mealTiming":"After breakfast","days":[1,3,5],"startAt":1796553600000}]"""
             ).commit()
 
-        val migrated = AutomationStore.all(context).single()
+        val migrated = AutomationLocalDataSource.all(context).single()
         assertEquals("legacy-tablet", migrated.id)
         assertEquals("tablets", migrated.category)
         assertEquals("Tablet reminder", migrated.subtitle)
@@ -65,7 +65,7 @@ class AutomationStoreMigrationInstrumentedTest {
     fun weatherSchedulePersistsAllDeliveryFieldsAndCreatesStableAlarmIdentity() {
         val weather = AutomationItem(
             id = "weather-persist-001",
-            type = AutomationStore.TYPE_WEATHER,
+            type = AutomationLocalDataSource.TYPE_WEATHER,
             title = "Weather - Bengaluru",
             city = "Bengaluru",
             hour = 7,
@@ -76,12 +76,12 @@ class AutomationStoreMigrationInstrumentedTest {
             startAt = 1796553600000L
         )
 
-        AutomationStore.save(context, weather)
+        AutomationLocalDataSource.save(context, weather)
         AutomationAlarmScheduler.schedule(context, weather)
 
-        val restored = AutomationStore.all(context).single()
+        val restored = AutomationLocalDataSource.all(context).single()
         assertEquals(weather.id, restored.id)
-        assertEquals(AutomationStore.TYPE_WEATHER, restored.type)
+        assertEquals(AutomationLocalDataSource.TYPE_WEATHER, restored.type)
         assertEquals("Weather - Bengaluru", restored.title)
         assertEquals("Bengaluru", restored.city)
         assertEquals(7, restored.hour)
@@ -97,7 +97,7 @@ class AutomationStoreMigrationInstrumentedTest {
     fun editingWeatherScheduleUpdatesExistingRecordWithoutChangingItsIdentity() {
         val original = AutomationItem(
             id = "weather-edit-001",
-            type = AutomationStore.TYPE_WEATHER,
+            type = AutomationLocalDataSource.TYPE_WEATHER,
             title = "Weather - Mysuru",
             city = "Mysuru",
             hour = 8,
@@ -106,7 +106,7 @@ class AutomationStoreMigrationInstrumentedTest {
             enabled = true,
             category = "weather"
         )
-        AutomationStore.save(context, original)
+        AutomationLocalDataSource.save(context, original)
         AutomationAlarmScheduler.schedule(context, original)
 
         val edited = original.copy(
@@ -115,10 +115,10 @@ class AutomationStoreMigrationInstrumentedTest {
             hour = 9,
             minute = 20
         )
-        AutomationStore.save(context, edited)
+        AutomationLocalDataSource.save(context, edited)
         AutomationAlarmScheduler.schedule(context, edited)
 
-        val records = AutomationStore.all(context)
+        val records = AutomationLocalDataSource.all(context)
         assertEquals(1, records.size)
         assertEquals(original.id, records.single().id)
         assertEquals("Bengaluru", records.single().city)
@@ -131,7 +131,7 @@ class AutomationStoreMigrationInstrumentedTest {
     fun scheduleAllRebuildsWeatherAlarmAndPauseOrDeleteCancelsIt() {
         val weather = AutomationItem(
             id = "weather-lifecycle-001",
-            type = AutomationStore.TYPE_WEATHER,
+            type = AutomationLocalDataSource.TYPE_WEATHER,
             title = "Weather - Delhi",
             city = "Delhi",
             hour = 6,
@@ -140,29 +140,29 @@ class AutomationStoreMigrationInstrumentedTest {
             enabled = true,
             category = "weather"
         )
-        AutomationStore.save(context, weather)
+        AutomationLocalDataSource.save(context, weather)
         AutomationAlarmScheduler.schedule(context, weather)
         assertNotNull(findAutomationAlarm(weather.id))
 
         AutomationAlarmScheduler.cancel(context, weather.id)
         assertNull(findAutomationAlarm(weather.id))
 
-        AutomationStore.all(context).filter { it.enabled }.forEach { AutomationAlarmScheduler.schedule(context, it) }
+        AutomationLocalDataSource.all(context).filter { it.enabled }.forEach { AutomationAlarmScheduler.schedule(context, it) }
         assertNotNull(findAutomationAlarm(weather.id))
 
-        AutomationStore.setEnabled(context, weather.id, false)
+        AutomationLocalDataSource.setEnabled(context, weather.id, false)
         AutomationAlarmScheduler.cancel(context, weather.id)
-        assertFalse(AutomationStore.all(context).single().enabled)
+        assertFalse(AutomationLocalDataSource.all(context).single().enabled)
         assertNull(findAutomationAlarm(weather.id))
 
-        AutomationStore.setEnabled(context, weather.id, true)
-        AutomationAlarmScheduler.schedule(context, AutomationStore.all(context).single())
-        assertTrue(AutomationStore.all(context).single().enabled)
+        AutomationLocalDataSource.setEnabled(context, weather.id, true)
+        AutomationAlarmScheduler.schedule(context, AutomationLocalDataSource.all(context).single())
+        assertTrue(AutomationLocalDataSource.all(context).single().enabled)
         assertNotNull(findAutomationAlarm(weather.id))
 
-        AutomationStore.delete(context, weather.id)
+        AutomationLocalDataSource.delete(context, weather.id)
         AutomationAlarmScheduler.cancel(context, weather.id)
-        assertTrue(AutomationStore.all(context).isEmpty())
+        assertTrue(AutomationLocalDataSource.all(context).isEmpty())
         assertNull(findAutomationAlarm(weather.id))
     }
 
