@@ -12,7 +12,7 @@ import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmReceiver
 import com.pixel.callreminderprototype.features.automation.data.local.AutomationLocalDataSource
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
-import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsLocalDataSource
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import org.junit.After
 import org.junit.Assert.assertNotNull
@@ -115,19 +115,19 @@ class NativeAlarmCoordinatorInstrumentedTest {
 
     @Test
     fun weatherReconciliationCancelsStaleAlarmWhenSettingsAreDisabledOrCityIsBlank() {
-        WeatherSettingsStore.save(context, "Bengaluru", "en", true)
+        WeatherSettingsLocalDataSource.save(context, "Bengaluru", "en", true)
         WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = "Bengaluru")
         assertNotNull(weatherPendingIntent())
 
-        WeatherSettingsStore.save(context, "Bengaluru", "en", false)
+        WeatherSettingsLocalDataSource.save(context, "Bengaluru", "en", false)
         WeatherAlarmScheduler.scheduleNext(context, enabled = false, city = "Bengaluru")
         assertNull(weatherPendingIntent())
 
-        WeatherSettingsStore.save(context, "Bengaluru", "en", true)
+        WeatherSettingsLocalDataSource.save(context, "Bengaluru", "en", true)
         WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = "Bengaluru")
         assertNotNull(weatherPendingIntent())
 
-        WeatherSettingsStore.save(context, "", "en", true)
+        WeatherSettingsLocalDataSource.save(context, "", "en", true)
         WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = "")
         assertNull(weatherPendingIntent())
     }
