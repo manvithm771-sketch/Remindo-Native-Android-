@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.core.navigation
+package com.pixel.callreminderprototype.application.navigation
 
 import com.pixel.callreminderprototype.application.navigation.NativeAppEntryPolicy
 
