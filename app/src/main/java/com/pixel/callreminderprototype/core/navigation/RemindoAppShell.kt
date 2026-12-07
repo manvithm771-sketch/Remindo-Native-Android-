@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.pixel.callreminderprototype.core.di.RemindoAppContainer
 import com.pixel.callreminderprototype.core.designsystem.components.NavigationTabSoundPlayer
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTopAppBar
 import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
@@ -51,6 +52,7 @@ private val WeatherPaper = Color(0xFFF5FAF7)
 
 @Composable
 fun RemindoAppShell(
+    appContainer: RemindoAppContainer,
     modifier: Modifier = Modifier,
     startDestination: String = RemindoDestination.OnboardingGate.route
 ) {
@@ -103,6 +105,7 @@ fun RemindoAppShell(
         ) { contentPadding ->
             RemindoNavHost(
                 navController = navController,
+                appContainer = appContainer,
                 modifier = Modifier.padding(contentPadding),
                 startDestination = startDestination
             )

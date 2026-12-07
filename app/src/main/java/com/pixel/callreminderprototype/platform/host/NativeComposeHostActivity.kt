@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import com.pixel.callreminderprototype.core.navigation.RemindoAppShell
 import com.pixel.callreminderprototype.core.navigation.RemindoDestination
+import com.pixel.callreminderprototype.application.RemindoApplication
 import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
@@ -75,7 +76,10 @@ open class NativeComposeHostActivity :
             ?: RemindoDestination.OnboardingGate.route
 
         setContent {
-            RemindoAppShell(startDestination = startDestination)
+            RemindoAppShell(
+                appContainer = (application as RemindoApplication).appContainer,
+                startDestination = startDestination
+            )
         }
     }
 

@@ -1,9 +1,9 @@
 package com.pixel.callreminderprototype.platform.alarm
 
 import android.content.Context
-import com.pixel.callreminderprototype.features.automation.data.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
 import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
-import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
 
 /**
  * Reconciles every persisted alarm family for the native Remindo application.
