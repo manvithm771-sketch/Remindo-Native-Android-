@@ -1,47 +1,39 @@
 package com.pixel.callreminderprototype.platform.telecom
 
-import android.content.BroadcastReceiver
+import com.pixel.callreminderprototype.platform.notification.ReminderNotification
+import com.pixel.callreminderprototype.features.weather.data.mapper.SpokenWeatherReportMapper
+import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
+import com.pixel.callreminderprototype.features.weather.domain.policy.WeatherReportPolicy
+
 import android.content.Context
 import android.util.Log
-import com.pixel.callreminderprototype.application.weather.WeatherBriefingService
-import com.pixel.callreminderprototype.platform.notification.ReminderNotification
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 
 /**
- * Delivers a weather briefing through the existing incoming-call integration.
- * The platform adapter delegates weather retrieval and interpretation to the
- * application service rather than accessing feature data implementations.
+ * Coordinates weather retrieval and delivery through the existing incoming-call
+ * integration. The BroadcastReceiver itself remains an Android entry-point adapter.
  */
 object WeatherCallCoordinator {
     private const val TAG = "WeatherBriefing"
 
-    fun fetchAndCall(
-        context: Context,
-        city: String,
-        language: String,
-        pendingResult: BroadcastReceiver.PendingResult? = null
-    ) {
+    fun fetchAndCall(context: Context, city: String, language: String, pendingResult: android.content.BroadcastReceiver.PendingResult? = null) {
         Thread {
             try {
-                val report = runBlocking(Dispatchers.IO) {
-                    WeatherBriefingService.create(context).createSpokenReport(city)
-                }
+                val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
+                val reportInput = SpokenWeatherReportMapper.map(forecast.city, forecast.forecast)
+                val report = WeatherReportPolicy.buildSpokenReport(reportInput)
                 ReminderNotification.show(
                     context,
                     "Weather update",
                     "Your weather update is ready. Answer the reminder call to hear it.",
                     "weather:${System.currentTimeMillis()}"
                 )
-                check(
-                    ReminderTelecomGateway.requestIncomingCall(
-                        context = context,
-                        title = "Weather",
-                        callerName = "Weather",
-                        speechLanguage = "en",
-                        spokenMessage = report
-                    )
-                ) {
+                check(ReminderTelecomGateway.requestIncomingCall(
+                    context = context,
+                    title = "Weather",
+                    callerName = "Weather",
+                    speechLanguage = "en",
+                    spokenMessage = report
+                )) {
                     "Android Telecom did not accept the weather call request"
                 }
                 Log.i(TAG, "Weather reminder call requested for $city")
