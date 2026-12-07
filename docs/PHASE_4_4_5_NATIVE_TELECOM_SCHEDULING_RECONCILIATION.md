@@ -14,7 +14,7 @@ Implementation committed on `phase-4.2-native-host-parity`. Native incoming-call
 
 ## Changes
 - Added `ReminderTelecomGateway` as the single native owner of the managed PhoneAccount identity and `TelecomManager.addNewIncomingCall` submission.
-- Centralized the existing PhoneAccount ID `call_reminder_managed_account` and label `Call Reminder - Reminder Alerts` without changing either value.
+- Reused the gateway account handle in both WebView and native Compose onboarding permission controllers, eliminating separately hard-coded account identities.\n- Centralized the existing PhoneAccount ID `call_reminder_managed_account` and label `Call Reminder - Reminder Alerts` without changing either value.
 - Routed normal reminder, daily automation, weather, and WebView-originated compatibility requests through the shared gateway.
 - Centralized incoming-call payload normalization in `ReminderCallPayloadPolicy`.
 - Reminder ID and occurrence timestamp are attached only as a valid pair; automation/weather calls cannot accidentally carry reminder-completion metadata.
@@ -28,7 +28,7 @@ Implementation committed on `phase-4.2-native-host-parity`. Native incoming-call
 - No alarm request codes, action strings, schedule times or recurrence rules were changed.
 
 ## Tests
-Four JVM tests cover reminder occurrence metadata, automation/weather metadata isolation, invalid timestamps and stable payload defaults.
+Five JVM tests cover the existing managed PhoneAccount ID/label, reminder occurrence metadata, automation/weather metadata isolation, invalid timestamps and stable payload defaults.
 
 ## Scope
 - No MainActivity/WebView/React/TypeScript/JavaScript retirement.
