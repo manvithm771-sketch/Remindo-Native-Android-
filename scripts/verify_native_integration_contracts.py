@@ -65,7 +65,7 @@ if 'android:name=".platform.host.NativeComposeHostActivity"' not in manifest:
     fail("NativeComposeHostActivity declaration missing from main manifest")
 if 'android:name=".platform.host.NativeComposeHostActivity"' not in manifest or "android.intent.action.MAIN" not in manifest or "android.intent.category.LAUNCHER" not in manifest:
     fail("native Compose host must own the production launcher intent filter")
-main_activity = re.search(r'<activity\\s+android:name=".MainActivity".*?</activity>|<activity\\s+android:name=".MainActivity".*?/>', manifest, re.S)
+main_activity = re.search(r'<activity\b[^>]*android:name=".MainActivity"[^>]*(?:/>|>.*?</activity>)', manifest, re.S)
 if main_activity and "android.intent.category.LAUNCHER" in main_activity.group(0):
     fail("legacy MainActivity must not remain a launcher")
 notification = (JAVA / "ReminderNotification.kt").read_text(encoding="utf-8")
