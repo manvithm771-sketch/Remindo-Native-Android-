@@ -79,8 +79,13 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                 }
             }
 
+            val accountLoadState: RemindoUiState<Unit> = when (val state = profileState.profile) {
+                RemindoUiState.Loading -> RemindoUiState.Loading
+                is RemindoUiState.Error -> RemindoUiState.Error(state.message)
+                is RemindoUiState.Success -> RemindoUiState.Success(Unit)
+            }
             OnboardingGateScreen(
-                profileState = profileState.profile,
+                accountLoadState = accountLoadState,
                 permissionCheckAvailable = permissionHost != null,
                 onRetry = profileViewModel::loadProfile
             )

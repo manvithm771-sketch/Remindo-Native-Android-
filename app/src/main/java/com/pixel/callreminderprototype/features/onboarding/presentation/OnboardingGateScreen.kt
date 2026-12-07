@@ -15,12 +15,11 @@ import androidx.compose.ui.unit.dp
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoButton
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoCard
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
-import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 
 /** Loading/error surface while the native launcher resolves the local onboarding state. */
 @Composable
 fun OnboardingGateScreen(
-    profileState: RemindoUiState<UserProfile?>,
+    accountLoadState: RemindoUiState<Unit>,
     permissionCheckAvailable: Boolean,
     onRetry: () -> Unit
 ) {
@@ -29,7 +28,7 @@ fun OnboardingGateScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        when (profileState) {
+        when (accountLoadState) {
             RemindoUiState.Loading -> {
                 CircularProgressIndicator()
                 Text(
@@ -45,7 +44,7 @@ fun OnboardingGateScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text("Unable to load your account", style = MaterialTheme.typography.titleMedium)
-                        Text(profileState.message, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(accountLoadState.message, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         RemindoButton(
                             label = "Retry",
                             onClick = onRetry,
