@@ -70,7 +70,7 @@ import com.pixel.callreminderprototype.features.onboarding.presentation.Onboardi
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingViewModel
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingFeatureEvent
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionAction
-import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionController
+import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionHost
 
 /** Owns the native destination graph for migrated features. */
 @Composable
@@ -381,21 +381,20 @@ fun RemindoNavHost(
         composable(RemindoDestination.OnboardingGate.route) {
             val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
             val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
-            val activity = remember(context) { NativeOnboardingPermissionController.findActivity(context) }
-            val permissionController = remember(activity) {
-                activity?.let { NativeOnboardingPermissionController(it) }
+            val permissionHost = remember(context) {
+                NativeOnboardingPermissionHost.find(context)
             }
 
-            LaunchedEffect(profileState, permissionController) {
+            LaunchedEffect(profileState, permissionHost) {
                 val loadedProfile = profileState.profile as? RemindoUiState.Success
                 val profile = loadedProfile?.data
-                val permissionStatus = profile?.let { permissionController?.readStatus() }
+                val permissionStatus = profile?.let { permissionHost?.readPermissionStatus() }
                 when (
                     NativeAppEntryPolicy.resolve(
                         profileLoaded = loadedProfile != null,
                         profileExists = profile != null,
                         city = profile?.city,
-                        permissionCheckAvailable = permissionController != null,
+                        permissionCheckAvailable = permissionHost != null,
                         permissionsComplete = permissionStatus?.isComplete == true
                     )
                 ) {
@@ -422,7 +421,7 @@ fun RemindoNavHost(
 
             OnboardingGateScreen(
                 profileState = profileState.profile,
-                permissionCheckAvailable = permissionController != null,
+                permissionCheckAvailable = permissionHost != null,
                 onRetry = profileViewModel::loadProfile
             )
         }
@@ -489,34 +488,37 @@ fun RemindoNavHost(
         }
 
         composable(RemindoDestination.OnboardingPermissions.route) {
-            val activity = remember(context) { NativeOnboardingPermissionController.findActivity(context) }
-            if (activity == null) {
+            val permissionHost = remember(context) {
+                NativeOnboardingPermissionHost.find(context)
+            }
+            if (permissionHost == null) {
                 Text("Unable to access Android permission settings from this screen.")
             } else {
-                val controller = remember(activity) { NativeOnboardingPermissionController(activity) }
                 val onboardingViewModel: OnboardingViewModel = viewModel()
                 val lifecycleOwner = LocalLifecycleOwner.current
 
-                // Mirror the legacy onboarding gate's periodic permission refresh.
-                // Some OEM Telecom settings flows do not reliably deliver a focus callback.
-                LaunchedEffect(lifecycleOwner, onboardingViewModel, controller) {
+                // Refresh only while the native host is resumed. This also detects
+                // permission changes made in Android Settings when the user returns.
+                LaunchedEffect(lifecycleOwner, onboardingViewModel, permissionHost) {
                     lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                         while (true) {
-                            onboardingViewModel.updatePermissionStatus(controller.readStatus())
+                            onboardingViewModel.updatePermissionStatus(
+                                permissionHost.readPermissionStatus()
+                            )
                             delay(1_200L)
                         }
                     }
                 }
 
-                LaunchedEffect(onboardingViewModel, controller) {
+                LaunchedEffect(onboardingViewModel, permissionHost) {
                     onboardingViewModel.uiEvents.collect { event ->
                         when (event) {
                             is OnboardingFeatureEvent.PerformPermissionAction -> {
                                 when (event.action) {
-                                    OnboardingPermissionAction.RequestNotifications -> controller.requestNotifications()
-                                    OnboardingPermissionAction.RequestPhoneState -> controller.requestPhoneState()
-                                    OnboardingPermissionAction.OpenExactAlarmSettings -> controller.openExactAlarmSettings()
-                                    OnboardingPermissionAction.OpenCallingAccountSettings -> controller.openCallingAccountSettings()
+                                    OnboardingPermissionAction.RequestNotifications -> permissionHost.requestNotifications()
+                                    OnboardingPermissionAction.RequestPhoneState -> permissionHost.requestPhoneState()
+                                    OnboardingPermissionAction.OpenExactAlarmSettings -> permissionHost.openExactAlarmSettings()
+                                    OnboardingPermissionAction.OpenCallingAccountSettings -> permissionHost.openCallingAccountSettings()
                                 }
                             }
                         }

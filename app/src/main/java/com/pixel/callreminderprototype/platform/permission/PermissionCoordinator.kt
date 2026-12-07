@@ -12,6 +12,7 @@ import android.telecom.TelecomManager
 import android.util.Log
 import android.widget.Toast
 import org.json.JSONObject
+import com.pixel.callreminderprototype.features.onboarding.domain.model.OnboardingPermissionStatus
 
 /** Owns runtime permission status, permission prompts and related Settings navigation. */
 internal class PermissionCoordinator(
@@ -21,7 +22,7 @@ internal class PermissionCoordinator(
     private val onPermissionStatusChanged: () -> Unit
 ) {
     @SuppressLint("MissingPermission")
-    fun getRequiredPermissionStatus(): String {
+    fun readRequiredPermissionStatus(): OnboardingPermissionStatus {
         val phoneStateGranted = Build.VERSION.SDK_INT < 23 ||
             activity.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == android.content.pm.PackageManager.PERMISSION_GRANTED
         val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
@@ -36,11 +37,21 @@ internal class PermissionCoordinator(
         } catch (_: Exception) {
             false
         }
+        return OnboardingPermissionStatus(
+            notifications = notificationsGranted,
+            exactAlarms = exactAlarmsGranted,
+            phoneState = phoneStateGranted,
+            callingAccount = callingAccountEnabled
+        )
+    }
+
+    fun getRequiredPermissionStatus(): String {
+        val status = readRequiredPermissionStatus()
         return JSONObject()
-            .put("notifications", notificationsGranted)
-            .put("exactAlarms", exactAlarmsGranted)
-            .put("phoneState", phoneStateGranted)
-            .put("callingAccount", callingAccountEnabled)
+            .put("notifications", status.notifications)
+            .put("exactAlarms", status.exactAlarms)
+            .put("phoneState", status.phoneState)
+            .put("callingAccount", status.callingAccount)
             .toString()
     }
 

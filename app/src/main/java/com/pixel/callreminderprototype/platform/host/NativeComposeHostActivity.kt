@@ -11,6 +11,8 @@ import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionController
 import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
 import com.pixel.callreminderprototype.platform.notification.NativeNotificationRoute
+import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionController
+import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionHost
 
 /**
  * Reusable Compose application host.
@@ -24,11 +26,28 @@ import com.pixel.callreminderprototype.platform.notification.NativeNotificationR
  * navigation bar; the active Compose destination owns status-bar colour and
  * status-icon contrast through ApplyNativeSystemBarStyle.
  */
-open class NativeComposeHostActivity : ComponentActivity(), CityLocationPermissionHost {
+open class NativeComposeHostActivity :
+    ComponentActivity(),
+    CityLocationPermissionHost,
+    NativeOnboardingPermissionHost {
 
     private val cityLocationPermissionController by lazy {
         CityLocationPermissionController(this)
     }
+
+    private val onboardingPermissionController by lazy {
+        NativeOnboardingPermissionController(this)
+    }
+
+    override fun readPermissionStatus() = onboardingPermissionController.readStatus()
+
+    override fun requestNotifications() = onboardingPermissionController.requestNotifications()
+
+    override fun requestPhoneState() = onboardingPermissionController.requestPhoneState()
+
+    override fun openExactAlarmSettings() = onboardingPermissionController.openExactAlarmSettings()
+
+    override fun openCallingAccountSettings() = onboardingPermissionController.openCallingAccountSettings()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
