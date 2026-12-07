@@ -4,13 +4,11 @@ import com.pixel.callreminderprototype.features.automation.domain.model.Automati
 import com.pixel.callreminderprototype.features.automation.domain.AutomationSpeechMessageFactory
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.telecom.PhoneAccountHandle
-import android.telecom.TelecomManager
 import android.util.Log
 
 /**
@@ -62,10 +60,6 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
     private fun deliverReminder(context: Context, item: AutomationItem) {
         val spoken = AutomationSpeechMessageFactory.build(item)
         try {
-            val handle = PhoneAccountHandle(
-                ComponentName(context, ReminderConnectionService::class.java),
-                "call_reminder_managed_account"
-            )
             val callerName = when (item.category.lowercase()) {
                 "tablets" -> "Tablet"
                 "hydration" -> "Water"
@@ -83,8 +77,9 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
                 spoken,
                 "automation:${item.id}"
             )
-            context.getSystemService(TelecomManager::class.java)
-                .addNewIncomingCall(handle, extras)
+            check(ReminderTelecomGateway.requestIncomingCall(context, extras)) {
+                "Android Telecom did not accept the automation call request"
+            }
             Log.i(TAG, "Daily reminder call requested: ${item.title}")
         } catch (error: Exception) {
             Log.e(TAG, "Could not request daily reminder call", error)
