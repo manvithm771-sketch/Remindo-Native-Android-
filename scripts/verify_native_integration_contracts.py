@@ -15,6 +15,10 @@ REQUIRED_FILES = [
     "platform/alarm/AutomationAlarmReceiver.kt",
     "platform/alarm/WeatherAlarmReceiver.kt",
     "platform/host/NativeComposeHostActivity.kt",
+    "application/di/RemindoAppContainer.kt",
+    "application/navigation/AutomationNavigation.kt",
+    "application/navigation/ReminderNavigation.kt",
+    "application/navigation/TodoNavigation.kt",
     "platform/lifecycle/RemindoHostLifecycle.kt",
     "platform/telecom/ReminderCallContract.kt",
     "platform/telecom/ReminderTelecomGateway.kt",
@@ -23,8 +27,8 @@ REQUIRED_FILES = [
     "features/automation/data/local/AutomationStore.kt",
     "features/todo/data/local/TodoStore.kt",
     "features/weather/data/local/WeatherSettingsStore.kt",
-    "core/navigation/RemindoNavHost.kt",
-    "core/navigation/RemindoAppShell.kt",
+    "application/navigation/RemindoNavHost.kt",
+    "application/navigation/RemindoAppShell.kt",
 ]
 
 FORBIDDEN_FILES = [
