@@ -19,6 +19,10 @@ import com.pixel.callreminderprototype.platform.notification.NativeNotificationR
  * release launcher in the main manifest. The debug-only NativePreviewActivity
  * subclasses it so the native host can be exercised without replacing the
  * existing MainActivity/WebView production entry point.
+ *
+ * Window ownership is split deliberately: this Activity configures only the
+ * navigation bar; the active Compose destination owns status-bar colour and
+ * status-icon contrast through ApplyNativeSystemBarStyle.
  */
 open class NativeComposeHostActivity : ComponentActivity(), CityLocationPermissionHost {
 
@@ -30,12 +34,8 @@ open class NativeComposeHostActivity : ComponentActivity(), CityLocationPermissi
         super.onCreate(savedInstanceState)
         RemindoHostLifecycle.initialize(this)
 
-        window.statusBarColor = Color.rgb(250, 223, 182)
         window.navigationBarColor = Color.rgb(250, 223, 182)
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = true
 
         val startDestination = NativeNotificationRoute.destinationFrom(intent)
             ?: RemindoDestination.OnboardingGate.route
