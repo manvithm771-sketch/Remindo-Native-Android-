@@ -86,7 +86,13 @@ for source_root in SOURCE_ROOTS:
                             f"{source.relative_to(ROOT)}: platform imports feature implementation {imported}"
                         )
 
-        if package.startswith(BASE + ".application.") and not package.startswith(BASE + ".application.di.") and not package.startswith(BASE + ".application.composition."):
+        is_composition_root = (
+            package == BASE + ".application.di"
+            or package.startswith(BASE + ".application.di.")
+            or package == BASE + ".application.composition"
+            or package.startswith(BASE + ".application.composition.")
+        )
+        if package.startswith(BASE + ".application.") and not is_composition_root:
             forbidden = (
                 BASE + ".features.",
             )
