@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.todo.data
+package com.pixel.callreminderprototype.features.todo.data.repository
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

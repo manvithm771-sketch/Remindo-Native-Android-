@@ -11,7 +11,7 @@ import com.pixel.callreminderprototype.features.reminders.data.repository.Remind
 import com.pixel.callreminderprototype.platform.alarm.AndroidReminderAlarmController
 import com.pixel.callreminderprototype.platform.alarm.AndroidWeatherAlarmController
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModelFactory
-import com.pixel.callreminderprototype.features.todo.data.TodoRepositoryImpl
+import com.pixel.callreminderprototype.features.todo.data.repository.TodoRepositoryImpl
 import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModelFactory
 import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
