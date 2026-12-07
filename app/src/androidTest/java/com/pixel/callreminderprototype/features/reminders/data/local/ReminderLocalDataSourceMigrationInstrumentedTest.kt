@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.data
+package com.pixel.callreminderprototype.features.reminders.data.local
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class ReminderStoreMigrationInstrumentedTest {
+class ReminderLocalDataSourceMigrationInstrumentedTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Before
@@ -31,7 +31,7 @@ class ReminderStoreMigrationInstrumentedTest {
             """[{"id":"legacy-reminder","title":"Read chemistry","timeMillis":1796553600000,"language":"en","repeat":"Daily","enabled":true,"description":"Chapter 4","completedOccurrenceAt":1796550000000,"hiddenFromHome":true,"startAt":1796540000000}]"""
         ).commit()
 
-        val migrated = ReminderStore.all(context).single()
+        val migrated = ReminderLocalDataSource.all(context).single()
         assertEquals("legacy-reminder", migrated.id)
         assertEquals("Read chemistry", migrated.title)
         assertEquals("Daily", migrated.repeat)
@@ -42,7 +42,7 @@ class ReminderStoreMigrationInstrumentedTest {
         assertTrue(DurableJsonStore.exists(context, "reminders"))
 
         legacy.edit().putString("items", """[{"id":"changed-legacy","title":"Must not replace"}]""").commit()
-        assertEquals("legacy-reminder", ReminderStore.all(context).single().id)
-        assertFalse(ReminderStore.all(context).any { it.id == "changed-legacy" })
+        assertEquals("legacy-reminder", ReminderLocalDataSource.all(context).single().id)
+        assertFalse(ReminderLocalDataSource.all(context).any { it.id == "changed-legacy" })
     }
 }

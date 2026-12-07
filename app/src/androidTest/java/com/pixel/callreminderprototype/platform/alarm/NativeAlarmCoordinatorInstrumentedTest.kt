@@ -11,7 +11,7 @@ import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmReceiver
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmReceiver
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
-import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import org.junit.After
@@ -42,7 +42,7 @@ class NativeAlarmCoordinatorInstrumentedTest {
 
     @Test
     fun reconcileAllRestoresReminderAndAutomationPendingIntentsIdempotently() {
-        ReminderStore.save(
+        ReminderLocalDataSource.save(
             context,
             ReminderItem(
                 id = reminderId,
@@ -91,7 +91,7 @@ class NativeAlarmCoordinatorInstrumentedTest {
             enabled = true
         )
         ReminderAlarmScheduler.schedule(context, previouslyScheduled)
-        ReminderStore.saveAll(context, listOf(previouslyScheduled.copy(enabled = false)))
+        ReminderLocalDataSource.saveAll(context, listOf(previouslyScheduled.copy(enabled = false)))
         AutomationStore.save(
             context,
             AutomationItem(
