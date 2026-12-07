@@ -15,8 +15,14 @@ object NativeAlarmCoordinator {
 
     fun reconcileAll(context: Context) {
         val appContext = context.applicationContext
-        ReminderStore.scheduleAll(appContext)
-        AutomationStore.scheduleAll(appContext)
+        ReminderStore.all(appContext).forEach { item ->
+            if (item.enabled) ReminderAlarmScheduler.schedule(appContext, item)
+            else ReminderAlarmScheduler.cancel(appContext, item.id)
+        }
+        AutomationStore.all(appContext).forEach { item ->
+            if (item.enabled) AutomationAlarmScheduler.schedule(appContext, item)
+            else AutomationAlarmScheduler.cancel(appContext, item.id)
+        }
         WeatherAlarmScheduler.scheduleNext(appContext)
     }
 }

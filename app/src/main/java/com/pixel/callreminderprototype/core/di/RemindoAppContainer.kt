@@ -3,10 +3,12 @@ package com.pixel.callreminderprototype.core.di
 import android.content.Context
 import com.pixel.callreminderprototype.core.session.AppSessionCoordinator
 import com.pixel.callreminderprototype.features.automation.data.AutomationRepositoryImpl
+import com.pixel.callreminderprototype.platform.alarm.AndroidAutomationAlarmController
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
 import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
 import com.pixel.callreminderprototype.features.reminders.data.ReminderRepositoryImpl
+import com.pixel.callreminderprototype.platform.alarm.AndroidReminderAlarmController
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModelFactory
 import com.pixel.callreminderprototype.features.todo.data.TodoRepositoryImpl
 import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModelFactory
@@ -27,9 +29,12 @@ import com.pixel.callreminderprototype.features.weather.presentation.WeatherView
 class RemindoAppContainer(context: Context) {
     private val appContext = context.applicationContext
 
-    val reminderRepository = ReminderRepositoryImpl(appContext)
+    val reminderAlarmController = AndroidReminderAlarmController(appContext)
+    val automationAlarmController = AndroidAutomationAlarmController(appContext)
+
+    val reminderRepository = ReminderRepositoryImpl(appContext, reminderAlarmController)
     val todoRepository = TodoRepositoryImpl(appContext)
-    val automationRepository = AutomationRepositoryImpl(appContext)
+    val automationRepository = AutomationRepositoryImpl(appContext, automationAlarmController)
     val weatherRepository = WeatherRepositoryImpl(appContext)
     val profileRepository = ProfileRepositoryImpl(appContext)
 

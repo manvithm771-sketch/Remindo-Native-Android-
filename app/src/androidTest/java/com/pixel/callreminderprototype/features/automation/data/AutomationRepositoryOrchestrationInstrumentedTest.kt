@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.platform.alarm.AndroidAutomationAlarmController
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -21,7 +22,7 @@ class AutomationRepositoryOrchestrationInstrumentedTest {
     @Before
     fun setUp() {
         InstrumentedTestData.clear(context)
-        repository = AutomationRepositoryImpl(context)
+        repository = AutomationRepositoryImpl(context, AndroidAutomationAlarmController(context))
     }
 
     @After

@@ -18,7 +18,10 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                ReminderStore.scheduleAll(context)
+                ReminderStore.all(context).forEach { item ->
+                    if (item.enabled) ReminderAlarmScheduler.schedule(context, item)
+                    else ReminderAlarmScheduler.cancel(context, item.id)
+                }
                 return
             }
         }
@@ -70,7 +73,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                     // Recurring reminders keep their existing schedule.
                     if (repeat == "Daily" || repeat == "Weekly") {
                         ReminderStore.all(context).firstOrNull { it.id == id }?.let {
-                            ReminderStore.schedule(context, it)
+                            ReminderAlarmScheduler.schedule(context, it)
                         }
                     }
                 } catch (error: Exception) {

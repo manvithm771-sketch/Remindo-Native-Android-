@@ -1,11 +1,9 @@
 package com.pixel.callreminderprototype.features.automation.data
 
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
-import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmScheduler
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 
 import android.content.Context
-import java.util.Calendar
 
 /**
  * Stores the four user-configured daily automations.
@@ -53,12 +51,10 @@ object AutomationStore {
         val index = items.indexOfFirst { it.id == dailyItem.id }
         if (index >= 0) items[index] = dailyItem else items.add(dailyItem)
         persist(context, items)
-        if (dailyItem.enabled) schedule(context, dailyItem) else cancel(context, dailyItem.id)
     }
 
     fun delete(context: Context, id: String) {
         persist(context, all(context).filterNot { it.id == id })
-        cancel(context, id)
     }
 
     fun setEnabled(context: Context, id: String, enabled: Boolean) {
@@ -68,25 +64,9 @@ object AutomationStore {
         val updated = items[index].copy(enabled = enabled, days = emptyList())
         items[index] = updated
         persist(context, items)
-        if (enabled) schedule(context, updated) else cancel(context, id)
     }
-
-    fun scheduleAll(context: Context) {
-        all(context).forEach { item ->
-            if (item.enabled) schedule(context, item) else cancel(context, item.id)
-        }
-    }
-
-    fun schedule(context: Context, item: AutomationItem) {
-        AutomationAlarmScheduler.schedule(context, item)
-    }
-
 
     fun formatDaysLabel(days: List<Int>): String = "Every day"
-
-    fun cancel(context: Context, id: String) {
-        AutomationAlarmScheduler.cancel(context, id)
-    }
 
     private fun persist(context: Context, items: List<AutomationItem>) {
         DurableJsonStore.write(

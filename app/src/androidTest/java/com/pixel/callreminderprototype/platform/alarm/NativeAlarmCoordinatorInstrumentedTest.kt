@@ -34,8 +34,8 @@ class NativeAlarmCoordinatorInstrumentedTest {
 
     @After
     fun tearDown() {
-        ReminderStore.cancel(context, reminderId)
-        AutomationStore.cancel(context, automationId)
+        ReminderAlarmScheduler.cancel(context, reminderId)
+        AutomationAlarmScheduler.cancel(context, automationId)
         WeatherAlarmScheduler.cancelScheduled(context)
         InstrumentedTestData.clear(context)
     }

@@ -1,12 +1,10 @@
 package com.pixel.callreminderprototype.features.reminders.data
 
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
-import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmScheduler
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.domain.ReminderCompletionPolicy
 
 import android.content.Context
-import java.util.Calendar
 
 object ReminderStore {
     private const val PREFS = "pixel_call_reminders"
@@ -32,7 +30,6 @@ object ReminderStore {
         val index = items.indexOfFirst { it.id == item.id }
         if (index >= 0) items[index] = item else items.add(item)
         saveAll(context, items)
-        if (item.enabled) schedule(context, item) else cancel(context, item.id)
     }
 
     fun markOccurrenceCompleted(context: Context, id: String, occurrenceTimeMillis: Long) {
@@ -56,7 +53,6 @@ object ReminderStore {
 
     fun delete(context: Context, id: String) {
         saveAll(context, all(context).filterNot { it.id == id })
-        cancel(context, id)
     }
 
     fun setEnabled(context: Context, id: String, enabled: Boolean) {
@@ -66,20 +62,6 @@ object ReminderStore {
         val updated = items[index].copy(enabled = enabled)
         items[index] = updated
         saveAll(context, items)
-        if (enabled) schedule(context, updated) else cancel(context, id)
     }
 
-    fun scheduleAll(context: Context) {
-        all(context).forEach { item ->
-            if (item.enabled) schedule(context, item) else cancel(context, item.id)
-        }
-    }
-
-    fun schedule(context: Context, item: ReminderItem) {
-        ReminderAlarmScheduler.schedule(context, item)
-    }
-
-    fun cancel(context: Context, id: String) {
-        ReminderAlarmScheduler.cancel(context, id)
-    }
 }

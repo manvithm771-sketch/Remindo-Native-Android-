@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.features.reminders.data
 import android.content.Context
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.domain.repository.ReminderRepository
+import com.pixel.callreminderprototype.features.reminders.domain.scheduling.ReminderAlarmController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -13,7 +14,7 @@ import kotlinx.coroutines.withContext
  * existing dedicated owners. Callers use this repository for collection-level
  * state changes so the compatibility bridge does not orchestrate alarms.
  */
-class ReminderRepositoryImpl(context: Context) : ReminderRepository {
+class ReminderRepositoryImpl(context: Context, private val alarmController: ReminderAlarmController) : ReminderRepository {
     private val appContext = context.applicationContext
 
     override suspend fun getAll(): List<ReminderItem> = withContext(Dispatchers.IO) {
@@ -21,7 +22,10 @@ class ReminderRepositoryImpl(context: Context) : ReminderRepository {
     }
 
     override suspend fun save(item: ReminderItem) {
-        withContext(Dispatchers.IO) { ReminderStore.save(appContext, item) }
+        withContext(Dispatchers.IO) {
+            ReminderStore.save(appContext, item)
+            if (item.enabled) alarmController.schedule(item) else alarmController.cancel(item.id)
+        }
     }
 
     override suspend fun replaceAll(items: List<ReminderItem>) {
@@ -35,20 +39,27 @@ class ReminderRepositoryImpl(context: Context) : ReminderRepository {
                 .filter { previous ->
                     items.none { next -> next.id == previous.id && next.enabled }
                 }
-                .forEach { previous -> ReminderStore.cancel(appContext, previous.id) }
+                .forEach { previous -> alarmController.cancel(previous.id) }
 
             // Recreate/update every enabled alarm from the committed collection.
             items.filter { it.enabled }.forEach { item ->
-                ReminderStore.schedule(appContext, item)
+                alarmController.schedule(item)
             }
         }
     }
 
     override suspend fun setEnabled(id: String, enabled: Boolean) {
-        withContext(Dispatchers.IO) { ReminderStore.setEnabled(appContext, id, enabled) }
+        withContext(Dispatchers.IO) {
+            val existing = ReminderStore.all(appContext).firstOrNull { it.id == id } ?: return@withContext
+            ReminderStore.setEnabled(appContext, id, enabled)
+            if (enabled) alarmController.schedule(existing.copy(enabled = true)) else alarmController.cancel(id)
+        }
     }
 
     override suspend fun delete(id: String) {
-        withContext(Dispatchers.IO) { ReminderStore.delete(appContext, id) }
+        withContext(Dispatchers.IO) {
+            ReminderStore.delete(appContext, id)
+            alarmController.cancel(id)
+        }
     }
 }

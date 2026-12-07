@@ -29,7 +29,10 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                AutomationStore.scheduleAll(context)
+                AutomationStore.all(context).forEach { item ->
+                    if (item.enabled) AutomationAlarmScheduler.schedule(context, item)
+                    else AutomationAlarmScheduler.cancel(context, item.id)
+                }
                 return
             }
         }
@@ -40,7 +43,7 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
 
         // Schedule the next daily occurrence first so one failed action does
         // not silently stop the user's recurring automation.
-        AutomationStore.schedule(context, item)
+        AutomationAlarmScheduler.schedule(context, item)
 
         when (item.type) {
             AutomationStore.TYPE_REMINDER -> deliverReminder(context, item)

@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver
+import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmScheduler
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
@@ -36,7 +37,7 @@ class AutomationStoreMigrationInstrumentedTest {
     fun tearDown() = clearTestData()
 
     private fun clearTestData() {
-        weatherTestIds.forEach { AutomationStore.cancel(context, it) }
+        weatherTestIds.forEach { AutomationAlarmScheduler.cancel(context, it) }
         InstrumentedTestData.clear(context)
     }
 
@@ -76,6 +77,7 @@ class AutomationStoreMigrationInstrumentedTest {
         )
 
         AutomationStore.save(context, weather)
+        AutomationAlarmScheduler.schedule(context, weather)
 
         val restored = AutomationStore.all(context).single()
         assertEquals(weather.id, restored.id)
@@ -105,6 +107,7 @@ class AutomationStoreMigrationInstrumentedTest {
             category = "weather"
         )
         AutomationStore.save(context, original)
+        AutomationAlarmScheduler.schedule(context, original)
 
         val edited = original.copy(
             title = "Weather - Bengaluru",
@@ -113,6 +116,7 @@ class AutomationStoreMigrationInstrumentedTest {
             minute = 20
         )
         AutomationStore.save(context, edited)
+        AutomationAlarmScheduler.schedule(context, edited)
 
         val records = AutomationStore.all(context)
         assertEquals(1, records.size)
@@ -137,23 +141,27 @@ class AutomationStoreMigrationInstrumentedTest {
             category = "weather"
         )
         AutomationStore.save(context, weather)
+        AutomationAlarmScheduler.schedule(context, weather)
         assertNotNull(findAutomationAlarm(weather.id))
 
-        AutomationStore.cancel(context, weather.id)
+        AutomationAlarmScheduler.cancel(context, weather.id)
         assertNull(findAutomationAlarm(weather.id))
 
-        AutomationStore.scheduleAll(context)
+        AutomationStore.all(context).filter { it.enabled }.forEach { AutomationAlarmScheduler.schedule(context, it) }
         assertNotNull(findAutomationAlarm(weather.id))
 
         AutomationStore.setEnabled(context, weather.id, false)
+        AutomationAlarmScheduler.cancel(context, weather.id)
         assertFalse(AutomationStore.all(context).single().enabled)
         assertNull(findAutomationAlarm(weather.id))
 
         AutomationStore.setEnabled(context, weather.id, true)
+        AutomationAlarmScheduler.schedule(context, AutomationStore.all(context).single())
         assertTrue(AutomationStore.all(context).single().enabled)
         assertNotNull(findAutomationAlarm(weather.id))
 
         AutomationStore.delete(context, weather.id)
+        AutomationAlarmScheduler.cancel(context, weather.id)
         assertTrue(AutomationStore.all(context).isEmpty())
         assertNull(findAutomationAlarm(weather.id))
     }
