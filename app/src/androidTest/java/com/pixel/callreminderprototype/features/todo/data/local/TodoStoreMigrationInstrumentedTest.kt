@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class TodoStoreMigrationInstrumentedTest {
+class TodoLocalDataSourceMigrationInstrumentedTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Before
@@ -31,7 +31,7 @@ class TodoStoreMigrationInstrumentedTest {
                 """[{"id":"legacy-todo","title":"Finish lab notes","completed":true,"createdAt":1796553600000,"dueAt":1796640000000,"missed":false}]"""
             ).commit()
 
-        val migrated = TodoStore.all(context).single()
+        val migrated = TodoLocalDataSource.all(context).single()
         assertEquals("legacy-todo", migrated.id)
         assertEquals("Finish lab notes", migrated.title)
         assertTrue(migrated.completed)
