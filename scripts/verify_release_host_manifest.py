@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 EXPECTED_PACKAGE = "com.pixel.callreminderprototype"
-MAIN_ACTIVITY = "com.pixel.callreminderprototype.MainActivity"
+LEGACY_ACTIVITY = "com.pixel.callreminderprototype.MainActivity"
 NATIVE_HOST_ACTIVITY = "com.pixel.callreminderprototype.platform.host.NativeComposeHostActivity"
 DEBUG_PREVIEW_ACTIVITY = "com.pixel.callreminderprototype.NativePreviewActivity"
 
@@ -66,13 +66,15 @@ for activity in activities:
 
 if len(launchers) != 1:
     fail(f"expected exactly one release launcher, found {launchers!r}")
-if launchers[0][0] != MAIN_ACTIVITY:
-    fail(f"release launcher must remain {MAIN_ACTIVITY}, found {launchers[0][0]!r}")
+if launchers[0][0] != NATIVE_HOST_ACTIVITY:
+    fail(f"release launcher must be {NATIVE_HOST_ACTIVITY}, found {launchers[0][0]!r}")
 if launchers[0][1] != "true":
-    fail("MainActivity launcher must remain android:exported=true")
+    fail("NativeComposeHostActivity launcher must be android:exported=true")
 
-if NATIVE_HOST_ACTIVITY in declared_activities:
-    fail("NativeComposeHostActivity must not be registered in the release manifest")
+if LEGACY_ACTIVITY not in declared_activities:
+    fail("legacy MainActivity must remain declared until its bridge dependencies are retired")
+if NATIVE_HOST_ACTIVITY not in declared_activities:
+    fail("NativeComposeHostActivity is missing from the release manifest")
 if DEBUG_PREVIEW_ACTIVITY in declared_activities:
     fail("debug-only NativePreviewActivity leaked into the release manifest")
 
@@ -102,5 +104,6 @@ if missing_receivers:
 print(f"Release manifest verified: {manifest_path}")
 print(f"Package: {package_name}")
 print(f"Only release launcher: {launchers[0][0]}")
-print("NativeComposeHostActivity and debug NativePreviewActivity are not registered.")
+print("Legacy MainActivity remains declared but is not a launcher.")
+print("Debug NativePreviewActivity is not registered in the release manifest.")
 print("Existing Telecom service and reminder/automation/weather alarm receivers are retained.")
