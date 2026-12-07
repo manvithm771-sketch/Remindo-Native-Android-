@@ -22,10 +22,6 @@
         android:theme="@style/RemindoTheme">
 
         <activity
-            android:name=".MainActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".platform.host.NativeComposeHostActivity"
             android:exported="true">
             <intent-filter>
