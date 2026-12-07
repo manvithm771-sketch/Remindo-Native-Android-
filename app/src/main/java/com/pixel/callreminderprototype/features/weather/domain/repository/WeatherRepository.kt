@@ -13,6 +13,7 @@ import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeath
  */
 interface WeatherRepository {
     suspend fun getSettings(): WeatherSettings
+    suspend fun reconcileScheduledAlarm()
 
     /**
      * Persists settings and applies the established daily weather alarm rule:

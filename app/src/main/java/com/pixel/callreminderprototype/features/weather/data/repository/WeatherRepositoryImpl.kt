@@ -36,6 +36,18 @@ class WeatherRepositoryImpl(
         }
     }
 
+    override suspend fun reconcileScheduledAlarm() {
+        withContext(Dispatchers.IO) {
+            val settings = WeatherSettingsStore.read(appContext)
+            val city = settings.city.trim()
+            if (settings.enabled && city.isNotBlank()) {
+                alarmController.scheduleNext(enabled = true, city = city)
+            } else {
+                alarmController.cancelScheduled()
+            }
+        }
+    }
+
     override suspend fun saveSettings(settings: WeatherSettings) {
         withContext(Dispatchers.IO) {
             val city = settings.city.trim()
