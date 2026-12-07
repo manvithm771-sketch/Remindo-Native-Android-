@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.weather.data.repository
 
-import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsLocalDataSource
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -55,20 +55,20 @@ class WeatherRepositorySettingsInstrumentedTest {
         )
 
         val preferences = context.getSharedPreferences(
-            WeatherSettingsStore.PREFS,
+            WeatherSettingsLocalDataSource.PREFS,
             Context.MODE_PRIVATE
         )
-        assertEquals("Bengaluru", preferences.getString(WeatherSettingsStore.KEY_CITY, null))
-        assertEquals("kn", preferences.getString(WeatherSettingsStore.KEY_LANGUAGE, null))
-        assertFalse(preferences.getBoolean(WeatherSettingsStore.KEY_ENABLED, true))
+        assertEquals("Bengaluru", preferences.getString(WeatherSettingsLocalDataSource.KEY_CITY, null))
+        assertEquals("kn", preferences.getString(WeatherSettingsLocalDataSource.KEY_LANGUAGE, null))
+        assertFalse(preferences.getBoolean(WeatherSettingsLocalDataSource.KEY_ENABLED, true))
     }
 
     @Test
     fun readsPreviouslySavedWeatherPreferenceValues() = runBlocking {
-        context.getSharedPreferences(WeatherSettingsStore.PREFS, Context.MODE_PRIVATE).edit()
-            .putString(WeatherSettingsStore.KEY_CITY, "Mysuru")
-            .putString(WeatherSettingsStore.KEY_LANGUAGE, "hi")
-            .putBoolean(WeatherSettingsStore.KEY_ENABLED, true)
+        context.getSharedPreferences(WeatherSettingsLocalDataSource.PREFS, Context.MODE_PRIVATE).edit()
+            .putString(WeatherSettingsLocalDataSource.KEY_CITY, "Mysuru")
+            .putString(WeatherSettingsLocalDataSource.KEY_LANGUAGE, "hi")
+            .putBoolean(WeatherSettingsLocalDataSource.KEY_ENABLED, true)
             .commit()
 
         assertEquals(
@@ -76,8 +76,8 @@ class WeatherRepositorySettingsInstrumentedTest {
             repository.getSettings()
         )
         assertTrue(
-            context.getSharedPreferences(WeatherSettingsStore.PREFS, Context.MODE_PRIVATE)
-                .getBoolean(WeatherSettingsStore.KEY_ENABLED, false)
+            context.getSharedPreferences(WeatherSettingsLocalDataSource.PREFS, Context.MODE_PRIVATE)
+                .getBoolean(WeatherSettingsLocalDataSource.KEY_ENABLED, false)
         )
     }
 }
