@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.features.weather.data
+package com.pixel.callreminderprototype.features.weather.data.repository
+
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
 
 import android.content.Context
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource

@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.weather.data
+package com.pixel.callreminderprototype.features.weather.data.local
 
 import android.content.Context
 import org.json.JSONObject

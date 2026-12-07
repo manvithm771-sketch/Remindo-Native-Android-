@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.features.profile.data
+package com.pixel.callreminderprototype.features.profile.data.repository
+
+import com.pixel.callreminderprototype.features.profile.data.repository.ProfileRepositoryImpl
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

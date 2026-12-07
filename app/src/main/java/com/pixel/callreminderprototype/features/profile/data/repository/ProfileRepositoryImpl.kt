@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.profile.data
+package com.pixel.callreminderprototype.features.profile.data.repository
 
 import android.content.Context
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore

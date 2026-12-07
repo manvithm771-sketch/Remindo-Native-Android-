@@ -5,7 +5,7 @@ import com.pixel.callreminderprototype.application.session.AppSessionCoordinator
 import com.pixel.callreminderprototype.features.automation.data.repository.AutomationRepositoryImpl
 import com.pixel.callreminderprototype.platform.alarm.AndroidAutomationAlarmController
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
-import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
+import com.pixel.callreminderprototype.features.profile.data.repository.ProfileRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
 import com.pixel.callreminderprototype.features.reminders.data.repository.ReminderRepositoryImpl
 import com.pixel.callreminderprototype.platform.alarm.AndroidReminderAlarmController
@@ -13,7 +13,7 @@ import com.pixel.callreminderprototype.platform.alarm.AndroidWeatherAlarmControl
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModelFactory
 import com.pixel.callreminderprototype.features.todo.data.repository.TodoRepositoryImpl
 import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModelFactory
-import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
+import com.pixel.callreminderprototype.features.weather.data.repository.WeatherRepositoryImpl
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
 
 /**
