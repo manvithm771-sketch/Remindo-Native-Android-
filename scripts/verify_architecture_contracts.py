@@ -19,6 +19,7 @@ DOMAIN_FORBIDDEN_PREFIXES = (
     "androidx.",
     "org.json",
     BASE + ".platform.",
+    BASE + ".application.",
     BASE + ".core.",
 )
 
@@ -54,12 +55,12 @@ for source_root in SOURCE_ROOTS:
         package_parts = package.split(".")
 
         if (
-            len(package_parts) >= 6
-            and package_parts[:4] == BASE_PARTS
-            and package_parts[4] == "features"
+            len(package_parts) >= 5
+            and package_parts[:3] == BASE_PARTS
+            and package_parts[3] == "features"
         ):
-            owner = package_parts[5]
-            if "domain" in package_parts[6:]:
+            owner = package_parts[4]
+            if "domain" in package_parts[5:]:
                 for imported in imports:
                     if any(imported.startswith(prefix) for prefix in DOMAIN_FORBIDDEN_PREFIXES):
                         errors.append(
