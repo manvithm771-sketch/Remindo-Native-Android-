@@ -7,7 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.InstrumentedTestData
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
+import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import org.junit.After
 import org.junit.Assert.assertEquals

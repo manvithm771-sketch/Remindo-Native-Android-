@@ -1,7 +1,7 @@
 package com.pixel.callreminderprototype.features.profile.data
 
 import android.content.Context
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
+import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 import com.pixel.callreminderprototype.features.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.Dispatchers

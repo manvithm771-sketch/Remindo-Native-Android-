@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.data.local
+package com.pixel.callreminderprototype.core.data.local
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

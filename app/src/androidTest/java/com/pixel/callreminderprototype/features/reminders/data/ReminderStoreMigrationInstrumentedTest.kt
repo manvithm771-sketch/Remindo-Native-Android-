@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.InstrumentedTestData
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
+import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

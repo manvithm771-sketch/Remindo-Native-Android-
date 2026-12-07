@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.todo.data
 
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
+import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
 
 import android.content.Context

@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.data.local
+package com.pixel.callreminderprototype.core.data.local
 
 import android.content.Context
 import android.util.AtomicFile
@@ -9,8 +9,8 @@ import java.nio.charset.StandardCharsets
  * Crash-safe storage for app-owned JSON documents.
  *
  * AtomicFile keeps the previous committed version available if a write is
- * interrupted. All access is serialized because the JavaScript bridge and
- * Android receivers can touch app data from different threads.
+ * interrupted. All access is serialized because repositories and Android receivers can
+ * touch app data from different threads.
  */
 object DurableJsonStore {
     private val lock = Any()
@@ -32,7 +32,7 @@ object DurableJsonStore {
      * value exactly once when the durable file does not yet exist.
      *
      * The check, legacy read and first write share the same process lock so
-     * concurrent bridge/store reads cannot race the one-time migration.
+     * concurrent repository reads cannot race the one-time migration.
      * An empty legacy value keeps the caller's fallback and does not create a
      * durable document, matching the previous store migration behavior.
      */

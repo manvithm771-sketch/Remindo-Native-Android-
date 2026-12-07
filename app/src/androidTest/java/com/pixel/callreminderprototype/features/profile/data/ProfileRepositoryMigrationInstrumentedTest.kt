@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.InstrumentedTestData
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
+import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 import kotlinx.coroutines.runBlocking
 import org.junit.After

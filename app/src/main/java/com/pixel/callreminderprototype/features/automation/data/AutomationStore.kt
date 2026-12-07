@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.automation.data
 
-import com.pixel.callreminderprototype.data.local.DurableJsonStore
+import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmScheduler
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 
