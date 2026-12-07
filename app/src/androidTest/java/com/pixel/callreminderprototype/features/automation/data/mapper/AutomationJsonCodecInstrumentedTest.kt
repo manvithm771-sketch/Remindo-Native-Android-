@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.automation.data.mapper
 
-import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationLocalDataSource
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
@@ -15,7 +15,7 @@ class AutomationJsonCodecInstrumentedTest {
     fun automationCodecRoundTripsDeliveryAndTemplateFields() {
         val item = AutomationItem(
             id = "automation-1",
-            type = AutomationStore.TYPE_REMINDER,
+            type = AutomationLocalDataSource.TYPE_REMINDER,
             title = "Tablet",
             city = "",
             hour = 8,
@@ -36,7 +36,7 @@ class AutomationJsonCodecInstrumentedTest {
     fun storedAutomationJsonRetainsLegacyFieldOmissionRules() {
         val item = AutomationItem(
             id = "automation-legacy-shape",
-            type = AutomationStore.TYPE_REMINDER,
+            type = AutomationLocalDataSource.TYPE_REMINDER,
             title = "Hydration",
             city = "",
             hour = 10,
@@ -66,7 +66,7 @@ class AutomationJsonCodecInstrumentedTest {
         assertEquals(23, decoded.hour)
         assertEquals(0, decoded.minute)
         assertEquals(listOf(1, 5), decoded.days)
-        assertEquals(AutomationStore.TYPE_REMINDER, decoded.type)
+        assertEquals(AutomationLocalDataSource.TYPE_REMINDER, decoded.type)
         assertEquals("en", decoded.language)
     }
 
