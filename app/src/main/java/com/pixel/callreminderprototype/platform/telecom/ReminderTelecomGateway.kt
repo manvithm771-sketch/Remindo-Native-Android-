@@ -31,13 +31,21 @@ internal object ReminderTelecomGateway {
         occurrenceTimeMillis: Long? = null,
         speechLanguage: String = "en"
     ): Boolean {
-        val extras = ReminderCallContract.createExtras(
-            title = title.ifBlank { "Reminder" },
+        val payload = ReminderCallPayloadPolicy.create(
+            title = title,
             callerName = callerName,
             speechLanguage = speechLanguage,
             spokenMessage = spokenMessage,
-            reminderId = reminderId?.takeIf { it.isNotBlank() },
-            occurrenceTimeMillis = occurrenceTimeMillis?.takeIf { it > 0L }
+            reminderId = reminderId,
+            occurrenceTimeMillis = occurrenceTimeMillis
+        )
+        val extras = ReminderCallContract.createExtras(
+            title = payload.title,
+            callerName = payload.callerName,
+            speechLanguage = payload.speechLanguage,
+            spokenMessage = payload.spokenMessage,
+            reminderId = payload.reminderId,
+            occurrenceTimeMillis = payload.occurrenceTimeMillis
         )
         return try {
             val telecom = context.getSystemService(TelecomManager::class.java)
