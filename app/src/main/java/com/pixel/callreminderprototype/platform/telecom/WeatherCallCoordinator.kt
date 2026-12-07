@@ -1,14 +1,10 @@
 package com.pixel.callreminderprototype.platform.telecom
 
-import com.pixel.callreminderprototype.ReminderConnectionService
 import com.pixel.callreminderprototype.ReminderNotification
 import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
 import com.pixel.callreminderprototype.features.weather.domain.WeatherReportPolicy
 
-import android.content.ComponentName
 import android.content.Context
-import android.telecom.PhoneAccountHandle
-import android.telecom.TelecomManager
 import android.util.Log
 
 /**
@@ -23,10 +19,6 @@ object WeatherCallCoordinator {
             try {
                 val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
                 val report = WeatherReportPolicy.buildSpokenReport(forecast.city, forecast.forecast)
-                val handle = PhoneAccountHandle(
-                    ComponentName(context, ReminderConnectionService::class.java),
-                    "call_reminder_managed_account"
-                )
                 val extras = ReminderCallContract.createExtras(
                     title = "Weather",
                     callerName = "Weather",
@@ -39,8 +31,9 @@ object WeatherCallCoordinator {
                     "Your weather update is ready. Answer the reminder call to hear it.",
                     "weather:${System.currentTimeMillis()}"
                 )
-                context.getSystemService(TelecomManager::class.java)
-                    .addNewIncomingCall(handle, extras)
+                check(ReminderTelecomGateway.requestIncomingCall(context, extras)) {
+                    "Android Telecom did not accept the weather call request"
+                }
                 Log.i(TAG, "Weather reminder call requested for $city")
             } catch (error: Exception) {
                 Log.e(TAG, "Could not fetch or deliver weather for $city", error)
