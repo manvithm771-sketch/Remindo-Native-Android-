@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.pixel.callreminderprototype.application.weather.WeatherAlarmEventService
-import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.platform.telecom.WeatherCallCoordinator
 
 /** Weather alarm entry point; configuration and data access are delegated to the application layer. */
@@ -24,8 +23,6 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             WeatherCallCoordinator.fetchAndCall(context, city, language, pendingResult)
         }
 
-        fun fetchDetailedWeather(city: String): DetailedWeather =
-            WeatherAlarmEventService.fetchDetailedWeather(city)
     }
 
     override fun onReceive(context: Context, intent: Intent) {

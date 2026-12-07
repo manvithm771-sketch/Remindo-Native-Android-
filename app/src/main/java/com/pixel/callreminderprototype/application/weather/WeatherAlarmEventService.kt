@@ -2,7 +2,6 @@ package com.pixel.callreminderprototype.application.weather
 
 import android.content.Context
 import com.pixel.callreminderprototype.application.di.RemindoAppContainer
-import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
 import kotlinx.coroutines.runBlocking
 
@@ -27,8 +26,4 @@ object WeatherAlarmEventService {
         runBlocking { repository(context).reconcileScheduledAlarm() }
     }
 
-    fun fetchDetailedWeather(city: String, context: Context? = null): DetailedWeather {
-        requireNotNull(context) { "Application context is required for weather repository access" }
-        return runBlocking { repository(context).getDetailedWeather(city) }
-    }
 }
