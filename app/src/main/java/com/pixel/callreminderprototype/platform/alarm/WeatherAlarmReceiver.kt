@@ -35,7 +35,8 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                WeatherAlarmScheduler.scheduleNext(context)
+                val settings = WeatherSettingsStore.read(context)
+                WeatherAlarmScheduler.scheduleNext(context, settings.enabled, settings.city)
                 return
             }
         }
@@ -46,7 +47,7 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
         val language = settings.language
 
         // Schedule tomorrow first, so a network failure does not stop future reports.
-        WeatherAlarmScheduler.scheduleNext(context)
+        WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = city)
         val pendingResult = goAsync()
         fetchAndCall(context, city, language, pendingResult)
     }

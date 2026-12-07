@@ -5,7 +5,7 @@ import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWea
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
 import com.pixel.callreminderprototype.features.weather.domain.repository.WeatherRepository
-import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.features.weather.domain.scheduling.WeatherAlarmController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
  * Existing SharedPreferences keys, Open-Meteo mapping and alarm PendingIntent
  * identity remain owned by their existing implementations.
  */
-class WeatherRepositoryImpl(context: Context) : WeatherRepository {
+class WeatherRepositoryImpl(context: Context, private val alarmController: WeatherAlarmController) : WeatherRepository {
     private val appContext = context.applicationContext
 
     override suspend fun getSettings(): WeatherSettings = withContext(Dispatchers.IO) {
@@ -41,9 +41,9 @@ class WeatherRepositoryImpl(context: Context) : WeatherRepository {
 
             // Match the existing WebView bridge rule exactly.
             if (settings.enabled && city.isNotBlank()) {
-                WeatherAlarmScheduler.scheduleNext(appContext)
+                alarmController.scheduleNext(enabled = true, city = city)
             } else {
-                WeatherAlarmScheduler.cancelScheduled(appContext)
+                alarmController.cancelScheduled()
             }
         }
     }

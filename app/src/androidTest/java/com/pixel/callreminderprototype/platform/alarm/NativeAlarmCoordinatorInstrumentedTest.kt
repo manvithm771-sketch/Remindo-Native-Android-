@@ -116,19 +116,19 @@ class NativeAlarmCoordinatorInstrumentedTest {
     @Test
     fun weatherReconciliationCancelsStaleAlarmWhenSettingsAreDisabledOrCityIsBlank() {
         WeatherSettingsStore.save(context, "Bengaluru", "en", true)
-        WeatherAlarmScheduler.scheduleNext(context)
+        WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = "Bengaluru")
         assertNotNull(weatherPendingIntent())
 
         WeatherSettingsStore.save(context, "Bengaluru", "en", false)
-        WeatherAlarmScheduler.scheduleNext(context)
+        WeatherAlarmScheduler.scheduleNext(context, enabled = false, city = "Bengaluru")
         assertNull(weatherPendingIntent())
 
         WeatherSettingsStore.save(context, "Bengaluru", "en", true)
-        WeatherAlarmScheduler.scheduleNext(context)
+        WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = "Bengaluru")
         assertNotNull(weatherPendingIntent())
 
         WeatherSettingsStore.save(context, "", "en", true)
-        WeatherAlarmScheduler.scheduleNext(context)
+        WeatherAlarmScheduler.scheduleNext(context, enabled = true, city = "")
         assertNull(weatherPendingIntent())
     }
 

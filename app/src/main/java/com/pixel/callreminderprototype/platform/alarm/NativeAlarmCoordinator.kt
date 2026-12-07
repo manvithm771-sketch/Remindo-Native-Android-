@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.platform.alarm
 import android.content.Context
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 
 /**
  * Reconciles every persisted alarm family for the native Remindo application.
@@ -23,6 +24,8 @@ object NativeAlarmCoordinator {
             if (item.enabled) AutomationAlarmScheduler.schedule(appContext, item)
             else AutomationAlarmScheduler.cancel(appContext, item.id)
         }
-        WeatherAlarmScheduler.scheduleNext(appContext)
+        WeatherSettingsStore.read(appContext).let { settings ->
+            WeatherAlarmScheduler.scheduleNext(appContext, settings.enabled, settings.city)
+        }
     }
 }

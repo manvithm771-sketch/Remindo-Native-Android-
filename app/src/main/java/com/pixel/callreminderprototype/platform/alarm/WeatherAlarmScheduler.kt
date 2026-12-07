@@ -1,7 +1,5 @@
 package com.pixel.callreminderprototype.platform.alarm
 
-import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
-
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -25,9 +23,8 @@ object WeatherAlarmScheduler {
         pending.cancel()
     }
 
-    fun scheduleNext(context: Context) {
-        val settings = WeatherSettingsStore.read(context)
-        if (!settings.enabled || settings.city.isBlank()) {
+    fun scheduleNext(context: Context, enabled: Boolean, city: String) {
+        if (!enabled || city.isBlank()) {
             cancelScheduled(context)
             return
         }
