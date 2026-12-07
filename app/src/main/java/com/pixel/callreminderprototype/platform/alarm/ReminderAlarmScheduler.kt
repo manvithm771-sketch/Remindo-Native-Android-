@@ -18,13 +18,16 @@ object ReminderAlarmScheduler {
     fun schedule(context: Context, item: ReminderItem) {
         val alarm = context.getSystemService(AlarmManager::class.java) ?: return
         val now = System.currentTimeMillis()
-        val occurrenceTimeMillis = ReminderOccurrencePolicy.advanceOccurrence(
+        val occurrenceTimeMillis = ReminderOccurrencePolicy.nextOccurrence(
             timeMillis = item.timeMillis,
             repeat = item.repeat,
+            completedOccurrenceAt = item.completedOccurrenceAt,
             nowMillis = now
         )
-        // A one-time reminder that is already due must not be rescheduled.
-        if (occurrenceTimeMillis <= now) return
+        if (occurrenceTimeMillis == null) {
+            cancel(context, item.id)
+            return
+        }
         val calendar = Calendar.getInstance().apply { timeInMillis = occurrenceTimeMillis }
         val intent = Intent(context, ReminderAlarmReceiver::class.java).apply {
             action = "com.pixel.callreminderprototype.REMINDER_${item.id}"

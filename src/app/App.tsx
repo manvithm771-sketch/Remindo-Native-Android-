@@ -162,7 +162,7 @@ export function App() {
         payload.title,
         payload.spokenMessage,
         isReminderOccurrence ? payload.id : "",
-        isReminderOccurrence ? payload.occurrenceTimeMillis : 0
+        payload.occurrenceTimeMillis ?? 0
       );
       if (!started) showToast("Android could not start the reminder call. Check Calling Accounts setup.");
       return;
