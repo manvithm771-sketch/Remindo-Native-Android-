@@ -1,32 +1,43 @@
 # Build and Release
 
-## Current APK workflow
+## Native-only Android build
 
-The repository currently builds a debug APK through GitHub Actions using `.github/workflows/build-apk.yml`.
+The repository now builds the Android application directly with Kotlin, Gradle and Jetpack Compose. The React/Vite frontend build, npm installation, TypeScript compilation, WebView asset-copy task and WebView dependency have been removed.
 
-The workflow:
+GitHub Actions workflow: `.github/workflows/build-apk.yml`
 
-1. Checks out the repository.
-2. Installs Node.js dependencies.
-3. Builds the React frontend with `npm run build`.
-4. Sets up JDK 17 and Gradle 8.9.
-5. Installs Android SDK platform 35 and build tools 35.0.0.
-6. Runs `gradle --no-daemon --stacktrace assembleDebug`.
-7. Uploads `app/build/outputs/apk/debug/app-debug.apk` as the `Remindo-debug-apk` artifact.
+The workflow is responsible for:
 
-The workflow supports manual dispatch and relevant source pushes to `main`.
+1. Checking out the repository.
+2. Setting up JDK 17 and Gradle 8.9.
+3. Installing Android SDK platform 35 and build tools 35.0.0.
+4. Verifying native application source and manifest contracts.
+5. Running Android unit tests.
+6. Running Android instrumentation tests on an API 35 emulator.
+7. Building the debug APK.
+8. Building an unsigned release APK and verifying its merged launcher manifest.
+9. Uploading APKs and test reports as workflow artifacts.
 
-## Baseline
+## Validation policy
 
-A successful debug APK build was confirmed on 2026-12-04 before native architecture changes began.
+A successful Gradle build proves compilation and packaging, not complete runtime correctness. Device-level verification is still required for:
 
-A successful build proves compilation and packaging, not complete runtime correctness. Physical-device tests are still required for reminder calls, alarms, permissions, TTS, persistence, and UI behavior.
+- Reminder creation, editing, recurrence and completion
+- Exact alarm scheduling and restoration after reboot/time changes
+- Automation scheduling for Tablets, Auto Reminder, Hydration and Weather
+- Telecom account setup and incoming reminder calls
+- One-second answer-to-speech delay and spoken message correctness
+- Weather retrieval and offline behavior
+- Profile onboarding, city selection and permission refresh
+- Local persistence and migration of existing user data
+- Compose navigation, page styling, scrolling and touch interactions
 
-## Migration build policy
+Record the exact commit SHA and workflow run for every APK. Do not claim physical-device acceptance from emulator results alone.
 
-- Keep the existing workflow working while the hybrid app remains in use.
-- Do not remove Node/Vite build steps until the React frontend is no longer required by the Android app.
-- When Compose is introduced, retain a buildable APK at every migration checkpoint.
-- Record the commit SHA and workflow run for each test APK.
-- Test the APK on a physical Android device before considering a feature migrated.
-- Do not describe a feature as verified based only on a successful Gradle build.
+## Release safety
+
+- The production launcher is `NativeComposeHostActivity`.
+- The legacy WebView launcher and JavaScript bridge have been removed.
+- The unsigned release APK is a verification artifact, not a signed Play Store release.
+- Do not publish, sign or change Play Store tracks without separate explicit authorization.
+- Keep the original RemindoX repository untouched.
