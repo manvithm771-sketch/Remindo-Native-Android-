@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.automation.presentation
+package com.pixel.callreminderprototype.features.automation.presentation.hydration
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -40,6 +40,8 @@ import com.pixel.callreminderprototype.core.designsystem.components.SwipeActionB
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.automation.domain.policy.tablets.TabletMealTimingPolicy
+import com.pixel.callreminderprototype.features.automation.presentation.hydration.HydrationQuantityField
+import com.pixel.callreminderprototype.features.automation.presentation.tablets.TabletMealTimingSelector
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.UUID
@@ -144,20 +146,14 @@ internal fun AutomationEditorScreen(
         )
 
         if (isTablets && hasTime && mealOptions.isNotEmpty()) {
-            Text("Meal Timing", color = AutomationInk, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                mealOptions.forEach { option ->
-                    val selected = mealTiming == option
-                    OutlinedButton(
-                        onClick = { mealTiming = if (selected) "" else option; validation = null },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (selected) AutomationInk else Color.Transparent,
-                            contentColor = if (selected) AutomationPaper else AutomationInk
-                        )
-                    ) { Text(option) }
+            TabletMealTimingSelector(
+                options = mealOptions,
+                selectedTiming = mealTiming,
+                onSelectionChanged = { selected ->
+                    mealTiming = selected
+                    validation = null
                 }
-            }
+            )
         }
 
         validation?.let { Text(it, color = Color(0xFFB3261E), style = MaterialTheme.typography.bodySmall) }

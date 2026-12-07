@@ -41,9 +41,10 @@ in application orchestration, not in core or platform receivers.
 ## Ownership and naming
 Each feature owns its domain, data, presentation and tests. Shared code belongs
 in core only when genuinely cross-feature. Hydration and tablet workflows are
-currently represented as categories within Automation. Their speech policies
-are separated under `automation/domain/policy/{hydration,tablets}`, but their
-record model, persistence and screens remain owned by Automation. A full
+currently represented as categories within Automation. Their speech and meal-timing policies are separated under
+`automation/domain/policy/{hydration,tablets}`; their dedicated quantity and meal
+controls live under `automation/presentation/{hydration,tablets}`. The shared editor,
+record model and persistence remain owned by Automation. A full
 ownership split would require a persistence migration and regression tests.
 Use PascalCase types, camelCase members, UPPER_SNAKE_CASE constants and
 role-based names such as `<Feature>RepositoryImpl`,
