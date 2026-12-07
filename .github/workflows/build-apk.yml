@@ -5,32 +5,6 @@ on:
   push:
     branches:
       - main
-      - phase-3-compose-foundation
-      - phase-3.3-native-app-shell
-      - phase-3.4-viewmodel-ui-state
-      - phase-3.5-todo-native-migration
-      - phase-3.6-native-reminder-migration
-      - phase-3.7-automation-weather-migration
-      - phase-3.8.1-profile-domain-repository
-      - phase-3.8.2-profile-persistence-compatibility
-      - phase-3.8.3-profile-viewmodel-ui-state
-      - phase-3.8.4-native-profile-account-screens
-      - phase-3.8.5-permissions-onboarding
-      - phase-3.8.6-native-onboarding-navigation
-      - phase-3.8.7-profile-onboarding-integration-review
-      - phase-3.9.1-production-host-readiness-audit
-      - phase-3.9.2-shared-native-host-lifecycle-design
-      - phase-3.9.2-shared-host-lifecycle-implementation
-      - phase-3.9.3-native-routing-parity
-      - phase-3.9.4-bridge-capability-retirement-matrix
-      - phase-3.9.5-reversible-native-compose-host
-      - phase-3.9.6-release-host-readiness
-      - phase-3.9.7-production-cutover-proposal
-      - phase-3.9.8-final-native-integration-validation
-      - phase-3.9.9-native-regression-test-foundation
-      - phase-3.9.10-final-integration-acceptance
-      - 'phase-4-*'
-      - 'phase-4.*'
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
@@ -53,8 +27,6 @@ on:
   pull_request:
     branches:
       - main
-      - 'phase-4-*'
-      - 'phase-4.*'
     paths:
       - ".github/workflows/build-apk.yml"
       - "gradlew"
@@ -65,14 +37,6 @@ on:
       - "gradle/**"
       - "app/**"
       - "scripts/**"
-      - "src/**"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.config.ts"
-      - "tsconfig*.json"
-      - "postcss.config.*"
       - "docs/**"
 
 permissions:
@@ -87,18 +51,6 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-
-      - name: Install React dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Build React frontend
-        run: npm run build
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -176,6 +128,12 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
+      - name: Build unsigned release APK for native launcher verification
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
+
+      - name: Verify merged release manifest and native-only runtime
+        run: python3 scripts/verify_release_host_manifest.py
+
       - name: Upload APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -204,7 +162,7 @@ jobs:
           retention-days: 14
 
       - name: Enforce instrumentation test result after build evidence is collected
-        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        if: always()
         env:
           INSTRUMENTATION_OUTCOME: ${{ steps.instrumentation.outcome }}
         run: |
@@ -213,4 +171,4 @@ jobs:
             exit 1
           fi
 
-# Phase 3.9.8–3.9.10 validation jobs are branch-scoped above; 3.9.10 adds emulator instrumentation and release-manifest checks.
+# Native-only pipeline: Kotlin/Compose tests, emulator tests, debug APK and unsigned release-manifest verification.
