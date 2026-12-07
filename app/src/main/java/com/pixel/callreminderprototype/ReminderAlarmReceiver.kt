@@ -2,7 +2,6 @@ package com.pixel.callreminderprototype
 
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
-import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
 import android.content.BroadcastReceiver
@@ -30,13 +29,6 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         val reminderText = description.ifBlank { title }
         val spokenMessage = "$reminderText. Don't push it to tomorrow; you can do it today."
         try {
-            val extras = ReminderCallContract.createExtras(
-                title = title,
-                speechLanguage = language,
-                spokenMessage = spokenMessage,
-                reminderId = id,
-                occurrenceTimeMillis = intent.getLongExtra("occurrenceTimeMillis", System.currentTimeMillis())
-            )
             // Keep this broadcast alive while the shared TTS engine warms up.
             // Only show the incoming call after TTS is ready, so answering it
             // can be followed by the requested one-second delay without waiting
@@ -55,7 +47,14 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         reminderText,
                         "reminder:$id"
                     )
-                    check(ReminderTelecomGateway.requestIncomingCall(context, extras)) {
+                    check(ReminderTelecomGateway.requestIncomingCall(
+                        context = context,
+                        title = title,
+                        spokenMessage = spokenMessage,
+                        reminderId = id,
+                        occurrenceTimeMillis = intent.getLongExtra("occurrenceTimeMillis", System.currentTimeMillis()),
+                        speechLanguage = language
+                    )) {
                         "Android Telecom did not accept the reminder call request"
                     }
 
