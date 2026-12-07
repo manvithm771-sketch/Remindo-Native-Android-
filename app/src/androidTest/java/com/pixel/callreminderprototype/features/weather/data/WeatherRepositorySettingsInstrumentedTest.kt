@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
+import com.pixel.callreminderprototype.platform.alarm.AndroidWeatherAlarmController
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,7 +23,7 @@ class WeatherRepositorySettingsInstrumentedTest {
     @Before
     fun setUp() {
         InstrumentedTestData.clear(context)
-        repository = WeatherRepositoryImpl(context)
+        repository = WeatherRepositoryImpl(context, AndroidWeatherAlarmController(context))
     }
 
     @After

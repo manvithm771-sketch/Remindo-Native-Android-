@@ -16,7 +16,10 @@ import kotlinx.coroutines.withContext
  * Existing SharedPreferences keys, Open-Meteo mapping and alarm PendingIntent
  * identity remain owned by their existing implementations.
  */
-class WeatherRepositoryImpl(context: Context, private val alarmController: WeatherAlarmController) : WeatherRepository {
+class WeatherRepositoryImpl(
+    context: Context,
+    private val alarmController: WeatherAlarmController
+) : WeatherRepository {
     private val appContext = context.applicationContext
 
     override suspend fun getSettings(): WeatherSettings = withContext(Dispatchers.IO) {

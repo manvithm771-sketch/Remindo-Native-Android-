@@ -14,7 +14,10 @@ import kotlinx.coroutines.withContext
  * existing dedicated owners. Callers use this repository for collection-level
  * state changes so the compatibility bridge does not orchestrate alarms.
  */
-class ReminderRepositoryImpl(context: Context, private val alarmController: ReminderAlarmController) : ReminderRepository {
+class ReminderRepositoryImpl(
+    context: Context,
+    private val alarmController: ReminderAlarmController
+) : ReminderRepository {
     private val appContext = context.applicationContext
 
     override suspend fun getAll(): List<ReminderItem> = withContext(Dispatchers.IO) {

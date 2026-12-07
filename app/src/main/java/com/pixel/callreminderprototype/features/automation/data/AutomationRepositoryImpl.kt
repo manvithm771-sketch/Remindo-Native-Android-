@@ -14,14 +14,17 @@ import kotlinx.coroutines.withContext
  * SharedPreferences migration and validation. Alarm side effects are delegated
  * through the feature-owned controller contract.
  */
-class AutomationRepositoryImpl(context: Context, private val alarmController: AutomationAlarmController) : AutomationRepository {
+class AutomationRepositoryImpl(
+    context: Context,
+    private val alarmController: AutomationAlarmController
+) : AutomationRepository {
     private val appContext = context.applicationContext
 
     override suspend fun getAll(): List<AutomationItem> = withContext(Dispatchers.IO) {
         AutomationStore.all(appContext).toList()
     }
 
-    /** Reconciles the full collection while preserving store-owned alarm side effects. */
+    /** Reconciles persisted automation records and their corresponding alarms. */
     override suspend fun replaceAll(items: List<AutomationItem>) {
         withContext(Dispatchers.IO) {
             val previous = AutomationStore.all(appContext)
