@@ -15,7 +15,7 @@ internal class TelecomAccountCoordinator(
 ) {
     fun registerAccount(openSettings: Boolean) {
         try {
-            val account = PhoneAccount.builder(accountHandle, "Call Reminder - Reminder Alerts")
+            val account = PhoneAccount.builder(accountHandle, ReminderTelecomGateway.PHONE_ACCOUNT_LABEL)
                 .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
                 .build()
             telecom.registerPhoneAccount(account)
@@ -40,14 +40,13 @@ internal class TelecomAccountCoordinator(
         occurrenceTimeMillis: Long
     ): Boolean {
         return try {
-            val extras = ReminderCallContract.createExtras(
-                title = title.ifBlank { "Reminder" },
-                speechLanguage = "en",
+            ReminderTelecomGateway.requestIncomingCall(
+                context = activity,
+                title = title,
                 spokenMessage = message,
-                reminderId = reminderId.takeIf { it.isNotBlank() },
-                occurrenceTimeMillis = occurrenceTimeMillis.takeIf { it > 0L }
+                reminderId = reminderId,
+                occurrenceTimeMillis = occurrenceTimeMillis
             )
-            ReminderTelecomGateway.requestIncomingCall(activity, extras)
         } catch (error: Exception) {
             activity.runOnUiThread {
                 Toast.makeText(activity, "Could not start reminder call: ${error.message}", Toast.LENGTH_LONG).show()
