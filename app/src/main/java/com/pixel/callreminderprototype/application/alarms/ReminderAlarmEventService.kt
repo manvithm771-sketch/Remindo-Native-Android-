@@ -1,34 +1,32 @@
 package com.pixel.callreminderprototype.application.alarms
 
 import android.content.Context
-import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
-import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmScheduler
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
+import kotlinx.coroutines.runBlocking
 
-/** Application-owned persistence coordination requested by reminder platform events. */
+/**
+ * Application orchestration for reminder alarm events.
+ * Persistence and alarm lifecycle details remain behind ReminderRepository.
+ */
 object ReminderAlarmEventService {
+    private fun repository(context: Context) =
+        RemindoAppContainer(context.applicationContext).reminderRepository
+
     fun restoreAlarms(context: Context) {
-        val appContext = context.applicationContext
-        ReminderLocalDataSource.all(appContext).forEach { item ->
-            if (item.enabled) ReminderAlarmScheduler.schedule(appContext, item)
-            else ReminderAlarmScheduler.cancel(appContext, item.id)
-        }
+        runBlocking { repository(context).reconcileAlarms() }
     }
 
     fun hideOneTimeReminderFromHome(context: Context, reminderId: String) {
-        ReminderLocalDataSource.hideFromHome(context.applicationContext, reminderId)
+        runBlocking { repository(context).hideOneTimeReminderFromHome(reminderId) }
     }
 
     fun rescheduleRecurringReminder(context: Context, reminderId: String) {
-        val appContext = context.applicationContext
-        ReminderLocalDataSource.all(appContext).firstOrNull { it.id == reminderId }
-            ?.let { ReminderAlarmScheduler.schedule(appContext, it) }
+        runBlocking { repository(context).rescheduleRecurringReminder(reminderId) }
     }
 
     fun markOccurrenceCompleted(context: Context, reminderId: String, occurrenceTimeMillis: Long) {
-        ReminderLocalDataSource.markOccurrenceCompleted(
-            context.applicationContext,
-            reminderId,
-            occurrenceTimeMillis
-        )
+        runBlocking {
+            repository(context).markOccurrenceCompleted(reminderId, occurrenceTimeMillis)
+        }
     }
 }
