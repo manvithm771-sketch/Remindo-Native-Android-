@@ -26,7 +26,7 @@ REQUIRED_FILES = [
     "features/reminders/data/local/ReminderLocalDataSource.kt",
     "features/automation/data/local/AutomationLocalDataSource.kt",
     "features/todo/data/local/TodoLocalDataSource.kt",
-    "features/weather/data/local/WeatherSettingsStore.kt",
+    "features/weather/data/local/WeatherSettingsLocalDataSource.kt",
     "application/navigation/RemindoNavHost.kt",
     "application/navigation/RemindoAppShell.kt",
 ]
