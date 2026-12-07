@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 EXPECTED_PACKAGE = "com.pixel.callreminderprototype"
 NATIVE_HOST_ACTIVITY = "com.pixel.callreminderprototype.platform.host.NativeComposeHostActivity"
+LEGACY_ACTIVITY = "com.pixel.callreminderprototype.MainActivity"
 DEBUG_PREVIEW_ACTIVITY = "com.pixel.callreminderprototype.NativePreviewActivity"
 
 
