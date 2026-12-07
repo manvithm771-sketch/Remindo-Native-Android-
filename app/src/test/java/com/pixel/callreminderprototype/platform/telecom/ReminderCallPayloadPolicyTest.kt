@@ -6,6 +6,12 @@ import org.junit.Test
 
 class ReminderCallPayloadPolicyTest {
     @Test
+    fun preservesExistingManagedPhoneAccountIdentity() {
+        assertEquals("call_reminder_managed_account", ReminderTelecomGateway.PHONE_ACCOUNT_ID)
+        assertEquals("Call Reminder - Reminder Alerts", ReminderTelecomGateway.PHONE_ACCOUNT_LABEL)
+    }
+
+    @Test
     fun preservesReminderOccurrenceIdentityForNormalReminderCalls() {
         val payload = ReminderCallPayloadPolicy.create(
             title = "Medicine",
