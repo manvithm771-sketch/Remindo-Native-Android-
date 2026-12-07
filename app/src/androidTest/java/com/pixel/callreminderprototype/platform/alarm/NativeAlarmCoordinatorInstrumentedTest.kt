@@ -9,10 +9,10 @@ import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmReceiver
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmReceiver
-import com.pixel.callreminderprototype.features.automation.data.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
-import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import org.junit.After
 import org.junit.Assert.assertNotNull
