@@ -24,7 +24,7 @@ REQUIRED_FILES = [
     "platform/telecom/ReminderTelecomGateway.kt",
     "platform/tts/NativeSpeechCoordinator.kt",
     "features/reminders/data/local/ReminderLocalDataSource.kt",
-    "features/automation/data/local/AutomationStore.kt",
+    "features/automation/data/local/AutomationLocalDataSource.kt",
     "features/todo/data/local/TodoLocalDataSource.kt",
     "features/weather/data/local/WeatherSettingsStore.kt",
     "application/navigation/RemindoNavHost.kt",
