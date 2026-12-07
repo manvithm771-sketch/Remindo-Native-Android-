@@ -126,16 +126,16 @@ jobs:
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
 
       - name: Verify native integration source contracts
-        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
         run: python3 scripts/verify_native_integration_contracts.py
 
       - name: Run Android debug unit tests
-        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
       - name: Run Android instrumentation tests on API 35 emulator
         id: instrumentation
-        if: github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         continue-on-error: true
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -154,7 +154,7 @@ jobs:
           script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
 
       - name: Upload Android instrumentation test reports
-        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-instrumentation-reports
