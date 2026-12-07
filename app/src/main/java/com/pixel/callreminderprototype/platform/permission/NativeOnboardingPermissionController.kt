@@ -1,11 +1,9 @@
 package com.pixel.callreminderprototype.platform.permission
 
 import android.app.Activity
-import android.content.ComponentName
-import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
-import com.pixel.callreminderprototype.ReminderConnectionService
 import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
+import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 import com.pixel.callreminderprototype.features.onboarding.domain.model.OnboardingPermissionStatus
 
 /**
@@ -17,10 +15,7 @@ internal class NativeOnboardingPermissionController(
     activity: Activity
 ) {
     private val telecom = activity.getSystemService(TelecomManager::class.java)
-    private val accountHandle = PhoneAccountHandle(
-        ComponentName(activity, ReminderConnectionService::class.java),
-        "call_reminder_managed_account"
-    )
+    private val accountHandle = ReminderTelecomGateway.accountHandle(activity)
     private val permissionCoordinator = PermissionCoordinator(
         activity = activity,
         telecom = telecom,
