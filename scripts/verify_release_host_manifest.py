@@ -7,7 +7,6 @@ import xml.etree.ElementTree as ET
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 EXPECTED_PACKAGE = "com.pixel.callreminderprototype"
-LEGACY_ACTIVITY = "com.pixel.callreminderprototype.MainActivity"
 NATIVE_HOST_ACTIVITY = "com.pixel.callreminderprototype.platform.host.NativeComposeHostActivity"
 DEBUG_PREVIEW_ACTIVITY = "com.pixel.callreminderprototype.NativePreviewActivity"
 
@@ -71,8 +70,8 @@ if launchers[0][0] != NATIVE_HOST_ACTIVITY:
 if launchers[0][1] != "true":
     fail("NativeComposeHostActivity launcher must be android:exported=true")
 
-if LEGACY_ACTIVITY not in declared_activities:
-    fail("legacy MainActivity must remain declared until its bridge dependencies are retired")
+if LEGACY_ACTIVITY in declared_activities:
+    fail("legacy MainActivity must not appear in the native-only release manifest")
 if NATIVE_HOST_ACTIVITY not in declared_activities:
     fail("NativeComposeHostActivity is missing from the release manifest")
 if DEBUG_PREVIEW_ACTIVITY in declared_activities:
@@ -104,6 +103,6 @@ if missing_receivers:
 print(f"Release manifest verified: {manifest_path}")
 print(f"Package: {package_name}")
 print(f"Only release launcher: {launchers[0][0]}")
-print("Legacy MainActivity remains declared but is not a launcher.")
+print("Legacy MainActivity is absent from the native-only release manifest.")
 print("Debug NativePreviewActivity is not registered in the release manifest.")
 print("Existing Telecom service and reminder/automation/weather alarm receivers are retained.")
