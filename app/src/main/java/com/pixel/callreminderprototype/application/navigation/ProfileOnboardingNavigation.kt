@@ -1,7 +1,6 @@
 package com.pixel.callreminderprototype.application.navigation
 
 import com.pixel.callreminderprototype.core.navigation.RemindoDestination
-import com.pixel.callreminderprototype.core.navigation.NativeAppEntryPolicy
 
 import android.content.Context
 import androidx.compose.runtime.Composable

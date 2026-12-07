@@ -50,16 +50,17 @@ for source_root in SOURCE_ROOTS:
         if source_root != SOURCE_ROOTS[0]:
             continue
 
+        imports = IMPORT.findall(source_text)
         package_parts = package.split(".")
+
         if (
             len(package_parts) >= 6
             and package_parts[:4] == BASE_PARTS
             and package_parts[4] == "features"
         ):
             owner = package_parts[5]
-            is_domain = "domain" in package_parts[6:]
-            if is_domain:
-                for imported in IMPORT.findall(source_text):
+            if "domain" in package_parts[6:]:
+                for imported in imports:
                     if any(imported.startswith(prefix) for prefix in DOMAIN_FORBIDDEN_PREFIXES):
                         errors.append(
                             f"{source.relative_to(ROOT)}: domain imports forbidden dependency {imported}"
@@ -76,7 +77,7 @@ for source_root in SOURCE_ROOTS:
                             )
 
         if package.startswith(BASE + ".platform."):
-            for imported in IMPORT.findall(source_text):
+            for imported in imports:
                 if imported.startswith(BASE + ".features."):
                     imported_parts = imported[len(BASE + ".features."):].split(".")
                     if "data" in imported_parts or "presentation" in imported_parts:
@@ -84,10 +85,21 @@ for source_root in SOURCE_ROOTS:
                             f"{source.relative_to(ROOT)}: platform imports feature implementation {imported}"
                         )
 
+        if package.startswith(BASE + ".core."):
+            for imported in imports:
+                if imported.startswith((
+                    BASE + ".features.",
+                    BASE + ".application.",
+                    BASE + ".platform.",
+                )):
+                    errors.append(
+                        f"{source.relative_to(ROOT)}: core imports outer-layer dependency {imported}"
+                    )
+
 if errors:
     print("ARCHITECTURE CONTRACT CHECK FAILED:", file=sys.stderr)
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)
 
 print(f"Architecture contracts verified across {checked} Kotlin source files.")
-print("Package paths, pure feature domains, and platform dependency direction are consistent.")
+print("Package paths and core/domain/platform dependency directions are consistent.")

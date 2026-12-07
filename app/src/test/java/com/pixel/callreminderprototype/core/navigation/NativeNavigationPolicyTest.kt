@@ -1,5 +1,7 @@
 package com.pixel.callreminderprototype.core.navigation
 
+import com.pixel.callreminderprototype.application.navigation.NativeNavigationPolicy
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
