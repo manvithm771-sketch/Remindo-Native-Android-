@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.platform.telecom
 
-import com.pixel.callreminderprototype.application.alarms.ReminderAlarmEventService
+import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.platform.tts.ReminderSpeechMessageFactory
 import com.pixel.callreminderprototype.platform.tts.ReminderSpeechController
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
@@ -109,7 +109,7 @@ class ReminderConnectionService : ConnectionService() {
             private fun markReminderOccurrenceCompleted() {
                 if (completionHandled || reminderId.isBlank() || occurrenceTimeMillis <= 0L) return
                 completionHandled = true
-                ReminderAlarmEventService.markOccurrenceCompleted(
+                ReminderLocalDataSource.markOccurrenceCompleted(
                     this@ReminderConnectionService,
                     reminderId,
                     occurrenceTimeMillis

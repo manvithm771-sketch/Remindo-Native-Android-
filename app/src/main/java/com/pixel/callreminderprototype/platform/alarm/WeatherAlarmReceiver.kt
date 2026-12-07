@@ -1,34 +1,32 @@
 package com.pixel.callreminderprototype.platform.alarm
 
+import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmScheduler
+import com.pixel.callreminderprototype.platform.telecom.WeatherCallCoordinator
+import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
+import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
+import com.pixel.callreminderprototype.features.weather.data.remote.OpenMeteoWeatherDataSource
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.pixel.callreminderprototype.application.weather.WeatherAlarmEventService
-import com.pixel.callreminderprototype.platform.telecom.WeatherCallCoordinator
-import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 
 /**
  * Fetches a forecast for the city explicitly entered by the user.
- * No device location is read. Delivery remains on the existing Telecom path.
+ * No device location is read. The report is delivered only through the
+ * app's existing Android Telecom reminder-call connection.
  */
 class WeatherAlarmReceiver : BroadcastReceiver() {
     companion object {
-        const val PREFS = WeatherAlarmEventService.PREFS
-        const val KEY_CITY = WeatherAlarmEventService.KEY_CITY
-        const val KEY_LANGUAGE = WeatherAlarmEventService.KEY_LANGUAGE
-        const val KEY_ENABLED = WeatherAlarmEventService.KEY_ENABLED
-
-        fun fetchAndCall(
-            context: Context,
-            city: String,
-            language: String,
-            pendingResult: PendingResult? = null
-        ) {
+        const val PREFS = WeatherSettingsStore.PREFS
+        const val KEY_CITY = WeatherSettingsStore.KEY_CITY
+        const val KEY_LANGUAGE = WeatherSettingsStore.KEY_LANGUAGE
+        const val KEY_ENABLED = WeatherSettingsStore.KEY_ENABLED
+        fun fetchAndCall(context: Context, city: String, language: String, pendingResult: PendingResult? = null) {
             WeatherCallCoordinator.fetchAndCall(context, city, language, pendingResult)
         }
 
         fun fetchDetailedWeather(city: String): DetailedWeather =
-            WeatherAlarmEventService.fetchDetailedWeather(city)
+            OpenMeteoWeatherDataSource.fetchDetailedWeather(city)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -37,12 +35,13 @@ class WeatherAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                WeatherAlarmEventService.restoreAlarm(context)
+                val settings = WeatherSettingsStore.read(context)
+                WeatherAlarmScheduler.scheduleNext(context, settings.enabled, settings.city)
                 return
             }
         }
 
-        val settings = WeatherAlarmEventService.readSettings(context)
+        val settings = WeatherSettingsStore.read(context)
         if (!settings.enabled) return
         val city = settings.city.takeIf { it.isNotBlank() } ?: return
         val language = settings.language

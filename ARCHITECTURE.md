@@ -10,7 +10,7 @@ source sets, not duplicate production code. Kotlin files correctly use Android's
 conventional `java` source directory.
 
 ## Production package map
-- `application`: process startup and session orchestration.
+- `application`: process startup, cross-feature workflows and composition orchestration.
 - `core/common`: genuinely cross-feature shared values.
 - `core/data/local`: shared local persistence primitives.
 - `core/designsystem`: reusable Compose components, theme and tokens.
@@ -20,21 +20,22 @@ conventional `java` source directory.
 - `features/<name>/domain`: models, policies, repository and capability contracts.
 - `features/<name>/data`: repositories, local/remote sources and mappers/codecs.
 - `features/<name>/presentation`: Compose screens, UI state, ViewModels and factories.
-- `platform`: Android adapters for alarms, Telecom, notifications, permissions,
+- `platform`: thin Android adapters for alarms, Telecom, notifications, permissions,
   identity, location, lifecycle, host windows and text-to-speech.
 
 ## Dependency direction
 ```text
 Presentation -> Domain <- Data
-Application/composition root -> contracts + concrete implementations
-Platform adapters -> feature-owned capability contracts
+Application -> feature contracts + concrete implementations
+Platform -> application services + feature-owned domain contracts
 Core -> no feature-specific dependencies
 ```
 
-Domain must not depend on Android, AndroidX, JSON parsing, data implementations,
-presentation or platform adapters. Features must not import another feature's
-implementation. Platform entry points should remain thin; cross-feature
-workflows belong in application orchestration.
+Feature domain code must not depend on Android, AndroidX, JSON parsing, data
+implementations, presentation or platform adapters. Platform entry points must
+not import feature data or presentation implementations. Features must not
+import another feature's implementation. Cross-feature workflows belong in
+application orchestration, not in platform receivers or UI code.
 
 ## Ownership and naming
 Each feature owns its domain, data, presentation and tests. Shared code belongs
@@ -43,22 +44,22 @@ currently represented inside Automation; this remains a known ownership debt.
 Use PascalCase types, camelCase members, UPPER_SNAKE_CASE constants and role-based
 names such as `<Feature>RepositoryImpl`, `<Feature>LocalDataSource`,
 `<Feature>JsonCodec` and `<Feature>ViewModel`. Keep pure policies in
-`domain/policy`, mapping in `data/mapper`, persistence in `data/local`,
-and repository implementations in `data/repository`.
+`domain/policy`, use cases in `domain/usecase`, mapping in `data/mapper`,
+persistence in `data/local`, and repository implementations in
+`data/repository`.
 
 ## Automated enforcement
 CI checks native integration contracts, feature boundaries, and Kotlin
 architecture contracts. The architecture checker verifies package-to-directory
-consistency across all three source sets and keeps Android/JSON/data/presentation/
-platform dependencies out of feature domain code.
+consistency across all three source sets, pure feature-domain dependencies, and
+the rule that platform code cannot import feature data/presentation layers.
 
-## Known debt — not yet complete
-The current code still has platform entry points accessing feature data stores
-directly, the Weather Telecom workflow crosses feature data boundaries, and
-Automation currently owns hydration/tablet presentation. These require explicit
-application orchestration and ownership changes plus regression tests. This
-document records the target and current known gaps; it does not claim those gaps
-are already resolved.
+## Remaining architectural work
+Hydration and tablet are still categories within the Automation feature and
+share its record model, storage contract and presentation flow. Separating them
+requires an explicit ownership and persistence migration plan; moving folders
+alone would create misleading boundaries and risks changing existing user data.
+That work is not declared complete.
 
 All refactors must preserve persisted filenames/keys, legacy migrations,
 reminder scheduling, notification routes, Telecom payloads, speech scripts and
