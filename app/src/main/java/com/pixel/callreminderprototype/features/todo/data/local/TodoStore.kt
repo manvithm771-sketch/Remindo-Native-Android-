@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.features.todo.data
+package com.pixel.callreminderprototype.features.todo.data.local
+
+import com.pixel.callreminderprototype.features.todo.data.mapper.TodoJsonCodec
 
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.todo.domain.model.TodoItem
