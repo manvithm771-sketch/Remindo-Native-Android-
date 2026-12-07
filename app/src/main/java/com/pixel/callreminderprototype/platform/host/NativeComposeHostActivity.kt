@@ -17,12 +17,11 @@ import com.pixel.callreminderprototype.platform.tts.NativeSpeechCoordinator
 import com.pixel.callreminderprototype.platform.tts.NativeSpeechHost
 
 /**
- * Reusable Compose application host.
+ * Production Compose application host.
  *
- * This class is compiled into the app but is deliberately not registered as a
- * release launcher in the main manifest. The debug-only NativePreviewActivity
- * subclasses it so the native host can be exercised without replacing the
- * existing MainActivity/WebView production entry point.
+ * This is the release and debug launcher. The legacy MainActivity remains
+ * temporarily compiled for bridge-retirement work, but it is no longer an
+ * exported launcher and is not used for visible app navigation.
  *
  * Window ownership is split deliberately: this Activity configures only the
  * navigation bar; the active Compose destination owns status-bar colour and
