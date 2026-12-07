@@ -1,7 +1,6 @@
 package com.pixel.callreminderprototype.platform.alarm
 
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
-import com.pixel.callreminderprototype.WeatherAlarmReceiver
 
 import android.app.AlarmManager
 import android.app.PendingIntent

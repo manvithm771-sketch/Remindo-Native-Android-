@@ -1,6 +1,5 @@
 package com.pixel.callreminderprototype.platform.alarm
 
-import com.pixel.callreminderprototype.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 
 import android.app.AlarmManager

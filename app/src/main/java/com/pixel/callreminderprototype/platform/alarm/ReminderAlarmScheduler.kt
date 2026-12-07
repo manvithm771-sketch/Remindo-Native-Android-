@@ -1,6 +1,5 @@
 package com.pixel.callreminderprototype.platform.alarm
 
-import com.pixel.callreminderprototype.ReminderAlarmReceiver
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.domain.ReminderOccurrencePolicy
 

@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype
+package com.pixel.callreminderprototype.platform.alarm
+
+import com.pixel.callreminderprototype.platform.notification.ReminderNotification
 
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
