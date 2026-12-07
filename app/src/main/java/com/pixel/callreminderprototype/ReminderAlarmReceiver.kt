@@ -1,19 +1,26 @@
 package com.pixel.callreminderprototype
 
+import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
+import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
+
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.telecom.PhoneAccountHandle
-import android.telecom.TelecomManager
 import android.util.Log
 
 class ReminderAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            ReminderStore.scheduleAll(context)
-            return
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                ReminderStore.scheduleAll(context)
+                return
+            }
         }
+
         val id = intent.getStringExtra("id") ?: return
         val title = intent.getStringExtra("title") ?: "Reminder"
         val language = "en"
@@ -22,18 +29,6 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         val reminderText = description.ifBlank { title }
         val spokenMessage = "$reminderText. Don't push it to tomorrow; you can do it today."
         try {
-            val handle = PhoneAccountHandle(
-                ComponentName(context, ReminderConnectionService::class.java),
-                "call_reminder_managed_account"
-            )
-            val extras = android.os.Bundle().apply {
-                putString(ReminderConnectionService.EXTRA_REMINDER_TITLE, title)
-                putString(ReminderConnectionService.EXTRA_SPEECH_LANGUAGE, language)
-                putString(ReminderConnectionService.EXTRA_SPOKEN_MESSAGE, spokenMessage)
-                putLong(ReminderConnectionService.EXTRA_OCCURRENCE_TIME, intent.getLongExtra("occurrenceTimeMillis", System.currentTimeMillis()))
-                // Keep every reminder in the calendar; the Telecom connection records completion.
-                putString(ReminderConnectionService.EXTRA_REMINDER_ID, id)
-            }
             // Keep this broadcast alive while the shared TTS engine warms up.
             // Only show the incoming call after TTS is ready, so answering it
             // can be followed by the requested one-second delay without waiting
@@ -52,8 +47,16 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         reminderText,
                         "reminder:$id"
                     )
-                    context.getSystemService(TelecomManager::class.java)
-                        .addNewIncomingCall(handle, extras)
+                    check(ReminderTelecomGateway.requestIncomingCall(
+                        context = context,
+                        title = title,
+                        spokenMessage = spokenMessage,
+                        reminderId = id,
+                        occurrenceTimeMillis = intent.getLongExtra("occurrenceTimeMillis", System.currentTimeMillis()),
+                        speechLanguage = language
+                    )) {
+                        "Android Telecom did not accept the reminder call request"
+                    }
 
                     // Hide a one-time reminder from the Normal Reminder page as soon
                     // as Android accepts the incoming call. Keep its stored record

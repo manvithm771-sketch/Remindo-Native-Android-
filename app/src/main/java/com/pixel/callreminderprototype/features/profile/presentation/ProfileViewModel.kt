@@ -1,0 +1,125 @@
+package com.pixel.callreminderprototype.features.profile.presentation
+
+import androidx.lifecycle.viewModelScope
+import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
+import com.pixel.callreminderprototype.core.presentation.state.RemindoViewModel
+import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
+import com.pixel.callreminderprototype.features.profile.domain.repository.ProfileRepository
+import kotlinx.coroutines.launch
+
+/**
+ * Owns the profile screen's editable state and delegates persistence to the
+ * ProfileRepository. No Android Context or storage implementation is exposed.
+ */
+class ProfileViewModel(
+    private val repository: ProfileRepository
+) : RemindoViewModel<ProfileFeatureState, ProfileFeatureEvent>(ProfileFeatureState()) {
+
+    init {
+        loadProfile()
+    }
+
+    fun updateName(value: String) {
+        updateUiState { it.copy(name = value) }
+    }
+
+    fun updatePhoneNumber(value: String) {
+        updateUiState { it.copy(phoneNumber = value) }
+    }
+
+    fun updateEmail(value: String) {
+        updateUiState { it.copy(email = value) }
+    }
+
+    fun updateCity(value: String) {
+        updateUiState { it.copy(city = value) }
+    }
+
+    fun loadProfile() {
+        viewModelScope.launch {
+            updateUiState { it.copy(profile = RemindoUiState.Loading) }
+            try {
+                val profile = repository.getProfile()
+                updateUiState {
+                    it.copy(
+                        profile = RemindoUiState.Success(profile),
+                        name = profile?.name.orEmpty(),
+                        phoneNumber = profile?.phoneNumber.orEmpty(),
+                        email = profile?.email.orEmpty(),
+                        city = profile?.city.orEmpty()
+                    )
+                }
+            } catch (_: Exception) {
+                updateUiState {
+                    it.copy(profile = RemindoUiState.Error("Unable to load your profile."))
+                }
+                sendUiEvent(ProfileFeatureEvent.ShowMessage("Unable to load your profile."))
+            }
+        }
+    }
+
+    fun saveProfile() {
+        val current = uiState.value
+        if (current.isSaving) return
+
+        val name = current.name.trim()
+        val phoneNumber = current.phoneNumber.trim()
+        val email = current.email.trim()
+        val city = current.city.trim()
+
+        when {
+            name.isBlank() -> emitMessage("Enter your name.")
+            !phoneNumber.matches(Regex("^[0-9]{10}$")) ->
+                emitMessage("Enter a valid 10-digit phone number.")
+            !EMAIL_PATTERN.matches(email) ->
+                emitMessage("Enter a valid email address.")
+            city.isBlank() -> emitMessage("Enter your city.")
+            else -> persistProfile(
+                UserProfile(
+                    name = name,
+                    phoneNumber = phoneNumber,
+                    email = email,
+                    city = city,
+                    createdAt = (current.profile as? RemindoUiState.Success)
+                        ?.data
+                        ?.createdAt
+                        ?: 0L
+                )
+            )
+        }
+    }
+
+    private fun persistProfile(profile: UserProfile) {
+        updateUiState { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            try {
+                repository.saveProfile(profile)
+                val savedProfile = repository.getProfile() ?: profile
+                updateUiState {
+                    it.copy(
+                        profile = RemindoUiState.Success(savedProfile),
+                        name = savedProfile.name,
+                        phoneNumber = savedProfile.phoneNumber,
+                        email = savedProfile.email,
+                        city = savedProfile.city,
+                        isSaving = false
+                    )
+                }
+                sendUiEvent(ProfileFeatureEvent.ProfileSaved)
+            } catch (_: Exception) {
+                updateUiState { it.copy(isSaving = false) }
+                sendUiEvent(ProfileFeatureEvent.ShowMessage("Unable to save your profile. Please try again."))
+            }
+        }
+    }
+
+    private fun emitMessage(message: String) {
+        viewModelScope.launch {
+            sendUiEvent(ProfileFeatureEvent.ShowMessage(message))
+        }
+    }
+
+    private companion object {
+        val EMAIL_PATTERN = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    }
+}

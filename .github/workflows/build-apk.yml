@@ -5,13 +5,42 @@ on:
   push:
     branches:
       - main
+      - phase-3-compose-foundation
+      - phase-3.3-native-app-shell
+      - phase-3.4-viewmodel-ui-state
+      - phase-3.5-todo-native-migration
+      - phase-3.6-native-reminder-migration
+      - phase-3.7-automation-weather-migration
+      - phase-3.8.1-profile-domain-repository
+      - phase-3.8.2-profile-persistence-compatibility
+      - phase-3.8.3-profile-viewmodel-ui-state
+      - phase-3.8.4-native-profile-account-screens
+      - phase-3.8.5-permissions-onboarding
+      - phase-3.8.6-native-onboarding-navigation
+      - phase-3.8.7-profile-onboarding-integration-review
+      - phase-3.9.1-production-host-readiness-audit
+      - phase-3.9.2-shared-native-host-lifecycle-design
+      - phase-3.9.2-shared-host-lifecycle-implementation
+      - phase-3.9.3-native-routing-parity
+      - phase-3.9.4-bridge-capability-retirement-matrix
+      - phase-3.9.5-reversible-native-compose-host
+      - phase-3.9.6-release-host-readiness
+      - phase-3.9.7-production-cutover-proposal
+      - phase-3.9.8-final-native-integration-validation
+      - phase-3.9.9-native-regression-test-foundation
+      - phase-3.9.10-final-integration-acceptance
+      - 'phase-4-*'
+      - 'phase-4.*'
     paths:
       - ".github/workflows/build-apk.yml"
+      - "gradlew"
+      - "gradlew.bat"
       - "**/*.gradle"
       - "**/*.gradle.kts"
       - "gradle.properties"
       - "gradle/**"
       - "app/**"
+      - "scripts/**"
       - "src/**"
       - "public/**"
       - "index.html"
@@ -20,32 +49,40 @@ on:
       - "vite.config.ts"
       - "tsconfig*.json"
       - "postcss.config.*"
+      - "docs/**"
   pull_request:
     branches:
       - main
+      - 'phase-4-*'
+      - 'phase-4.*'
     paths:
       - ".github/workflows/build-apk.yml"
+      - "gradlew"
+      - "gradlew.bat"
       - "**/*.gradle"
       - "**/*.gradle.kts"
       - "gradle.properties"
       - "gradle/**"
       - "app/**"
+      - "scripts/**"
       - "src/**"
+      - "public/**"
       - "index.html"
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
       - "tsconfig*.json"
       - "postcss.config.*"
+      - "docs/**"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     name: Build debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
 
     steps:
       - name: Checkout source
@@ -80,8 +117,55 @@ jobs:
       - name: Install Android SDK components
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      # Generate the pinned wrapper only inside the ephemeral runner.
+      # CI must never push generated files back into the user's working branch.
+      - name: Generate verified Gradle 8.9 Wrapper locally when missing
+        if: ${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') == '' }}
+        run: |
+          gradle wrapper --gradle-version 8.9 --distribution-type bin --gradle-distribution-sha256-sum d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
+          echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
+
+      - name: Verify native integration source contracts
+        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        run: python3 scripts/verify_native_integration_contracts.py
+
+      - name: Run Android debug unit tests
+        if: github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Run Android instrumentation tests on API 35 emulator
+        id: instrumentation
+        if: github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        continue-on-error: true
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 900000
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save
+          # android-emulator-runner waits for the configured emulator to boot
+          # before executing this command. Keep the script single-command so
+          # its shell wrapper does not split multiline POSIX control flow.
+          script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
+
+      - name: Upload Android instrumentation test reports
+        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remindo-android-instrumentation-reports
+          path: |
+            app/build/reports/androidTests/connected/**
+            app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Build debug APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
@@ -90,3 +174,34 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      # The release variant is built on the 3.9.6, 3.9.8 and final 3.9.10 validation branches.
+      # This is an unsigned verification build, not a Play Store release.
+      - name: Build unsigned release variant for readiness verification
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
+
+      - name: Verify merged release manifest and rollback boundary
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        run: python3 scripts/verify_release_host_manifest.py
+
+      - name: Upload unsigned release verification APK
+        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remindo-release-unsigned-verification
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Enforce instrumentation test result after build evidence is collected
+        if: always() && (github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        env:
+          INSTRUMENTATION_OUTCOME: ${{ steps.instrumentation.outcome }}
+        run: |
+          if [ "$INSTRUMENTATION_OUTCOME" != "success" ]; then
+            echo "Android instrumentation tests did not pass: $INSTRUMENTATION_OUTCOME"
+            exit 1
+          fi
+
+# Phase 3.9.8–3.9.10 validation jobs are branch-scoped above; 3.9.10 adds emulator instrumentation and release-manifest checks.

@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -14,6 +15,7 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         versionCode = 1
         versionName = "0.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     compileOptions {
@@ -24,12 +26,18 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    buildFeatures {
+        compose = true
+    }
 }
 
 
 // Bundle the React/Vite frontend inside the APK. GitHub Actions builds dist/
 // before Gradle runs; the APK then loads it from app/src/main/assets/www.
-val copyReactWebApp by tasks.registering(Copy::class) {
+// Sync removes stale files left by older Vite builds, keeping this directory
+// an exact mirror of the current dist/ output on every Android build.
+val copyReactWebApp by tasks.registering(Sync::class) {
     from(rootProject.layout.projectDirectory.dir("dist"))
     into(layout.projectDirectory.dir("src/main/assets/www"))
 }
@@ -41,4 +49,29 @@ tasks.named("preBuild").configure {
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core-ktx:1.15.0")
+
+    // Jetpack Compose foundation. The UI remains WebView-hosted until later migration batches.
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+
+    // Navigation is isolated to the new Compose shell; MainActivity remains WebView-hosted.
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+
+    // Lifecycle-aware ViewModel and Compose state collection for Phase 3.4.
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
+    // Local JVM regression tests for pure feature and speech policies.
+    testImplementation("junit:junit:4.13.2")
+
+    // Android instrumentation tests for durable storage and legacy migration contracts.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
 }
