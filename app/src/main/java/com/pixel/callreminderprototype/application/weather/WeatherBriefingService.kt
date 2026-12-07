@@ -1,9 +1,8 @@
 package com.pixel.callreminderprototype.application.weather
 
 import android.content.Context
-import com.pixel.callreminderprototype.features.weather.data.repository.WeatherRepositoryImpl
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 import com.pixel.callreminderprototype.features.weather.domain.usecase.CreateSpokenWeatherBriefing
-import com.pixel.callreminderprototype.platform.alarm.AndroidWeatherAlarmController
 
 /**
  * Application-level entry point for weather briefings requested by Android
@@ -19,10 +18,7 @@ class WeatherBriefingService private constructor(
     companion object {
         fun create(context: Context): WeatherBriefingService {
             val appContext = context.applicationContext
-            val repository = WeatherRepositoryImpl(
-                appContext,
-                AndroidWeatherAlarmController(appContext)
-            )
+            val repository = RemindoAppContainer(appContext).weatherRepository
             return WeatherBriefingService(CreateSpokenWeatherBriefing(repository))
         }
     }

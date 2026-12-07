@@ -86,6 +86,18 @@ for source_root in SOURCE_ROOTS:
                             f"{source.relative_to(ROOT)}: platform imports feature implementation {imported}"
                         )
 
+        if package.startswith(BASE + ".application.") and not package.startswith(BASE + ".application.di."):
+            forbidden = (
+                BASE + ".features.",
+            )
+            for imported in imports:
+                if imported.startswith(forbidden):
+                    imported_parts = imported[len(BASE + ".features."):].split(".")
+                    if "data" in imported_parts:
+                        errors.append(
+                            f"{source.relative_to(ROOT)}: application orchestration bypasses a feature repository contract {imported}"
+                        )
+
         if package.startswith(BASE + ".features."):
             feature_parts = package[len(BASE + ".features."):].split(".")
             owner = feature_parts[0]
