@@ -30,14 +30,20 @@ sealed class RemindoDestination(
     data object OnboardingPermissions : RemindoDestination("onboarding/permissions", "Permissions", "", "")
 
     companion object {
-        val bottomBar: List<RemindoDestination> = listOf(
-            Home, Reminders, Todo, Automation, Weather, Profile
-        )
+        // Resolve singleton destinations on access rather than eagerly while the
+        // companion object is initializing. This avoids exposing partially
+        // initialized nested data-object references to the route registry.
+        val bottomBar: List<RemindoDestination>
+            get() = listOf(Home, Reminders, Todo, Automation, Weather, Profile)
 
-        val all: List<RemindoDestination> = listOf(
-            Home, Reminders, ReminderDetail, ReminderEditor, ReminderCalendar, Todo, TodoEditor, TodoCalendar, TodoProgress,
-            Automation, AutomationEditor, Weather, Tablets, AutoReminder, Hydration, Profile, AccountSetup, OnboardingGate, OnboardingAccountSetup, OnboardingPermissions
-        )
+        val all: List<RemindoDestination>
+            get() = listOf(
+                Home, Reminders, ReminderDetail, ReminderEditor, ReminderCalendar,
+                Todo, TodoEditor, TodoCalendar, TodoProgress, Automation,
+                AutomationEditor, Weather, Tablets, AutoReminder, Hydration,
+                Profile, AccountSetup, OnboardingGate, OnboardingAccountSetup,
+                OnboardingPermissions
+            )
 
         fun fromRoute(route: String?): RemindoDestination? =
             all.firstOrNull { it.route == route }
