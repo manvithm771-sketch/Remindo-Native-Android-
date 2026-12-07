@@ -86,6 +86,32 @@ for source_root in SOURCE_ROOTS:
                             f"{source.relative_to(ROOT)}: platform imports feature implementation {imported}"
                         )
 
+        if package.startswith(BASE + ".features."):
+            feature_parts = package[len(BASE + ".features."):].split(".")
+            owner = feature_parts[0]
+            if "presentation" in feature_parts:
+                forbidden = (
+                    BASE + ".application.",
+                    BASE + ".platform.",
+                    BASE + f".features.{owner}.data.",
+                )
+                for imported in imports:
+                    if any(imported.startswith(prefix) for prefix in forbidden):
+                        errors.append(
+                            f"{source.relative_to(ROOT)}: feature presentation imports outer/data implementation {imported}"
+                        )
+            if "data" in feature_parts:
+                forbidden = (
+                    BASE + ".application.",
+                    BASE + ".platform.",
+                    BASE + f".features.{owner}.presentation.",
+                )
+                for imported in imports:
+                    if any(imported.startswith(prefix) for prefix in forbidden):
+                        errors.append(
+                            f"{source.relative_to(ROOT)}: feature data imports outer/presentation implementation {imported}"
+                        )
+
         if package.startswith(BASE + ".core."):
             for imported in imports:
                 if imported.startswith((

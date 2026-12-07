@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +28,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoButton
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTextField
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
-import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
+
+/** Request contract injected by application navigation; this feature does not depend on Android hosts. */
+typealias CityLocationRequest = (
+    onCityDetected: (String) -> Unit,
+    onError: (String) -> Unit
+) -> Unit
 
 /** Native account creation/edit form. Onboarding permissions are deliberately handled in a later phase. */
 @Composable
@@ -38,11 +42,11 @@ fun AccountSetupScreen(
     isEditing: Boolean,
     onBack: () -> Unit,
     onSaved: () -> Unit,
-    showCancel: Boolean = true
+    showCancel: Boolean = true,
+    onRequestCityLocation: CityLocationRequest? = null
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val locationHost = remember(context) { CityLocationPermissionHost.find(context) }
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
@@ -104,13 +108,13 @@ fun AccountSetupScreen(
             enabled = !state.isSaving && !isLoading,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
-        if (locationHost != null) {
+        if (onRequestCityLocation != null) {
             RemindoButton(
                 label = "Use current location",
                 onClick = {
-                    locationHost.requestCityLocation(
-                        onCityDetected = viewModel::updateCity,
-                        onError = { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+                    onRequestCityLocation.invoke(
+                        viewModel::updateCity,
+                        { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),

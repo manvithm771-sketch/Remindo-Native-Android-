@@ -26,12 +26,21 @@ import com.pixel.callreminderprototype.features.onboarding.presentation.Onboardi
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionsScreen
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingViewModel
 import com.pixel.callreminderprototype.features.profile.presentation.AccountSetupScreen
+import com.pixel.callreminderprototype.features.profile.presentation.CityLocationRequest
+import com.pixel.callreminderprototype.platform.location.CityLocationPermissionHost
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
 import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermissionHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private fun CityLocationPermissionHost?.asCityLocationRequest(): CityLocationRequest? =
+    this?.let { host ->
+        { onCityDetected, onError ->
+            host.requestCityLocation(onCityDetected, onError)
+        }
+    }
 
 /** Registers account, profile and permission onboarding destinations. */
 fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
@@ -100,9 +109,11 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
             val profileViewModel: ProfileViewModel = viewModel(onboardingEntry, factory = appContainer.profileViewModelFactory)
             val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
             val isEditing = (profileState.profile as? RemindoUiState.Success)?.data != null
+            val cityLocationHost = remember(context) { CityLocationPermissionHost.find(context) }
             AccountSetupScreen(
                 viewModel = profileViewModel,
                 isEditing = isEditing,
+                onRequestCityLocation = cityLocationHost.asCityLocationRequest(),
                 onBack = { navController.popBackStack() },
                 onSaved = {
                     sessionScope.launch {
@@ -137,9 +148,11 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
             val profileViewModel: ProfileViewModel = viewModel(profileEntry, factory = appContainer.profileViewModelFactory)
             val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
             val isEditing = (profileState.profile as? RemindoUiState.Success)?.data != null
+            val cityLocationHost = remember(context) { CityLocationPermissionHost.find(context) }
             AccountSetupScreen(
                 viewModel = profileViewModel,
                 isEditing = isEditing,
+                onRequestCityLocation = cityLocationHost.asCityLocationRequest(),
                 onBack = { navController.popBackStack() },
                 onSaved = {
                     sessionScope.launch {
