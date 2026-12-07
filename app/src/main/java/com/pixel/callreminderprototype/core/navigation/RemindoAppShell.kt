@@ -130,7 +130,7 @@ private fun RootBottomNavigation(
             ) {
                 Icon(Icons.Default.Alarm, contentDescription = null, modifier = Modifier.size(23.dp))
             }
-            TodoNavigationItem(
+            RootNavigationItem(
                 modifier = Modifier.weight(1f),
                 label = "Automation",
                 destination = RemindoDestination.Automation,
@@ -140,7 +140,7 @@ private fun RootBottomNavigation(
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(23.dp))
             }
-            TodoNavigationItem(
+            RootNavigationItem(
                 modifier = Modifier.weight(1f),
                 label = "To Do",
                 destination = RemindoDestination.Todo,
