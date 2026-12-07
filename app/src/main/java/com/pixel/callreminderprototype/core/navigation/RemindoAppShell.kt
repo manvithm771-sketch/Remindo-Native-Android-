@@ -172,7 +172,7 @@ private fun RootNavigationItem(
         modifier = modifier.height(54.dp),
         shape = CircleShape,
         color = if (selected) TodoNavTan else Color.Transparent,
-        contentColor = if (selected) TodoNavBrown else TodoNavTan
+        contentColor = if (selected) TodoNavBrown else Color(0xFFDFCAAF)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 5.dp),
