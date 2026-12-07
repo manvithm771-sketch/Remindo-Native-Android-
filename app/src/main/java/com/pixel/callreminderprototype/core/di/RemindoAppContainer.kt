@@ -1,0 +1,46 @@
+package com.pixel.callreminderprototype.core.di
+
+import android.content.Context
+import com.pixel.callreminderprototype.core.session.AppSessionCoordinator
+import com.pixel.callreminderprototype.features.automation.data.AutomationRepositoryImpl
+import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
+import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
+import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
+import com.pixel.callreminderprototype.features.reminders.data.ReminderRepositoryImpl
+import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModelFactory
+import com.pixel.callreminderprototype.features.todo.data.TodoRepositoryImpl
+import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModelFactory
+import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
+import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
+
+/**
+ * Application composition root for Remindo's single-process Android app.
+ *
+ * Android-specific implementations are created here and supplied to feature
+ * presentation through domain repository interfaces. UI navigation consumes
+ * factories and cross-feature coordinators; it does not construct data sources.
+ *
+ * This lightweight container deliberately avoids adding a DI framework while
+ * the project is being reorganized. It can later be replaced by Hilt without
+ * changing feature contracts.
+ */
+class RemindoAppContainer(context: Context) {
+    private val appContext = context.applicationContext
+
+    val reminderRepository = ReminderRepositoryImpl(appContext)
+    val todoRepository = TodoRepositoryImpl(appContext)
+    val automationRepository = AutomationRepositoryImpl(appContext)
+    val weatherRepository = WeatherRepositoryImpl(appContext)
+    val profileRepository = ProfileRepositoryImpl(appContext)
+
+    val reminderViewModelFactory = ReminderViewModelFactory(reminderRepository)
+    val todoViewModelFactory = TodoViewModelFactory(todoRepository)
+    val automationViewModelFactory = AutomationViewModelFactory(automationRepository)
+    val weatherViewModelFactory = WeatherViewModelFactory(weatherRepository)
+    val profileViewModelFactory = ProfileViewModelFactory(profileRepository)
+
+    val appSessionCoordinator = AppSessionCoordinator(
+        profileRepository = profileRepository,
+        weatherRepository = weatherRepository
+    )
+}

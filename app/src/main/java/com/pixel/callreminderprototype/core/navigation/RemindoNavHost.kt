@@ -31,7 +31,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import kotlinx.coroutines.launch
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoCard
-import com.pixel.callreminderprototype.core.session.AppSessionCoordinator
+import com.pixel.callreminderprototype.core.di.RemindoAppContainer
 import com.pixel.callreminderprototype.core.presentation.events.NativeUiEventBus
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationCategoryScreen
@@ -39,7 +39,6 @@ import com.pixel.callreminderprototype.features.automation.presentation.Automati
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationFeatureEvent
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationOverviewScreen
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModel
-import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModelFactory
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderCalendarScreen
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderDetailScreen
@@ -47,24 +46,18 @@ import com.pixel.callreminderprototype.features.reminders.presentation.ReminderE
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderFeatureEvent
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderHomeScreen
 import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModel
-import com.pixel.callreminderprototype.features.reminders.presentation.ReminderViewModelFactory
 import com.pixel.callreminderprototype.features.todo.presentation.TodoCalendarScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoEditorScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoFeatureEvent
 import com.pixel.callreminderprototype.features.todo.presentation.TodoListScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoProgressScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModel
-import com.pixel.callreminderprototype.features.todo.presentation.TodoViewModelFactory
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherFeatureEvent
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherScreen
 import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModel
-import com.pixel.callreminderprototype.features.weather.presentation.WeatherViewModelFactory
-import com.pixel.callreminderprototype.features.profile.data.ProfileRepositoryImpl
-import com.pixel.callreminderprototype.features.weather.data.WeatherRepositoryImpl
 import com.pixel.callreminderprototype.features.profile.presentation.AccountSetupScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileScreen
 import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModel
-import com.pixel.callreminderprototype.features.profile.presentation.ProfileViewModelFactory
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingPermissionsScreen
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingGateScreen
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingViewModel
@@ -81,17 +74,9 @@ fun RemindoNavHost(
 ) {
     val context = LocalContext.current
     val sessionScope = rememberCoroutineScope()
-    val appSessionCoordinator = remember(context) {
-        AppSessionCoordinator(
-            profileRepository = ProfileRepositoryImpl(context.applicationContext),
-            weatherRepository = WeatherRepositoryImpl(context.applicationContext)
-        )
+    val appContainer = remember(context) {
+        RemindoAppContainer(context.applicationContext)
     }
-    val todoFactory = remember(context) { TodoViewModelFactory(context.applicationContext) }
-    val reminderFactory = remember(context) { ReminderViewModelFactory(context.applicationContext) }
-    val automationFactory = remember(context) { AutomationViewModelFactory(context.applicationContext) }
-    val weatherFactory = remember(context) { WeatherViewModelFactory(context.applicationContext) }
-    val profileFactory = remember(context) { ProfileViewModelFactory(context.applicationContext) }
 
     NavHost(
         navController = navController,
@@ -100,7 +85,7 @@ fun RemindoNavHost(
     ) {
         // The Home route is an explicit alias for the native reminder home.
         composable(RemindoDestination.Home.route) {
-            val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
+            val reminderViewModel: ReminderViewModel = viewModel(factory = appContainer.reminderViewModelFactory)
             ReminderEventEffect(reminderViewModel)
             ReminderHomeScreen(
                 viewModel = reminderViewModel,
@@ -113,7 +98,7 @@ fun RemindoNavHost(
         }
 
         composable(RemindoDestination.Reminders.route) {
-            val reminderViewModel: ReminderViewModel = viewModel(factory = reminderFactory)
+            val reminderViewModel: ReminderViewModel = viewModel(factory = appContainer.reminderViewModelFactory)
             ReminderEventEffect(reminderViewModel)
             ReminderHomeScreen(
                 viewModel = reminderViewModel,
@@ -130,7 +115,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Reminders.route)
             }
-            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = reminderFactory)
+            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = appContainer.reminderViewModelFactory)
             ReminderEventEffect(reminderViewModel)
             val reminderState by reminderViewModel.uiState.collectAsStateWithLifecycle()
             val id = entry.arguments?.getString("id")
@@ -172,7 +157,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Reminders.route)
             }
-            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = reminderFactory)
+            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = appContainer.reminderViewModelFactory)
             ReminderEventEffect(reminderViewModel)
             val id = entry.arguments?.getString("id")
             val currentItems = (reminderViewModel.uiState.value.reminders as? RemindoUiState.Success)?.data.orEmpty()
@@ -191,13 +176,13 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Reminders.route)
             }
-            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = reminderFactory)
+            val reminderViewModel: ReminderViewModel = viewModel(parentEntry, factory = appContainer.reminderViewModelFactory)
             ReminderEventEffect(reminderViewModel)
             ReminderCalendarScreen(reminderViewModel, onBack = { navController.popBackStack() })
         }
 
         composable(RemindoDestination.Todo.route) {
-            val todoViewModel: TodoViewModel = viewModel(factory = todoFactory)
+            val todoViewModel: TodoViewModel = viewModel(factory = appContainer.todoViewModelFactory)
             TodoEventEffect(todoViewModel)
             TodoListScreen(
                 viewModel = todoViewModel,
@@ -211,7 +196,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Todo.route)
             }
-            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = todoFactory)
+            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = appContainer.todoViewModelFactory)
             TodoEventEffect(todoViewModel)
             TodoEditorScreen(
                 onBack = { navController.popBackStack() },
@@ -226,7 +211,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Todo.route)
             }
-            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = todoFactory)
+            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = appContainer.todoViewModelFactory)
             TodoEventEffect(todoViewModel)
             TodoCalendarScreen(todoViewModel, onBack = { navController.popBackStack() })
         }
@@ -235,14 +220,14 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Todo.route)
             }
-            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = todoFactory)
+            val todoViewModel: TodoViewModel = viewModel(parentEntry, factory = appContainer.todoViewModelFactory)
             TodoEventEffect(todoViewModel)
             TodoProgressScreen(todoViewModel, onBack = { navController.popBackStack() })
         }
 
         composable(RemindoDestination.Weather.route) {
-            val weatherViewModel: WeatherViewModel = viewModel(factory = weatherFactory)
-            val automationViewModel: AutomationViewModel = viewModel(factory = automationFactory)
+            val weatherViewModel: WeatherViewModel = viewModel(factory = appContainer.weatherViewModelFactory)
+            val automationViewModel: AutomationViewModel = viewModel(factory = appContainer.automationViewModelFactory)
             WeatherEventEffect(weatherViewModel)
             AutomationEventEffect(automationViewModel)
             WeatherScreen(
@@ -260,7 +245,7 @@ fun RemindoNavHost(
         }
 
         composable(RemindoDestination.Automation.route) {
-            val automationViewModel: AutomationViewModel = viewModel(factory = automationFactory)
+            val automationViewModel: AutomationViewModel = viewModel(factory = appContainer.automationViewModelFactory)
             AutomationEventEffect(automationViewModel)
             AutomationOverviewScreen(automationViewModel) { category ->
                 val destination = when (category) {
@@ -276,7 +261,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Automation.route)
             }
-            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = automationFactory)
+            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = appContainer.automationViewModelFactory)
             AutomationEventEffect(automationViewModel)
             AutomationCategoryScreen(
                 category = "tablets",
@@ -293,7 +278,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Automation.route)
             }
-            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = automationFactory)
+            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = appContainer.automationViewModelFactory)
             AutomationEventEffect(automationViewModel)
             AutomationCategoryScreen(
                 category = "auto",
@@ -310,7 +295,7 @@ fun RemindoNavHost(
             val parentEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Automation.route)
             }
-            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = automationFactory)
+            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = appContainer.automationViewModelFactory)
             AutomationEventEffect(automationViewModel)
             AutomationCategoryScreen(
                 category = "hydration",
@@ -337,7 +322,7 @@ fun RemindoNavHost(
                     if (category == "weather") RemindoDestination.Weather.route else RemindoDestination.Automation.route
                 )
             }
-            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = automationFactory)
+            val automationViewModel: AutomationViewModel = viewModel(parentEntry, factory = appContainer.automationViewModelFactory)
             AutomationEventEffect(automationViewModel)
             val state by automationViewModel.uiState.collectAsStateWithLifecycle()
             val id = entry.arguments?.getString("id")
@@ -378,7 +363,7 @@ fun RemindoNavHost(
         }
 
         composable(RemindoDestination.OnboardingGate.route) {
-            val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
+            val profileViewModel: ProfileViewModel = viewModel(factory = appContainer.profileViewModelFactory)
             val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
             val permissionHost = remember(context) {
                 NativeOnboardingPermissionHost.find(context)
@@ -429,7 +414,7 @@ fun RemindoNavHost(
             val onboardingEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.OnboardingGate.route)
             }
-            val profileViewModel: ProfileViewModel = viewModel(onboardingEntry, factory = profileFactory)
+            val profileViewModel: ProfileViewModel = viewModel(onboardingEntry, factory = appContainer.profileViewModelFactory)
             val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
             val isEditing = (profileState.profile as? RemindoUiState.Success)?.data != null
             AccountSetupScreen(
@@ -439,7 +424,7 @@ fun RemindoNavHost(
                 onSaved = {
                     sessionScope.launch {
                         try {
-                            appSessionCoordinator.synchronizeWeatherCityFromProfile()
+                            appContainer.appSessionCoordinator.synchronizeWeatherCityFromProfile()
                         } catch (_: Exception) {
                             NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
                         }
@@ -454,7 +439,7 @@ fun RemindoNavHost(
         }
 
         composable(RemindoDestination.Profile.route) {
-            val profileViewModel: ProfileViewModel = viewModel(factory = profileFactory)
+            val profileViewModel: ProfileViewModel = viewModel(factory = appContainer.profileViewModelFactory)
             ProfileScreen(
                 viewModel = profileViewModel,
                 onOpenAccountSetup = { navController.navigate(RemindoDestination.AccountSetup.route) },
@@ -466,7 +451,7 @@ fun RemindoNavHost(
             val profileEntry = remember(navController) {
                 navController.getBackStackEntry(RemindoDestination.Profile.route)
             }
-            val profileViewModel: ProfileViewModel = viewModel(profileEntry, factory = profileFactory)
+            val profileViewModel: ProfileViewModel = viewModel(profileEntry, factory = appContainer.profileViewModelFactory)
             val profileState by profileViewModel.uiState.collectAsStateWithLifecycle()
             val isEditing = (profileState.profile as? RemindoUiState.Success)?.data != null
             AccountSetupScreen(
@@ -476,7 +461,7 @@ fun RemindoNavHost(
                 onSaved = {
                     sessionScope.launch {
                         try {
-                            appSessionCoordinator.synchronizeWeatherCityFromProfile()
+                            appContainer.appSessionCoordinator.synchronizeWeatherCityFromProfile()
                         } catch (_: Exception) {
                             NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
                         }
