@@ -33,6 +33,8 @@ class CreateSpokenWeatherBriefingTest {
 
         override suspend fun getSettings(): WeatherSettings = WeatherSettings()
 
+        override suspend fun reconcileScheduledAlarm() = Unit
+
         override suspend fun saveSettings(settings: WeatherSettings) = Unit
 
         override suspend fun getSpokenWeatherReportInput(city: String): SpokenWeatherReportInput {

@@ -56,6 +56,7 @@ class AppSessionCoordinatorTest {
         var settings: WeatherSettings
     ) : WeatherRepository {
         override suspend fun getSettings(): WeatherSettings = settings
+        override suspend fun reconcileScheduledAlarm() = Unit
         override suspend fun saveSettings(settings: WeatherSettings) {
             this.settings = settings
         }
