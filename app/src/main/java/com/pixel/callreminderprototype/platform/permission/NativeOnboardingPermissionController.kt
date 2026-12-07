@@ -1,49 +1,90 @@
 package com.pixel.callreminderprototype.platform.permission
 
+import android.Manifest
 import android.app.Activity
+import android.app.AlarmManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.telecom.TelecomManager
-import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
-import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
+import androidx.core.content.ContextCompat
 import com.pixel.callreminderprototype.features.onboarding.domain.model.OnboardingPermissionStatus
+import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
+import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinator
 
 /**
- * Activity-scoped adapter for the existing Remindo permission and Telecom flows.
- * It deliberately reuses the same permission request codes, account handle and
- * Android Settings intents as the production WebView implementation.
+ * Activity-scoped native owner for onboarding runtime permissions and special
+ * access settings. No WebView or JavaScript permission bridge is involved.
  */
 internal class NativeOnboardingPermissionController(
-    activity: Activity
+    private val activity: Activity
 ) {
-    private val telecom = activity.getSystemService(TelecomManager::class.java)
-    private val accountHandle = ReminderTelecomGateway.accountHandle(activity)
-    private val permissionCoordinator = PermissionCoordinator(
-        activity = activity,
-        telecom = telecom,
-        accountHandle = accountHandle,
-        onPermissionStatusChanged = {}
-    )
-    private val telecomCoordinator = TelecomAccountCoordinator(
-        activity = activity,
-        telecom = telecom,
-        accountHandle = accountHandle
-    )
+    private val telecom by lazy { activity.getSystemService(TelecomManager::class.java) }
+    private val accountHandle by lazy { ReminderTelecomGateway.accountHandle(activity) }
+    private val telecomCoordinator by lazy {
+        TelecomAccountCoordinator(
+            activity = activity,
+            telecom = requireNotNull(telecom),
+            accountHandle = accountHandle
+        )
+    }
 
-    fun readStatus(): OnboardingPermissionStatus =
-        permissionCoordinator.readRequiredPermissionStatus()
+    fun readStatus(): OnboardingPermissionStatus {
+        val notificationsGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                activity,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        val phoneStateGranted = ContextCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.READ_PHONE_STATE
+        ) == PackageManager.PERMISSION_GRANTED
+        val exactAlarmsGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            activity.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
+        val callingAccountEnabled = telecom?.isIncomingCallPermitted(accountHandle) == true
+
+        return OnboardingPermissionStatus(
+            notifications = notificationsGranted,
+            exactAlarms = exactAlarmsGranted,
+            phoneState = phoneStateGranted,
+            callingAccount = callingAccountEnabled
+        )
+    }
 
     fun requestNotifications() {
-        permissionCoordinator.requestNotificationPermission()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATIONS
+            )
+        }
     }
 
     fun requestPhoneState() {
-        permissionCoordinator.requestPhoneStatePermission()
+        activity.requestPermissions(
+            arrayOf(Manifest.permission.READ_PHONE_STATE),
+            REQUEST_PHONE_STATE
+        )
     }
 
     fun openExactAlarmSettings() {
-        permissionCoordinator.openExactAlarmPermissionSettings()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val intent = Intent(
+                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                Uri.parse("package:${activity.packageName}")
+            )
+            activity.startActivity(intent)
+        }
     }
 
     fun openCallingAccountSettings() {
         telecomCoordinator.registerAccount(openSettings = true)
+    }
+
+    private companion object {
+        const val REQUEST_NOTIFICATIONS = 7401
+        const val REQUEST_PHONE_STATE = 7402
     }
 }
