@@ -4,6 +4,7 @@ import com.pixel.callreminderprototype.features.automation.data.mapper.Automatio
 
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
+import com.pixel.callreminderprototype.features.automation.domain.model.AutomationType
 
 import android.content.Context
 
@@ -19,8 +20,8 @@ object AutomationStore {
     private const val KEY_ITEMS = "items"
     private const val DATA_FILE = "automations"
 
-    const val TYPE_REMINDER = "REMINDER"
-    const val TYPE_WEATHER = "WEATHER"
+    const val TYPE_REMINDER = AutomationType.REMINDER
+    const val TYPE_WEATHER = AutomationType.WEATHER
 
     fun all(context: Context): MutableList<AutomationItem> {
         val raw = DurableJsonStore.readWithLegacyPreferences(
