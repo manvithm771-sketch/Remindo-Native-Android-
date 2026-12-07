@@ -1,4 +1,7 @@
-package com.pixel.callreminderprototype.core.navigation
+package com.pixel.callreminderprototype.application.navigation
+
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
+import com.pixel.callreminderprototype.core.navigation.navigateTo
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
@@ -36,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.pixel.callreminderprototype.core.di.RemindoAppContainer
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 import com.pixel.callreminderprototype.core.designsystem.components.NavigationTabSoundPlayer
 import com.pixel.callreminderprototype.core.designsystem.components.RemindoTopAppBar
 import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme

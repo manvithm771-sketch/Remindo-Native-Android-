@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
-import com.pixel.callreminderprototype.core.navigation.RemindoAppShell
+import com.pixel.callreminderprototype.application.navigation.RemindoAppShell
 import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 import com.pixel.callreminderprototype.application.RemindoApplication
 import com.pixel.callreminderprototype.platform.lifecycle.RemindoHostLifecycle

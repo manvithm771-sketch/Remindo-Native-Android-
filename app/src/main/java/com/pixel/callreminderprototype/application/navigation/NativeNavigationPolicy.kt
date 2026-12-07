@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.core.navigation
+package com.pixel.callreminderprototype.application.navigation
+
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 
 /**
  * Maps native top-level destinations to the shared Remindo root navigation.
