@@ -2,7 +2,7 @@ package com.pixel.callreminderprototype.platform.alarm
 
 import com.pixel.callreminderprototype.platform.notification.ReminderNotification
 
-import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
@@ -18,7 +18,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                ReminderStore.all(context).forEach { item ->
+                ReminderLocalDataSource.all(context).forEach { item ->
                     if (item.enabled) ReminderAlarmScheduler.schedule(context, item)
                     else ReminderAlarmScheduler.cancel(context, item.id)
                 }
@@ -67,12 +67,12 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                     // as Android accepts the incoming call. Keep its stored record
                     // for the Remindo Calendar and completion tracking.
                     if (repeat != "Daily" && repeat != "Weekly") {
-                        ReminderStore.hideFromHome(context, id)
+                        ReminderLocalDataSource.hideFromHome(context, id)
                     }
 
                     // Recurring reminders keep their existing schedule.
                     if (repeat == "Daily" || repeat == "Weekly") {
-                        ReminderStore.all(context).firstOrNull { it.id == id }?.let {
+                        ReminderLocalDataSource.all(context).firstOrNull { it.id == id }?.let {
                             ReminderAlarmScheduler.schedule(context, it)
                         }
                     }

@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype.features.reminders.data
 
 import android.content.Context
+import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import com.pixel.callreminderprototype.features.reminders.domain.repository.ReminderRepository
 import com.pixel.callreminderprototype.features.reminders.domain.scheduling.ReminderAlarmController
@@ -21,20 +22,20 @@ class ReminderRepositoryImpl(
     private val appContext = context.applicationContext
 
     override suspend fun getAll(): List<ReminderItem> = withContext(Dispatchers.IO) {
-        ReminderStore.all(appContext).toList()
+        ReminderLocalDataSource.all(appContext).toList()
     }
 
     override suspend fun save(item: ReminderItem) {
         withContext(Dispatchers.IO) {
-            ReminderStore.save(appContext, item)
+            ReminderLocalDataSource.save(appContext, item)
             if (item.enabled) alarmController.schedule(item) else alarmController.cancel(item.id)
         }
     }
 
     override suspend fun replaceAll(items: List<ReminderItem>) {
         withContext(Dispatchers.IO) {
-            val previousItems = ReminderStore.all(appContext)
-            ReminderStore.saveAll(appContext, items)
+            val previousItems = ReminderLocalDataSource.all(appContext)
+            ReminderLocalDataSource.saveAll(appContext, items)
 
             // Preserve the legacy bridge rule: cancel old alarms when their
             // record disappears or is replaced by a disabled record.
@@ -53,15 +54,15 @@ class ReminderRepositoryImpl(
 
     override suspend fun setEnabled(id: String, enabled: Boolean) {
         withContext(Dispatchers.IO) {
-            val existing = ReminderStore.all(appContext).firstOrNull { it.id == id } ?: return@withContext
-            ReminderStore.setEnabled(appContext, id, enabled)
+            val existing = ReminderLocalDataSource.all(appContext).firstOrNull { it.id == id } ?: return@withContext
+            ReminderLocalDataSource.setEnabled(appContext, id, enabled)
             if (enabled) alarmController.schedule(existing.copy(enabled = true)) else alarmController.cancel(id)
         }
     }
 
     override suspend fun delete(id: String) {
         withContext(Dispatchers.IO) {
-            ReminderStore.delete(appContext, id)
+            ReminderLocalDataSource.delete(appContext, id)
             alarmController.cancel(id)
         }
     }

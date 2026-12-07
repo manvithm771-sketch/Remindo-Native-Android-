@@ -2,7 +2,7 @@ package com.pixel.callreminderprototype.platform.alarm
 
 import android.content.Context
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
-import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
+import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.features.weather.data.WeatherSettingsStore
 
 /**
@@ -16,7 +16,7 @@ object NativeAlarmCoordinator {
 
     fun reconcileAll(context: Context) {
         val appContext = context.applicationContext
-        ReminderStore.all(appContext).forEach { item ->
+        ReminderLocalDataSource.all(appContext).forEach { item ->
             if (item.enabled) ReminderAlarmScheduler.schedule(appContext, item)
             else ReminderAlarmScheduler.cancel(appContext, item.id)
         }

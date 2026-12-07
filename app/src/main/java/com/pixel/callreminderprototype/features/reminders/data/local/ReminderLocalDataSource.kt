@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.data
+package com.pixel.callreminderprototype.features.reminders.data.local
 
 import com.pixel.callreminderprototype.core.data.local.DurableJsonStore
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
@@ -6,7 +6,7 @@ import com.pixel.callreminderprototype.features.reminders.domain.ReminderComplet
 
 import android.content.Context
 
-object ReminderStore {
+object ReminderLocalDataSource {
     private const val PREFS = "pixel_call_reminders"
     private const val KEY_ITEMS = "items"
     private const val DATA_FILE = "reminders"
@@ -40,7 +40,7 @@ object ReminderStore {
         if (!ReminderCompletionPolicy.shouldApply(currentCompletion, occurrenceTimeMillis)) return
         items[index] = items[index].copy(completedOccurrenceAt = occurrenceTimeMillis)
         saveAll(context, items)
-        android.util.Log.i("ReminderStore", "Marked reminder occurrence completed id=$id")
+        android.util.Log.i("ReminderLocalDataSource", "Marked reminder occurrence completed id=$id")
     }
 
     fun hideFromHome(context: Context, id: String) {

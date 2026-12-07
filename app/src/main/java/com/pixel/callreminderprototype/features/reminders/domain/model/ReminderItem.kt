@@ -1,6 +1,6 @@
 package com.pixel.callreminderprototype.features.reminders.domain.model
 
-/** Native reminder record persisted by ReminderStore and shared with the JS bridge. */
+/** Native reminder record persisted by the reminders local data source. */
 data class ReminderItem(
     val id: String,
     val title: String,
