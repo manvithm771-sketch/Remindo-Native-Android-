@@ -60,9 +60,17 @@ if missing_files:
 
 manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 if 'android:name=".MainActivity"' not in manifest:
-    fail("MainActivity declaration missing from main manifest")
-if 'android:name=".NativeComposeHostActivity"' in manifest:
-    fail("NativeComposeHostActivity must not be registered by this validation phase")
+    fail("legacy MainActivity declaration missing; keep it available only during bridge retirement")
+if 'android:name=".platform.host.NativeComposeHostActivity"' not in manifest:
+    fail("NativeComposeHostActivity declaration missing from main manifest")
+if 'android:name=".platform.host.NativeComposeHostActivity"' not in manifest or "android.intent.action.MAIN" not in manifest or "android.intent.category.LAUNCHER" not in manifest:
+    fail("native Compose host must own the production launcher intent filter")
+main_activity = re.search(r'<activity\\s+android:name=".MainActivity".*?</activity>|<activity\\s+android:name=".MainActivity".*?/>', manifest, re.S)
+if main_activity and "android.intent.category.LAUNCHER" in main_activity.group(0):
+    fail("legacy MainActivity must not remain a launcher")
+notification = (JAVA / "ReminderNotification.kt").read_text(encoding="utf-8")
+if "NativeComposeHostActivity::class.java" not in notification:
+    fail("reminder notification must open the native Compose host")
 if 'android:name=".ReminderConnectionService"' not in manifest:
     fail("Telecom connection service declaration missing")
 for receiver in ("ReminderAlarmReceiver", "AutomationAlarmReceiver", "WeatherAlarmReceiver"):
@@ -72,5 +80,7 @@ for receiver in ("ReminderAlarmReceiver", "AutomationAlarmReceiver", "WeatherAla
 print("Integration source contracts verified.")
 print(f"JavaScript bridge: all {len(found)} expected methods present; no unexpected methods.")
 print(f"Required native host/platform/feature owner files: {len(REQUIRED_FILES)} present.")
-print("Main manifest retains MainActivity, Telecom service and all three alarm receivers.")
+print("Native Compose owns the production launcher; legacy bridge remains isolated and non-launching.")
+print("Reminder notifications route to the native Compose host.")
+print("Telecom service and all three alarm receivers remain registered.")
 print("Scope: static source verification only; physical-device acceptance remains separate.")
