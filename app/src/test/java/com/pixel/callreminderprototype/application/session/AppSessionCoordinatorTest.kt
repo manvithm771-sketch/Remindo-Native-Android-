@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.core.session
+package com.pixel.callreminderprototype.application.session
 
 import com.pixel.callreminderprototype.features.profile.domain.model.UserProfile
 import com.pixel.callreminderprototype.features.profile.domain.repository.ProfileRepository
