@@ -1,5 +1,7 @@
 package com.pixel.callreminderprototype.features.weather.domain.policy
 
+import com.pixel.callreminderprototype.features.weather.domain.model.SpokenWeatherReportInput
+
 import java.util.Calendar
 
 /**
