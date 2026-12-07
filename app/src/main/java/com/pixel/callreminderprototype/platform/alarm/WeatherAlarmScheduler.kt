@@ -27,7 +27,11 @@ object WeatherAlarmScheduler {
     }
 
     fun scheduleNext(context: Context) {
-        if (!WeatherSettingsStore.read(context).enabled) return
+        val settings = WeatherSettingsStore.read(context)
+        if (!settings.enabled || settings.city.isBlank()) {
+            cancelScheduled(context)
+            return
+        }
 
         val now = Calendar.getInstance()
         val next = Calendar.getInstance().apply {
