@@ -19,19 +19,19 @@ object WeatherCallCoordinator {
             try {
                 val forecast = OpenMeteoWeatherDataSource.fetchForecast(city, forecastDays = 1, includeHourly = false)
                 val report = WeatherReportPolicy.buildSpokenReport(forecast.city, forecast.forecast)
-                val extras = ReminderCallContract.createExtras(
-                    title = "Weather",
-                    callerName = "Weather",
-                    speechLanguage = "en",
-                    spokenMessage = report
-                )
                 ReminderNotification.show(
                     context,
                     "Weather update",
                     "Your weather update is ready. Answer the reminder call to hear it.",
                     "weather:${System.currentTimeMillis()}"
                 )
-                check(ReminderTelecomGateway.requestIncomingCall(context, extras)) {
+                check(ReminderTelecomGateway.requestIncomingCall(
+                    context = context,
+                    title = "Weather",
+                    callerName = "Weather",
+                    speechLanguage = "en",
+                    spokenMessage = report
+                )) {
                     "Android Telecom did not accept the weather call request"
                 }
                 Log.i(TAG, "Weather reminder call requested for $city")
