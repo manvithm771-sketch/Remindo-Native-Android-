@@ -79,12 +79,12 @@ if DEBUG_PREVIEW_ACTIVITY in declared_activities:
     fail("debug-only NativePreviewActivity leaked into the release manifest")
 
 required_services = {
-    "com.pixel.callreminderprototype.ReminderConnectionService",
+    "com.pixel.callreminderprototype.platform.telecom.ReminderConnectionService",
 }
 required_receivers = {
-    "com.pixel.callreminderprototype.ReminderAlarmReceiver",
-    "com.pixel.callreminderprototype.AutomationAlarmReceiver",
-    "com.pixel.callreminderprototype.WeatherAlarmReceiver",
+    "com.pixel.callreminderprototype.platform.alarm.ReminderAlarmReceiver",
+    "com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver",
+    "com.pixel.callreminderprototype.platform.alarm.WeatherAlarmReceiver",
 }
 actual_services = {
     component_name(node.attrib.get(ANDROID_NS + "name"))

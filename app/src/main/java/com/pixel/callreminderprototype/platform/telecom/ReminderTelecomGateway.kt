@@ -18,7 +18,7 @@ internal object ReminderTelecomGateway {
 
     fun accountHandle(context: Context): PhoneAccountHandle =
         PhoneAccountHandle(
-            ComponentName(context, com.pixel.callreminderprototype.ReminderConnectionService::class.java),
+            ComponentName(context, ReminderConnectionService::class.java),
             PHONE_ACCOUNT_ID
         )
 

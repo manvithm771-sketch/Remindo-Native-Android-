@@ -37,7 +37,7 @@
             not a runtime permission requested from the user.
         -->
         <service
-            android:name=".ReminderConnectionService"
+            android:name=".platform.telecom.ReminderConnectionService"
             android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE"
             android:exported="true">
             <intent-filter>
@@ -45,7 +45,7 @@
             </intent-filter>
         </service>
         <receiver
-            android:name=".WeatherAlarmReceiver"
+            android:name=".platform.alarm.WeatherAlarmReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -57,7 +57,7 @@
         </receiver>
 
         <receiver
-            android:name=".AutomationAlarmReceiver"
+            android:name=".platform.alarm.AutomationAlarmReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -69,7 +69,7 @@
         </receiver>
 
         <receiver
-            android:name=".ReminderAlarmReceiver"
+            android:name=".platform.alarm.ReminderAlarmReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>

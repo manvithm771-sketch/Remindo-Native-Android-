@@ -10,10 +10,10 @@ EXPECTED_LAUNCHER = ".platform.host.NativeComposeHostActivity"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 REQUIRED_FILES = [
-    "ReminderConnectionService.kt",
-    "ReminderAlarmReceiver.kt",
-    "AutomationAlarmReceiver.kt",
-    "WeatherAlarmReceiver.kt",
+    "platform/telecom/ReminderConnectionService.kt",
+    "platform/alarm/ReminderAlarmReceiver.kt",
+    "platform/alarm/AutomationAlarmReceiver.kt",
+    "platform/alarm/WeatherAlarmReceiver.kt",
     "platform/host/NativeComposeHostActivity.kt",
     "platform/lifecycle/RemindoHostLifecycle.kt",
     "platform/telecom/ReminderCallContract.kt",
@@ -95,13 +95,13 @@ if any(activity.attrib.get(ANDROID + "name") == ".MainActivity"
 services = {
     node.attrib.get(ANDROID + "name") for node in application.findall("service")
 }
-if ".ReminderConnectionService" not in services:
+if ".platform.telecom.ReminderConnectionService" not in services:
     fail("Telecom connection service declaration missing")
 
 receivers = {
     node.attrib.get(ANDROID + "name") for node in application.findall("receiver")
 }
-for receiver in (".ReminderAlarmReceiver", ".AutomationAlarmReceiver", ".WeatherAlarmReceiver"):
+for receiver in (".platform.alarm.ReminderAlarmReceiver", ".platform.alarm.AutomationAlarmReceiver", ".platform.alarm.WeatherAlarmReceiver"):
     if receiver not in receivers:
         fail(f"required alarm receiver missing: {receiver}")
 
