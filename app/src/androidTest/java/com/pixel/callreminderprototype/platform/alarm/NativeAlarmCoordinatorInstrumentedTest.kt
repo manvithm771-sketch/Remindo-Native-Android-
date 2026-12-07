@@ -9,7 +9,7 @@ import com.pixel.callreminderprototype.platform.alarm.AutomationAlarmReceiver
 import com.pixel.callreminderprototype.InstrumentedTestData
 import com.pixel.callreminderprototype.platform.alarm.ReminderAlarmReceiver
 import com.pixel.callreminderprototype.platform.alarm.WeatherAlarmReceiver
-import com.pixel.callreminderprototype.features.automation.data.local.AutomationStore
+import com.pixel.callreminderprototype.features.automation.data.local.AutomationLocalDataSource
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.reminders.data.local.ReminderLocalDataSource
 import com.pixel.callreminderprototype.features.weather.data.local.WeatherSettingsStore
@@ -53,11 +53,11 @@ class NativeAlarmCoordinatorInstrumentedTest {
                 enabled = true
             )
         )
-        AutomationStore.save(
+        AutomationLocalDataSource.save(
             context,
             AutomationItem(
                 id = automationId,
-                type = AutomationStore.TYPE_REMINDER,
+                type = AutomationLocalDataSource.TYPE_REMINDER,
                 title = "Coordinator test automation",
                 city = "",
                 hour = 23,
@@ -92,11 +92,11 @@ class NativeAlarmCoordinatorInstrumentedTest {
         )
         ReminderAlarmScheduler.schedule(context, previouslyScheduled)
         ReminderLocalDataSource.saveAll(context, listOf(previouslyScheduled.copy(enabled = false)))
-        AutomationStore.save(
+        AutomationLocalDataSource.save(
             context,
             AutomationItem(
                 id = automationId,
-                type = AutomationStore.TYPE_REMINDER,
+                type = AutomationLocalDataSource.TYPE_REMINDER,
                 title = "Disabled automation",
                 city = "",
                 hour = 23,
