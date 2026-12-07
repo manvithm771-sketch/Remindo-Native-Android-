@@ -22,7 +22,23 @@ internal object ReminderTelecomGateway {
             PHONE_ACCOUNT_ID
         )
 
-    fun requestIncomingCall(context: Context, extras: android.os.Bundle): Boolean {
+    fun requestIncomingCall(
+        context: Context,
+        title: String,
+        callerName: String? = null,
+        spokenMessage: String? = null,
+        reminderId: String? = null,
+        occurrenceTimeMillis: Long? = null,
+        speechLanguage: String = "en"
+    ): Boolean {
+        val extras = ReminderCallContract.createExtras(
+            title = title.ifBlank { "Reminder" },
+            callerName = callerName,
+            speechLanguage = speechLanguage,
+            spokenMessage = spokenMessage,
+            reminderId = reminderId?.takeIf { it.isNotBlank() },
+            occurrenceTimeMillis = occurrenceTimeMillis?.takeIf { it > 0L }
+        )
         return try {
             val telecom = context.getSystemService(TelecomManager::class.java)
                 ?: return false
