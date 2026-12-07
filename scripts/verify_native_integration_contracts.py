@@ -25,7 +25,7 @@ REQUIRED_FILES = [
     "platform/tts/NativeSpeechCoordinator.kt",
     "features/reminders/data/local/ReminderLocalDataSource.kt",
     "features/automation/data/local/AutomationStore.kt",
-    "features/todo/data/local/TodoStore.kt",
+    "features/todo/data/local/TodoLocalDataSource.kt",
     "features/weather/data/local/WeatherSettingsStore.kt",
     "application/navigation/RemindoNavHost.kt",
     "application/navigation/RemindoAppShell.kt",
