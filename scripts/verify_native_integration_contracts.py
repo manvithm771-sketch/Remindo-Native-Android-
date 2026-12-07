@@ -47,6 +47,22 @@ remaining = [path for path in FORBIDDEN_FILES if (JAVA / path).exists()]
 if remaining:
     fail(f"legacy WebView/bridge implementation remains: {remaining}")
 
+legacy_suffixes = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+legacy_sources = [
+    path.relative_to(ROOT)
+    for path in ROOT.rglob("*")
+    if path.is_file()
+    and path.suffix.lower() in legacy_suffixes
+    and ".git" not in path.parts
+    and "build" not in path.parts
+    and "node_modules" not in path.parts
+]
+if legacy_sources:
+    fail(f"legacy TypeScript/JavaScript source files remain: {legacy_sources[:30]}")
+
+if (ROOT / "package.json").exists() or (ROOT / "package-lock.json").exists():
+    fail("Node package manifests must not remain in the native-only repository")
+
 manifest_path = ROOT / "app/src/main/AndroidManifest.xml"
 manifest = ET.parse(manifest_path).getroot()
 application = manifest.find("application")
