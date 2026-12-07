@@ -1,4 +1,4 @@
-package com.pixel.callreminderprototype.features.reminders.data
+package com.pixel.callreminderprototype.features.reminders.data.mapper
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem

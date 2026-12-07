@@ -1,10 +1,10 @@
-package com.pixel.callreminderprototype.features.reminders.data
+package com.pixel.callreminderprototype.features.reminders.data.mapper
 
 import com.pixel.callreminderprototype.features.reminders.domain.model.ReminderItem
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Single JSON contract for reminder records shared by persistence and the legacy bridge. */
+/** Maps reminder records between the domain model and their durable JSON representation. */
 internal object ReminderJsonCodec {
     fun decodeArray(raw: String): List<ReminderItem> = try {
         decodeArrayStrict(raw)
@@ -13,7 +13,7 @@ internal object ReminderJsonCodec {
         emptyList()
     }
 
-    /** Strict variant for bridge calls, where malformed input must return an error. */
+    /** Strict variant for callers that need malformed JSON to be surfaced as an error. */
     fun decodeArrayStrict(raw: String): List<ReminderItem> {
         val array = JSONArray(raw)
         return buildList {
