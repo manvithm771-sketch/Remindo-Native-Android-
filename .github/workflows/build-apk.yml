@@ -39,6 +39,10 @@ on:
       - "scripts/**"
       - "docs/**"
 
+concurrency:
+  group: remindo-native-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
