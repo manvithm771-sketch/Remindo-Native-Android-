@@ -33,9 +33,6 @@ sealed class RemindoDestination(
         // Resolve singleton destinations on access rather than eagerly while the
         // companion object is initializing. This avoids exposing partially
         // initialized nested data-object references to the route registry.
-        val bottomBar: List<RemindoDestination>
-            get() = listOf(Home, Reminders, Todo, Automation, Weather, Profile)
-
         val all: List<RemindoDestination>
             get() = listOf(
                 Home, Reminders, ReminderDetail, ReminderEditor, ReminderCalendar,
