@@ -3,7 +3,6 @@ package com.pixel.callreminderprototype
 import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import com.pixel.callreminderprototype.features.automation.domain.AutomationSpeechMessageFactory
 import com.pixel.callreminderprototype.features.automation.data.AutomationStore
-import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
 import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
 import android.content.BroadcastReceiver
@@ -65,19 +64,19 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
                 "hydration" -> "Water"
                 else -> item.title.trim().ifBlank { "Reminder" }
             }
-            val extras = ReminderCallContract.createExtras(
-                title = item.title,
-                callerName = callerName,
-                speechLanguage = "en",
-                spokenMessage = spoken
-            )
             ReminderNotification.show(
                 context,
                 item.title,
                 spoken,
                 "automation:${item.id}"
             )
-            check(ReminderTelecomGateway.requestIncomingCall(context, extras)) {
+            check(ReminderTelecomGateway.requestIncomingCall(
+                context = context,
+                title = item.title,
+                callerName = callerName,
+                speechLanguage = "en",
+                spokenMessage = spoken
+            )) {
                 "Android Telecom did not accept the automation call request"
             }
             Log.i(TAG, "Daily reminder call requested: ${item.title}")
