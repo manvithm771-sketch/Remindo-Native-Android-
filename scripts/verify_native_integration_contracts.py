@@ -1,86 +1,105 @@
 #!/usr/bin/env python3
-"""Static integration-contract checks for the reversible hybrid Remindo build.
-
-These checks verify source-level contracts only. They do not claim device-level
-feature, alarm, Telecom, speech, data-migration, or rollback acceptance.
-"""
+"""Static contracts for the Kotlin/Compose-only Remindo Android application."""
 from pathlib import Path
-import re
 import sys
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "app/src/main/java/com/pixel/callreminderprototype"
-BRIDGE = JAVA / "RemindoJavascriptBridge.kt"
-
-EXPECTED_BRIDGE_METHODS = {
-    "requestCityLocation", "setStatusBarBackground", "getRequiredPermissionStatus",
-    "requestNotificationPermission", "requestPhoneStatePermission",
-    "openExactAlarmPermissionSettings", "openCallingAccountSetup", "getInstallIdentity",
-    "getReminders", "replaceReminders", "getTodos", "replaceTodos",
-    "getAutomations", "replaceAutomations", "getWeatherSettings", "saveWeatherSettings",
-    "isCallingAccountEnabled", "speakText", "stopSpeech", "requestIncomingCall",
-    "testWeatherCall", "getUserAccount", "saveUserAccount",
-}
+EXPECTED_LAUNCHER = ".platform.host.NativeComposeHostActivity"
+ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 REQUIRED_FILES = [
-    "MainActivity.kt", "ReminderConnectionService.kt", "ReminderAlarmReceiver.kt",
-    "AutomationAlarmReceiver.kt", "WeatherAlarmReceiver.kt",
+    "ReminderConnectionService.kt",
+    "ReminderAlarmReceiver.kt",
+    "AutomationAlarmReceiver.kt",
+    "WeatherAlarmReceiver.kt",
     "platform/host/NativeComposeHostActivity.kt",
     "platform/lifecycle/RemindoHostLifecycle.kt",
     "platform/telecom/ReminderCallContract.kt",
-    "platform/tts/ReminderSpeechController.kt",
+    "platform/telecom/ReminderTelecomGateway.kt",
+    "platform/tts/NativeSpeechCoordinator.kt",
     "features/reminders/data/ReminderStore.kt",
     "features/automation/data/AutomationStore.kt",
     "features/todo/data/TodoStore.kt",
     "features/weather/data/WeatherSettingsStore.kt",
+    "core/navigation/RemindoNavHost.kt",
+    "core/navigation/RemindoAppShell.kt",
+]
+
+FORBIDDEN_FILES = [
+    "MainActivity.kt",
+    "RemindoJavascriptBridge.kt",
+    "platform/webview/RemindoWebViewFactory.kt",
+    "platform/tts/WebSpeechCoordinator.kt",
+    "platform/permission/PermissionCoordinator.kt",
 ]
 
 def fail(message: str) -> None:
-    print(f"INTEGRATION CONTRACT CHECK FAILED: {message}", file=sys.stderr)
+    print(f"NATIVE APP CONTRACT CHECK FAILED: {message}", file=sys.stderr)
     raise SystemExit(1)
 
-if not BRIDGE.is_file():
-    fail(f"JavaScript bridge source missing: {BRIDGE.relative_to(ROOT)}")
+missing = [path for path in REQUIRED_FILES if not (JAVA / path).is_file()]
+if missing:
+    fail(f"required Kotlin application owners are missing: {missing}")
 
-source = BRIDGE.read_text(encoding="utf-8")
-found = set(re.findall(
-    r"@JavascriptInterface\s+fun\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(",
-    source,
-))
-if found != EXPECTED_BRIDGE_METHODS:
-    missing = sorted(EXPECTED_BRIDGE_METHODS - found)
-    unexpected = sorted(found - EXPECTED_BRIDGE_METHODS)
-    fail(f"bridge API drift; missing={missing}, unexpected={unexpected}")
-if len(found) != 23:
-    fail(f"expected 23 bridge methods, found {len(found)}")
+remaining = [path for path in FORBIDDEN_FILES if (JAVA / path).exists()]
+if remaining:
+    fail(f"legacy WebView/bridge implementation remains: {remaining}")
 
-missing_files = [str(path) for path in REQUIRED_FILES if not (JAVA / path).is_file()]
-if missing_files:
-    fail(f"required host/platform/feature owners missing: {missing_files}")
+manifest_path = ROOT / "app/src/main/AndroidManifest.xml"
+manifest = ET.parse(manifest_path).getroot()
+application = manifest.find("application")
+if application is None:
+    fail("main manifest has no application element")
 
-manifest = (ROOT / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
-if 'android:name=".MainActivity"' not in manifest:
-    fail("legacy MainActivity declaration missing; keep it available only during bridge retirement")
-if 'android:name=".platform.host.NativeComposeHostActivity"' not in manifest:
-    fail("NativeComposeHostActivity declaration missing from main manifest")
-if 'android:name=".platform.host.NativeComposeHostActivity"' not in manifest or "android.intent.action.MAIN" not in manifest or "android.intent.category.LAUNCHER" not in manifest:
-    fail("native Compose host must own the production launcher intent filter")
-main_activity = re.search(r'<activity\b[^>]*android:name=".MainActivity"[^>]*(?:/>|>.*?</activity>)', manifest, re.S)
-if main_activity and "android.intent.category.LAUNCHER" in main_activity.group(0):
-    fail("legacy MainActivity must not remain a launcher")
+launchers = []
+for activity in application.findall("activity"):
+    name = activity.attrib.get(ANDROID + "name")
+    exported = activity.attrib.get(ANDROID + "exported")
+    has_main = any(
+        "android.intent.action.MAIN" in {
+            node.attrib.get(ANDROID + "name") for node in intent.findall("action")
+        }
+        and "android.intent.category.LAUNCHER" in {
+            node.attrib.get(ANDROID + "name") for node in intent.findall("category")
+        }
+        for intent in activity.findall("intent-filter")
+    )
+    if has_main:
+        launchers.append((name, exported))
+
+if launchers != [(EXPECTED_LAUNCHER, "true")]:
+    fail(f"expected only exported native Compose launcher, found {launchers!r}")
+
+if any(activity.attrib.get(ANDROID + "name") == ".MainActivity"
+       for activity in application.findall("activity")):
+    fail("legacy MainActivity must not remain in the application manifest")
+
+services = {
+    node.attrib.get(ANDROID + "name") for node in application.findall("service")
+}
+if ".ReminderConnectionService" not in services:
+    fail("Telecom connection service declaration missing")
+
+receivers = {
+    node.attrib.get(ANDROID + "name") for node in application.findall("receiver")
+}
+for receiver in (".ReminderAlarmReceiver", ".AutomationAlarmReceiver", ".WeatherAlarmReceiver"):
+    if receiver not in receivers:
+        fail(f"required alarm receiver missing: {receiver}")
+
 notification = (JAVA / "ReminderNotification.kt").read_text(encoding="utf-8")
 if "NativeComposeHostActivity::class.java" not in notification:
-    fail("reminder notification must open the native Compose host")
-if 'android:name=".ReminderConnectionService"' not in manifest:
-    fail("Telecom connection service declaration missing")
-for receiver in ("ReminderAlarmReceiver", "AutomationAlarmReceiver", "WeatherAlarmReceiver"):
-    if f'android:name=".{receiver}"' not in manifest:
-        fail(f"required receiver missing from main manifest: {receiver}")
+    fail("reminder notifications must open the native Compose host")
 
-print("Integration source contracts verified.")
-print(f"JavaScript bridge: all {len(found)} expected methods present; no unexpected methods.")
-print(f"Required native host/platform/feature owner files: {len(REQUIRED_FILES)} present.")
-print("Native Compose owns the production launcher; legacy bridge remains isolated and non-launching.")
-print("Reminder notifications route to the native Compose host.")
-print("Telecom service and all three alarm receivers remain registered.")
-print("Scope: static source verification only; physical-device acceptance remains separate.")
+gradle = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+for forbidden in ("androidx.webkit", "copyReactWebApp", "dist/"):
+    if forbidden in gradle:
+        fail(f"legacy web runtime/build dependency remains in app Gradle file: {forbidden}")
+
+print("Native application source contracts verified.")
+print("Production launcher: NativeComposeHostActivity only.")
+print("Required Kotlin feature, persistence, alarm, Telecom and speech owners are present.")
+print("Legacy WebView host and JavaScript bridge source files are absent.")
+print("Reminder notifications and all alarm receivers target the native application.")
