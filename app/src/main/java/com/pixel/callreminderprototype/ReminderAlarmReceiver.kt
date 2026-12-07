@@ -3,13 +3,11 @@ package com.pixel.callreminderprototype
 import com.pixel.callreminderprototype.features.reminders.data.ReminderStore
 import com.pixel.callreminderprototype.platform.tts.ReminderTtsPreloader
 import com.pixel.callreminderprototype.platform.telecom.ReminderCallContract
+import com.pixel.callreminderprototype.platform.telecom.ReminderTelecomGateway
 
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.telecom.PhoneAccountHandle
-import android.telecom.TelecomManager
 import android.util.Log
 
 class ReminderAlarmReceiver : BroadcastReceiver() {
@@ -32,10 +30,6 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         val reminderText = description.ifBlank { title }
         val spokenMessage = "$reminderText. Don't push it to tomorrow; you can do it today."
         try {
-            val handle = PhoneAccountHandle(
-                ComponentName(context, ReminderConnectionService::class.java),
-                "call_reminder_managed_account"
-            )
             val extras = ReminderCallContract.createExtras(
                 title = title,
                 speechLanguage = language,
@@ -61,8 +55,9 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                         reminderText,
                         "reminder:$id"
                     )
-                    context.getSystemService(TelecomManager::class.java)
-                        .addNewIncomingCall(handle, extras)
+                    check(ReminderTelecomGateway.requestIncomingCall(context, extras)) {
+                        "Android Telecom did not accept the reminder call request"
+                    }
 
                     // Hide a one-time reminder from the Normal Reminder page as soon
                     // as Android accepts the incoming call. Keep its stored record
