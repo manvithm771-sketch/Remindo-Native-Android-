@@ -15,10 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,8 +39,8 @@ import com.pixel.callreminderprototype.core.designsystem.theme.RemindoTheme
 import com.pixel.callreminderprototype.platform.host.ApplyNativeSystemBarStyle
 import com.pixel.callreminderprototype.core.presentation.events.NativeUiEventBus
 
-private val TodoNavBrown = Color(0xFF32190F)
-private val TodoNavTan = Color(0xFFFADFB6)
+private val TodoNavBrown = Color(0xFF362013)
+private val TodoNavTan = Color(0xFFE3CEAE)
 
 @Composable
 fun RemindoAppShell(
@@ -69,10 +66,10 @@ fun RemindoAppShell(
         val isReminderCalendar = route == RemindoDestination.ReminderCalendar.route
         val isOnboardingRoute = route?.startsWith("onboarding") == true
         val isAutomationRoute = route?.startsWith("automation") == true ||
+            route == RemindoDestination.Weather.route ||
             route == RemindoDestination.Tablets.route ||
             route == RemindoDestination.AutoReminder.route ||
             route == RemindoDestination.Hydration.route
-        val showBottomBar = RemindoDestination.bottomBar.any { it.route == route }
 
         Scaffold(
             modifier = modifier,
@@ -85,30 +82,10 @@ fun RemindoAppShell(
             },
             bottomBar = {
                 if (rootNavigationSelection != null) {
-                    TodoBottomNavigation(
+                    RootBottomNavigation(
                         selected = rootNavigationSelection,
                         onSelect = { destination -> navController.navigateTo(destination) }
                     )
-                } else if (showBottomBar) {
-                    NavigationBar {
-                        RemindoDestination.bottomBar.forEach { destination ->
-                            NavigationBarItem(
-                                selected = currentDestination.route == destination.route,
-                                onClick = {
-                                    val soundKey = when (destination.route) {
-                                        RemindoDestination.Reminders.route -> "reminder"
-                                        RemindoDestination.Automation.route -> "automation"
-                                        RemindoDestination.Todo.route -> "todo"
-                                        else -> null
-                                    }
-                                    soundKey?.let(NavigationTabSoundPlayer::play)
-                                    navController.navigateTo(destination)
-                                },
-                                icon = { Text(destination.navigationMark) },
-                                label = { Text(destination.navigationLabel) }
-                            )
-                        }
-                    }
                 }
             }
         ) { contentPadding ->
@@ -122,7 +99,7 @@ fun RemindoAppShell(
 }
 
 @Composable
-private fun TodoBottomNavigation(
+private fun RootBottomNavigation(
     selected: RemindoDestination,
     onSelect: (RemindoDestination) -> Unit
 ) {
@@ -143,7 +120,7 @@ private fun TodoBottomNavigation(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            TodoNavigationItem(
+            RootNavigationItem(
                 modifier = Modifier.weight(1f),
                 label = "Reminder",
                 destination = RemindoDestination.Reminders,
@@ -173,22 +150,12 @@ private fun TodoBottomNavigation(
             ) {
                 Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(23.dp))
             }
-            TodoNavigationItem(
-                modifier = Modifier.weight(1f),
-                label = "Profile",
-                destination = RemindoDestination.Profile,
-                soundKey = null,
-                selected = false,
-                onSelect = onSelect
-            ) {
-                Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(23.dp))
-            }
         }
     }
 }
 
 @Composable
-private fun TodoNavigationItem(
+private fun RootNavigationItem(
     modifier: Modifier,
     label: String,
     destination: RemindoDestination,
