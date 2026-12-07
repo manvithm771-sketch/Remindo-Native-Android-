@@ -37,17 +37,33 @@ fun NavGraphBuilder.registerAutomationDestinations(
         composable(RemindoDestination.Weather.route) {
             val weatherViewModel: WeatherViewModel = viewModel(factory = appContainer.weatherViewModelFactory)
             val automationViewModel: AutomationViewModel = viewModel(factory = appContainer.automationViewModelFactory)
+            val automationState by automationViewModel.uiState.collectAsStateWithLifecycle()
+            val scheduledWeatherReports = (automationState.automations as? RemindoUiState.Success)
+                ?.data
+                ?.filter { it.type == "WEATHER" }
+                ?.sortedWith(compareBy({ it.hour }, { it.minute }))
+                ?.map { item ->
+                    com.pixel.callreminderprototype.features.weather.presentation.WeatherScheduledReport(
+                        id = item.id,
+                        city = item.city,
+                        hour = item.hour,
+                        minute = item.minute,
+                        days = item.days,
+                        enabled = item.enabled
+                    )
+                }
+                .orEmpty()
             WeatherEventEffect(weatherViewModel)
             AutomationEventEffect(automationViewModel)
             WeatherScreen(
                 viewModel = weatherViewModel,
-                automationViewModel = automationViewModel,
+                scheduledReports = scheduledWeatherReports,
                 onAddWeatherReport = {
                     navController.navigate(RemindoDestination.AutomationEditor.route + "?category=weather&city=" + Uri.encode((weatherViewModel.uiState.value.settings as? RemindoUiState.Success)?.data?.city.orEmpty()))
                 },
-                onEditWeatherReport = { item ->
+                onEditWeatherReport = { reportId ->
                     navController.navigate(
-                        RemindoDestination.AutomationEditor.route + "?category=weather&id=" + Uri.encode(item.id)
+                        RemindoDestination.AutomationEditor.route + "?category=weather&id=" + Uri.encode(reportId)
                     )
                 }
             )

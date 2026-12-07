@@ -36,8 +36,6 @@ import com.pixel.callreminderprototype.core.designsystem.components.RemindoButto
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.weather.domain.model.DetailedWeather
 import com.pixel.callreminderprototype.features.weather.domain.model.WeatherSettings
-import com.pixel.callreminderprototype.features.automation.presentation.AutomationViewModel
-import com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem
 import java.text.DateFormat
 import java.util.Calendar
 
@@ -45,16 +43,11 @@ import java.util.Calendar
 @Composable
 fun WeatherScreen(
     viewModel: WeatherViewModel,
-    automationViewModel: AutomationViewModel,
+    scheduledReports: List<WeatherScheduledReport>,
     onAddWeatherReport: () -> Unit,
-    onEditWeatherReport: (AutomationItem) -> Unit
+    onEditWeatherReport: (String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val automationState by automationViewModel.uiState.collectAsStateWithLifecycle()
-    val weatherAutomations = (automationState.automations as? RemindoUiState.Success)?.data
-        ?.filter { it.type == "WEATHER" }
-        ?.sortedWith(compareBy<com.pixel.callreminderprototype.features.automation.domain.model.AutomationItem> { it.hour }.thenBy { it.minute })
-        .orEmpty()
     val settings = (state.settings as? RemindoUiState.Success)?.data
     var city by remember(settings) { mutableStateOf(settings?.city.orEmpty()) }
     var language by remember(settings) { mutableStateOf(settings?.language ?: "en") }
@@ -149,10 +142,10 @@ fun WeatherScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        if (weatherAutomations.isNotEmpty()) {
+        if (scheduledReports.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             Text("Scheduled Weather Reports", style = MaterialTheme.typography.titleLarge)
-            weatherAutomations.forEachIndexed { index, item ->
+            scheduledReports.forEachIndexed { index, item ->
                 val time = Calendar.getInstance().apply {
                     set(Calendar.HOUR_OF_DAY, item.hour)
                     set(Calendar.MINUTE, item.minute)
@@ -167,7 +160,7 @@ fun WeatherScreen(
                     subtitle = "$dayLabel\n$timeLabel",
                     showSerialNumber = false,
                     topRightLabel = if (item.enabled) null else "Paused",
-                    onClick = { onEditWeatherReport(item) }
+                    onClick = { onEditWeatherReport(item.id) }
                 )
             }
         }
