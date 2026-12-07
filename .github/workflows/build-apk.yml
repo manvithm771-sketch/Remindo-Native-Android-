@@ -88,6 +88,9 @@ jobs:
       - name: Verify feature dependency boundaries
         run: python3 scripts/verify_feature_boundaries.py
 
+      - name: Verify Kotlin architecture contracts
+        run: python3 scripts/verify_architecture_contracts.py
+
       - name: Run Android debug unit tests
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
