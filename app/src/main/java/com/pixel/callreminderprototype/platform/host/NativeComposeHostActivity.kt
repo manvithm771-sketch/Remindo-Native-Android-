@@ -42,9 +42,10 @@ open class NativeComposeHostActivity :
         NativeOnboardingPermissionController(this)
     }
 
-    private val nativeSpeechCoordinator by lazy {
+    private val nativeSpeechCoordinatorDelegate = lazy {
         NativeSpeechCoordinator(this, ::onNativeSpeechEvent)
     }
+    private val nativeSpeechCoordinator by nativeSpeechCoordinatorDelegate
 
     override fun readPermissionStatus() = onboardingPermissionController.readStatus()
 
@@ -102,7 +103,7 @@ open class NativeComposeHostActivity :
     }
 
     override fun onDestroy() {
-        nativeSpeechCoordinator.release()
+        if (nativeSpeechCoordinatorDelegate.isInitialized()) nativeSpeechCoordinator.release()
         super.onDestroy()
     }
 }
