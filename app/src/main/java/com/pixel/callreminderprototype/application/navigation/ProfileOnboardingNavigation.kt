@@ -1,4 +1,7 @@
-package com.pixel.callreminderprototype.core.navigation
+package com.pixel.callreminderprototype.application.navigation
+
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
+import com.pixel.callreminderprototype.core.navigation.NativeAppEntryPolicy
 
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -15,7 +18,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
-import com.pixel.callreminderprototype.core.di.RemindoAppContainer
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 import com.pixel.callreminderprototype.core.presentation.events.NativeUiEventBus
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.onboarding.presentation.OnboardingFeatureEvent

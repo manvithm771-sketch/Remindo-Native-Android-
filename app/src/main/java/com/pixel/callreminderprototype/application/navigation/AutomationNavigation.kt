@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.core.navigation
+package com.pixel.callreminderprototype.application.navigation
+
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +22,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
-import com.pixel.callreminderprototype.core.di.RemindoAppContainer
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationCategoryScreen
 import com.pixel.callreminderprototype.features.automation.presentation.AutomationEditorScreen

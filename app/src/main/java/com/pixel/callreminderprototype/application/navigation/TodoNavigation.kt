@@ -1,4 +1,6 @@
-package com.pixel.callreminderprototype.core.navigation
+package com.pixel.callreminderprototype.application.navigation
+
+import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -6,7 +8,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
-import com.pixel.callreminderprototype.core.di.RemindoAppContainer
+import com.pixel.callreminderprototype.application.di.RemindoAppContainer
 import com.pixel.callreminderprototype.features.todo.presentation.TodoCalendarScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoEditorScreen
 import com.pixel.callreminderprototype.features.todo.presentation.TodoListScreen
