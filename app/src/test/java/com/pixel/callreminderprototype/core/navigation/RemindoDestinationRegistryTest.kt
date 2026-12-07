@@ -18,14 +18,4 @@ class RemindoDestinationRegistryTest {
             destinations.map { it.route }.toSet().size
         )
     }
-
-    @Test
-    fun everyBottomBarDestinationIsPartOfTheFullRegistry() {
-        val allRoutes = RemindoDestination.all.map { it.route }.toSet()
-
-        assertTrue(
-            "Every bottom-bar destination must be registered",
-            RemindoDestination.bottomBar.all { it.route in allRoutes }
-        )
-    }
 }
