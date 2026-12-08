@@ -96,7 +96,7 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
       - name: Upload Android unit test reports
-        if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-unit-test-reports
@@ -125,7 +125,7 @@ jobs:
           script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
 
       - name: Upload Android instrumentation test reports
-        if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-instrumentation-reports
