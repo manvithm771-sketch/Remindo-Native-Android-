@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.features.profile.presentation
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,9 +41,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
@@ -273,44 +271,40 @@ fun AccountSetupScreen(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            androidx.compose.material3.Surface(
-                onClick = {
-                    keyboardController?.hide()
-                    validationError = validateAccountDraft(
-                        name = state.name,
-                        phone = state.phoneNumber,
-                        email = state.email,
-                        city = state.city
-                    )
-                    if (validationError.isBlank() && !state.isSaving && !isLoading) {
-                        viewModel.updateName(state.name.trim())
-                        viewModel.updatePhoneNumber(state.phoneNumber.trim())
-                        viewModel.updateEmail(state.email.trim().lowercase())
-                        viewModel.updateCity(state.city.trim())
-                        viewModel.saveProfile()
-                    }
-                },
-                enabled = !state.isSaving && !isLoading,
-                color = Color.Transparent,
-                contentColor = AccountWhite,
-                shape = RoundedCornerShape(40.dp),
-                modifier = Modifier.fillMaxSize()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(enabled = !state.isSaving && !isLoading) {
+                        keyboardController?.hide()
+                        validationError = validateAccountDraft(
+                            name = state.name,
+                            phone = state.phoneNumber,
+                            email = state.email,
+                            city = state.city
+                        )
+                        if (validationError.isBlank() && !state.isSaving && !isLoading) {
+                            viewModel.updateName(state.name.trim())
+                            viewModel.updatePhoneNumber(state.phoneNumber.trim())
+                            viewModel.updateEmail(state.email.trim().lowercase())
+                            viewModel.updateCity(state.city.trim())
+                            viewModel.saveProfile()
+                        }
+                    },
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    if (state.isSaving) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(23.dp),
-                            color = AccountWhite,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(
-                            text = if (isEditing) "Save" else "Create",
-                            color = AccountWhite,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                if (state.isSaving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(23.dp),
+                        color = AccountWhite,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = if (isEditing) "Save" else "Create",
+                        color = AccountWhite,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
         }
@@ -348,8 +342,8 @@ fun AccountSetupScreen(
                 text = "Cancel",
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = pageHeight * 0.105f)
-                    .then(Modifier),
+                    .clickable(onClick = onBack)
+                    .padding(bottom = pageHeight * 0.105f),
                 color = AccountNavy,
                 fontSize = 13.sp
             )
