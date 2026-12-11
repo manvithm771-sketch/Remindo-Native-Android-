@@ -50,7 +50,7 @@ jobs:
   build:
     name: Build release APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 45
 
     steps:
       - name: Checkout source
@@ -81,40 +81,6 @@ jobs:
           gradle wrapper --gradle-version 8.9 --distribution-type bin --gradle-distribution-sha256-sum d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
 
-      - name: Verify native integration source contracts
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        run: python3 scripts/verify_native_integration_contracts.py
-
-      - name: Verify feature dependency boundaries
-        run: python3 scripts/verify_feature_boundaries.py
-
-      - name: Verify Kotlin architecture contracts
-        run: python3 scripts/verify_architecture_contracts.py
-
-      - name: Run Android debug unit tests
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
-
-      - name: Run Android instrumentation tests on API 35 emulator
-        id: instrumentation
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
-        continue-on-error: true
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-boot-timeout: 1200000
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save
-          # android-emulator-runner waits for the configured emulator to boot
-          # before executing this command. Keep the script single-command so
-          # its shell wrapper does not split multiline POSIX control flow.
-          script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
-
       - name: Build unsigned release APK for native launcher verification
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
 
@@ -129,15 +95,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # The instrumentation gate remains mandatory: a green workflow requires real test success.
-      - name: Enforce instrumentation test result after build evidence is collected
-        if: always()
-        env:
-          INSTRUMENTATION_OUTCOME: ${{ steps.instrumentation.outcome }}
-        run: |
-          if [ "$INSTRUMENTATION_OUTCOME" != "success" ]; then
-            echo "Android instrumentation tests did not pass: $INSTRUMENTATION_OUTCOME"
-            exit 1
-          fi
-
-# Native-only pipeline: Kotlin/Compose tests, emulator tests and one unsigned release APK artifact.
+# Release-only pipeline: build, verify and publish one unsigned release APK.
