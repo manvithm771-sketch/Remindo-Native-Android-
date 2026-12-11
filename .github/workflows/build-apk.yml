@@ -95,15 +95,6 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
-      - name: Upload Android unit test reports
-        if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
-        uses: actions/upload-artifact@v4
-        with:
-          name: Remindo-android-unit-test-reports
-          path: app/build/test-results/testDebugUnitTest/**
-          if-no-files-found: warn
-          retention-days: 14
-
       - name: Run Android instrumentation tests on API 35 emulator
         id: instrumentation
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
@@ -124,17 +115,6 @@ jobs:
           # its shell wrapper does not split multiline POSIX control flow.
           script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
 
-      - name: Upload Android instrumentation test reports
-        if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
-        uses: actions/upload-artifact@v4
-        with:
-          name: Remindo-android-instrumentation-reports
-          path: |
-            app/build/reports/androidTests/connected/**
-            app/build/outputs/androidTest-results/connected/**
-          if-no-files-found: warn
-          retention-days: 14
-
       - name: Build debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
@@ -144,29 +124,10 @@ jobs:
       - name: Verify merged release manifest and native-only runtime
         run: python3 scripts/verify_release_host_manifest.py
 
-      - name: Upload APK to GitHub Actions Artifacts
+      - name: Upload release APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Remindo-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      # The release variant is built on the 3.9.6, 3.9.8 and final 3.9.10 validation branches.
-      # This is an unsigned verification build, not a Play Store release.
-      - name: Build unsigned release variant for readiness verification
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
-
-      - name: Verify merged release manifest and rollback boundary
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        run: python3 scripts/verify_release_host_manifest.py
-
-      - name: Upload unsigned release verification APK
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        uses: actions/upload-artifact@v4
-        with:
-          name: Remindo-release-unsigned-verification
+          name: Remindo-release-apk
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
@@ -182,4 +143,4 @@ jobs:
             exit 1
           fi
 
-# Native-only pipeline: Kotlin/Compose tests, emulator tests, debug APK and unsigned release-manifest verification.
+# Native-only pipeline: Kotlin/Compose tests, emulator tests and one unsigned release APK artifact.
