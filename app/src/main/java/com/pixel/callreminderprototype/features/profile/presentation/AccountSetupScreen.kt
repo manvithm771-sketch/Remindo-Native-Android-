@@ -242,10 +242,11 @@ fun AccountSetupScreen(
             onFocused = {
                 if (state.city.isBlank()) {
                     onRequestCityLocation?.invoke(
-                        viewModel::updateCity,
-                        { message ->
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                        }
+                        { detectedCity ->
+                            viewModel.updateCity(detectedCity)
+                            validationError = ""
+                        },
+                        { message -> validationError = message }
                     )
                 }
             },
