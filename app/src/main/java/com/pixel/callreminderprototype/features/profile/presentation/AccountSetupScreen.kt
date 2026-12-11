@@ -1,33 +1,67 @@
 package com.pixel.callreminderprototype.features.profile.presentation
 
 import android.widget.Toast
-
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pixel.callreminderprototype.core.designsystem.components.RemindoButton
-import com.pixel.callreminderprototype.core.designsystem.components.RemindoTextField
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
+
+private val AccountNavy = Color(0xFF111653)
+private val AccountNavyDeep = Color(0xFF0C1248)
+private val AccountCoral = Color(0xFFF04E5A)
+private val AccountText = Color(0xFF141A5E)
+private val AccountFieldBorder = Color(0xFFD9DAE2)
+private val AccountError = Color(0xFFC62828)
+private val AccountWhite = Color(0xFFFFFFFF)
 
 /** Request contract injected by application navigation; this feature does not depend on Android hosts. */
 typealias CityLocationRequest = (
@@ -35,7 +69,13 @@ typealias CityLocationRequest = (
     onError: (String) -> Unit
 ) -> Unit
 
-/** Native account creation/edit form. Onboarding permissions are deliberately handled in a later phase. */
+/**
+ * Native Compose implementation of the Remindo account-creation page.
+ *
+ * The original React Native page used a flattened artwork image with HTML
+ * inputs positioned over it. This implementation recreates its visual
+ * structure with native Compose shapes, text, icons and editable fields.
+ */
 @Composable
 fun AccountSetupScreen(
     viewModel: ProfileViewModel,
@@ -47,106 +87,380 @@ fun AccountSetupScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var validationError by remember { mutableStateOf("") }
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
                 is ProfileFeatureEvent.ProfileSaved -> onSaved()
-                is ProfileFeatureEvent.ShowMessage -> Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                is ProfileFeatureEvent.ShowMessage ->
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     val isLoading = state.profile is RemindoUiState.Loading
-    Column(
+    val nameLetterCount = state.name.count(Char::isLetter)
+    val liveNameHint = when {
+        state.name.isBlank() -> ""
+        nameLetterCount < 4 -> "Minimum 4 letters in name"
+        nameLetterCount > 10 -> "Maximum 10 letters in name"
+        else -> ""
+    }
+    val visibleError = validationError.ifBlank { liveNameHint }
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .background(Color(0xFFF8F9FB))
     ) {
-        Text(
-            text = if (isEditing) "Edit account" else "Create your account",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            "Enter your details. Your profile is saved locally on this device.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        val pageHeight = maxHeight
+        val fieldHeight = pageHeight * 0.0585f
+        val fieldShape = RoundedCornerShape(26.dp)
 
-        if (isLoading) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+        // Deep navy header with subtle diagonal tonal bands, recreated in code.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(pageHeight * 0.245f)
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color(0xFF10164F), Color(0xFF1B246E), Color(0xFF10164F))
+                    ),
+                    shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
+                )
+        ) {
+            AccountHeaderBands(Modifier.fillMaxSize())
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = pageHeight * 0.034f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "REMIND",
+                    color = Color(0xFF050719),
+                    fontSize = 51.sp,
+                    lineHeight = 56.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-2.5).sp
+                )
+                Text(
+                    text = "O",
+                    color = AccountCoral,
+                    fontSize = 51.sp,
+                    lineHeight = 56.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-2.5).sp
+                )
+            }
         }
 
-        RemindoTextField(
-            value = state.name,
-            onValueChange = viewModel::updateName,
-            label = "Name",
-            placeholder = "Enter your name",
-            enabled = !state.isSaving && !isLoading,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+        Text(
+            text = if (isEditing) "Edit Your Account" else "Create An Account",
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = pageHeight * 0.269f),
+            color = AccountNavy,
+            fontSize = 23.sp,
+            lineHeight = 29.sp,
+            fontWeight = FontWeight.Normal
         )
-        RemindoTextField(
+
+        AccountInputField(
+            value = state.name,
+            onValueChange = {
+                validationError = ""
+                viewModel.updateName(it.filter { char -> char.isLetter() || char.isWhitespace() })
+            },
+            label = "First Name",
+            icon = Icons.Filled.Person,
+            keyboardType = KeyboardType.Text,
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = ImeAction.Next,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = maxWidth * 0.033f)
+                .offset(y = pageHeight * 0.337f)
+                .fillMaxWidth()
+                .height(fieldHeight),
+            shape = fieldShape
+        )
+
+        AccountInputField(
             value = state.phoneNumber,
-            onValueChange = { value ->
-                if (value.length <= 10 && value.all(Char::isDigit)) {
-                    viewModel.updatePhoneNumber(value)
+            onValueChange = {
+                validationError = ""
+                if (it.length <= 10 && it.all(Char::isDigit)) viewModel.updatePhoneNumber(it)
+            },
+            label = "Phone Number",
+            icon = Icons.Filled.Phone,
+            keyboardType = KeyboardType.Phone,
+            imeAction = ImeAction.Next,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = maxWidth * 0.033f)
+                .offset(y = pageHeight * 0.422f)
+                .fillMaxWidth()
+                .height(fieldHeight),
+            shape = fieldShape
+        )
+
+        AccountInputField(
+            value = state.email,
+            onValueChange = {
+                validationError = ""
+                viewModel.updateEmail(it)
+            },
+            label = "Email",
+            icon = Icons.Filled.Email,
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Next,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = maxWidth * 0.033f)
+                .offset(y = pageHeight * 0.507f)
+                .fillMaxWidth()
+                .height(fieldHeight),
+            shape = fieldShape
+        )
+
+        AccountInputField(
+            value = state.city,
+            onValueChange = {
+                validationError = ""
+                viewModel.updateCity(it)
+            },
+            label = "Your City",
+            icon = Icons.Filled.LocationOn,
+            keyboardType = KeyboardType.Text,
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = ImeAction.Done,
+            onFocused = {
+                if (state.city.isBlank()) {
+                    onRequestCityLocation?.invoke(
+                        viewModel::updateCity,
+                        { message ->
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        }
+                    )
                 }
             },
-            label = "Phone number",
-            placeholder = "10-digit mobile number",
-            supportingText = "Enter exactly 10 digits.",
-            enabled = !state.isSaving && !isLoading,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = maxWidth * 0.033f)
+                .offset(y = pageHeight * 0.592f)
+                .fillMaxWidth()
+                .height(fieldHeight),
+            shape = fieldShape
         )
-        RemindoTextField(
-            value = state.email,
-            onValueChange = viewModel::updateEmail,
-            label = "Email",
-            placeholder = "name@example.com",
-            enabled = !state.isSaving && !isLoading,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-        )
-        if (onRequestCityLocation != null) {
-            RemindoButton(
-                label = "Use current location",
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = maxWidth * 0.085f)
+                .offset(y = pageHeight * 0.680f)
+                .fillMaxWidth()
+                .height(pageHeight * 0.061f)
+                .shadow(9.dp, RoundedCornerShape(40.dp))
+                .background(
+                    brush = Brush.horizontalGradient(
+                        listOf(Color(0xFF11164F), Color(0xFF171E65), Color(0xFF11164F))
+                    ),
+                    shape = RoundedCornerShape(40.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.compose.material3.Surface(
                 onClick = {
-                    onRequestCityLocation.invoke(
-                        viewModel::updateCity,
-                        { message -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+                    keyboardController?.hide()
+                    validationError = validateAccountDraft(
+                        name = state.name,
+                        phone = state.phoneNumber,
+                        email = state.email,
+                        city = state.city
                     )
+                    if (validationError.isBlank() && !state.isSaving && !isLoading) {
+                        viewModel.updateName(state.name.trim())
+                        viewModel.updatePhoneNumber(state.phoneNumber.trim())
+                        viewModel.updateEmail(state.email.trim().lowercase())
+                        viewModel.updateCity(state.city.trim())
+                        viewModel.saveProfile()
+                    }
                 },
-                modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isSaving && !isLoading,
-                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Secondary
+                color = Color.Transparent,
+                contentColor = AccountWhite,
+                shape = RoundedCornerShape(40.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (state.isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(23.dp),
+                            color = AccountWhite,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = if (isEditing) "Save" else "Create",
+                            color = AccountWhite,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+        }
+
+        if (visibleError.isNotBlank()) {
+            Text(
+                text = visibleError,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 20.dp)
+                    .offset(y = pageHeight * 0.817f),
+                color = AccountError,
+                fontSize = 12.sp,
+                lineHeight = 15.sp,
+                fontWeight = FontWeight.SemiBold
             )
         }
 
-        RemindoTextField(
-            value = state.city,
-            onValueChange = viewModel::updateCity,
-            label = "City",
-            placeholder = "Enter your city",
-            enabled = !state.isSaving && !isLoading,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+        // The artwork's lower navy sweep is drawn as a native rounded surface.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(pageHeight * 0.095f)
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color(0xFF10164F), Color(0xFF1A2167), Color(0xFF10164F))
+                    ),
+                    shape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp)
+                )
         )
 
-        Spacer(Modifier.height(2.dp))
-        RemindoButton(
-            label = if (state.isSaving) "Saving…" else if (isEditing) "Save changes" else "Create account",
-            onClick = viewModel::saveProfile,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !state.isSaving && !isLoading
-        )
         if (showCancel) {
-            RemindoButton(
-                label = "Cancel",
-                onClick = onBack,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSaving,
-                style = com.pixel.callreminderprototype.core.designsystem.components.RemindoButtonStyle.Text
+            Text(
+                text = "Cancel",
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = pageHeight * 0.105f)
+                    .then(Modifier),
+                color = AccountNavy,
+                fontSize = 13.sp
             )
         }
+    }
+}
+
+@Composable
+private fun AccountInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    keyboardType: KeyboardType,
+    modifier: Modifier,
+    shape: RoundedCornerShape,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    imeAction: ImeAction = ImeAction.Next,
+    onFocused: (() -> Unit)? = null
+) {
+    Row(
+        modifier = modifier
+            .shadow(7.dp, shape)
+            .background(AccountWhite, shape)
+            .border(1.dp, AccountFieldBorder, shape)
+            .padding(horizontal = 15.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AccountNavy,
+            modifier = Modifier.size(23.dp)
+        )
+        Spacer(Modifier.size(14.dp))
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .onFocusChanged { focusState ->
+                    if (focusState.isFocused && value.isBlank()) onFocused?.invoke()
+                },
+            singleLine = true,
+            textStyle = TextStyle(
+                color = AccountText,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = keyboardType,
+                capitalization = capitalization,
+                imeAction = imeAction
+            ),
+            decorationBox = { innerTextField ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = label,
+                            color = AccountText,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    innerTextField()
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun AccountHeaderBands(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val bandColor = Color.White.copy(alpha = 0.025f)
+        val step = size.width * 0.42f
+        var x = -size.height
+        while (x < size.width + size.height) {
+            drawLine(
+                color = bandColor,
+                start = Offset(x, size.height),
+                end = Offset(x + size.height * 0.65f, 0f),
+                strokeWidth = size.width * 0.16f
+            )
+            x += step
+        }
+    }
+}
+
+private fun validateAccountDraft(
+    name: String,
+    phone: String,
+    email: String,
+    city: String
+): String {
+    val cleanName = name.trim()
+    val letterCount = cleanName.count(Char::isLetter)
+    val cleanPhone = phone.trim()
+    val cleanEmail = email.trim().lowercase()
+    val cleanCity = city.trim()
+
+    return when {
+        cleanName.isBlank() -> "Please enter your first name."
+        letterCount < 4 -> "Minimum 4 letters in name."
+        letterCount > 10 -> "Maximum 10 letters in name."
+        !cleanPhone.matches(Regex("^[0-9]{10}$")) ->
+            "Wrong phone number. Please enter exactly 10 digits."
+        !cleanEmail.matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")) ->
+            "Please enter a valid Gmail or email.com address."
+        cleanCity.isBlank() -> "Please enter your city."
+        else -> ""
     }
 }
