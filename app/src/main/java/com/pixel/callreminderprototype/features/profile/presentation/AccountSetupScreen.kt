@@ -38,6 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -274,7 +277,10 @@ fun AccountSetupScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clickable(enabled = !state.isSaving && !isLoading) {
+                    .clickable(
+                        enabled = !state.isSaving && !isLoading,
+                        role = Role.Button
+                    ) {
                         keyboardController?.hide()
                         validationError = validateAccountDraft(
                             name = state.name,
@@ -342,7 +348,7 @@ fun AccountSetupScreen(
                 text = "Cancel",
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .clickable(onClick = onBack)
+                    .clickable(role = Role.Button, onClick = onBack)
                     .padding(bottom = pageHeight * 0.105f),
                 color = AccountNavy,
                 fontSize = 13.sp
@@ -385,6 +391,7 @@ private fun AccountInputField(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                .semantics { contentDescription = label }
                 .onFocusChanged { focusState ->
                     if (focusState.isFocused && value.isBlank()) onFocused?.invoke()
                 },
@@ -400,7 +407,10 @@ private fun AccountInputField(
                 imeAction = imeAction
             ),
             decorationBox = { innerTextField ->
-                Box(contentAlignment = Alignment.CenterStart) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.CenterStart
+                ) {
                     if (value.isEmpty()) {
                         Text(
                             text = label,
