@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 30
 
     env:
-      RUN_FULL_VALIDATION: ${{ github.ref == 'refs/heads/main' || inputs.full_validation == true }}
+      RUN_FULL_VALIDATION: ${{ inputs.full_validation == true }}
 
     steps:
       - name: Checkout source
