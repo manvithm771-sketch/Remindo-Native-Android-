@@ -1,4 +1,4 @@
-name: Build Remindo Debug APK
+name: Build Remindo Release APK
 
 on:
   workflow_dispatch:
@@ -48,7 +48,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build release APK
     runs-on: ubuntu-24.04
     timeout-minutes: 75
 
@@ -114,9 +114,6 @@ jobs:
           # before executing this command. Keep the script single-command so
           # its shell wrapper does not split multiline POSIX control flow.
           script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
-
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Build unsigned release APK for native launcher verification
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
