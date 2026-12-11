@@ -14,6 +14,14 @@ class NativeNavigationBarPolicyTest {
     }
 
     @Test
+    fun accountCreationUsesNavyNavigationBarWithLightIcons() {
+        assertEquals(
+            NativeNavigationBarPolicy.Style(0xFF10164F.toInt(), useDarkIcons = false),
+            NativeNavigationBarPolicy.forDestination(RemindoDestination.OnboardingAccountSetup.route)
+        )
+    }
+
+    @Test
     fun otherRoutesUseTanNavigationBarWithDarkIcons() {
         val expected = NativeNavigationBarPolicy.Style(0xFFFADFB6.toInt(), useDarkIcons = true)
 
