@@ -51,6 +51,9 @@ open class NativeComposeHostActivity :
 
     override fun requestNotifications() = onboardingPermissionController.requestNotifications()
 
+    override fun requestNotificationsThen(onResult: () -> Unit) =
+        onboardingPermissionController.requestNotificationsThen(onResult)
+
     override fun requestPhoneState() = onboardingPermissionController.requestPhoneState()
 
     override fun openExactAlarmSettings() = onboardingPermissionController.openExactAlarmSettings()
@@ -98,6 +101,7 @@ open class NativeComposeHostActivity :
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         cityLocationPermissionController.onRequestPermissionsResult(requestCode, grantResults)
+        onboardingPermissionController.onRequestPermissionsResult(requestCode)
     }
 
     override fun onResume() {
