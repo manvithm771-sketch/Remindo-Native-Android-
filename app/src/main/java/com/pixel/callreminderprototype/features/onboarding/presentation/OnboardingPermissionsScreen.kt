@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +26,17 @@ fun OnboardingPermissionsScreen(
     viewModel: OnboardingViewModel,
     onBack: () -> Unit,
     onContinue: () -> Unit,
-    showBack: Boolean = true
+    showBack: Boolean = true,
+    autoContinueWhenComplete: Boolean = false
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val status = state.permissionStatus
+
+    // Match the React Native onboarding gate: once the final required permission
+    // is enabled, continue automatically instead of requiring a second tap.
+    LaunchedEffect(status?.isComplete, autoContinueWhenComplete) {
+        if (autoContinueWhenComplete && status?.isComplete == true) onContinue()
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -92,12 +100,14 @@ fun OnboardingPermissionsScreen(
                     )
                 }
             }
-            RemindoButton(
-                label = "Continue",
-                onClick = onContinue,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = status.isComplete
-            )
+            if (!autoContinueWhenComplete) {
+                RemindoButton(
+                    label = "Continue",
+                    onClick = onContinue,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = status.isComplete
+                )
+            }
         }
         if (showBack) {
             RemindoButton(
