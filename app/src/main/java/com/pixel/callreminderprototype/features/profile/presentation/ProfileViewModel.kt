@@ -69,6 +69,8 @@ class ProfileViewModel(
 
         when {
             name.isBlank() -> emitMessage("Enter your name.")
+            name.count(Char::isLetter) < 4 -> emitMessage("Minimum 4 letters in name.")
+            name.count(Char::isLetter) > 10 -> emitMessage("Maximum 10 letters in name.")
             !phoneNumber.matches(Regex("^[0-9]{10}$")) ->
                 emitMessage("Enter a valid 10-digit phone number.")
             !EMAIL_PATTERN.matches(email) ->
@@ -78,7 +80,7 @@ class ProfileViewModel(
                 UserProfile(
                     name = name,
                     phoneNumber = phoneNumber,
-                    email = email,
+                    email = email.lowercase(),
                     city = city,
                     createdAt = (current.profile as? RemindoUiState.Success)
                         ?.data
