@@ -85,12 +85,9 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                     }
                     NativeAppEntryPolicy.Decision.PERMISSIONS,
                     NativeAppEntryPolicy.Decision.HOME -> {
-                        val destination = if (permissionStatus?.isComplete == true) {
-                            RemindoDestination.Reminders
-                        } else {
-                            RemindoDestination.OnboardingPermissions
-                        }
-                        navController.navigate(destination.route) {
+                        // Once an account exists, app startup always enters Home.
+                        // Additional capabilities remain available from Settings.
+                        navController.navigate(RemindoDestination.Reminders.route) {
                             popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
                             launchSingleTop = true
                         }
@@ -130,19 +127,23 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                         } catch (_: Exception) {
                             NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
                         }
-                        // React Native sends a newly created account straight to
-                        // permissions only when at least one required access is missing.
-                        // If Android already has all four, enter Home immediately.
-                        val permissionStatus = NativeOnboardingPermissionHost.find(context)
-                            ?.readPermissionStatus()
-                        val nextDestination = if (permissionStatus?.isComplete == true) {
-                            RemindoDestination.Reminders
+                        // First launch asks only for Android notification access.
+                        // Continue to Home after the system prompt is answered,
+                        // regardless of whether the user allows or denies it.
+                        val permissionHost = NativeOnboardingPermissionHost.find(context)
+                        if (permissionHost == null) {
+                            NativeUiEventBus.showMessage("Unable to open notification permission prompt.")
+                            navController.navigate(RemindoDestination.Reminders.route) {
+                                popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
                         } else {
-                            RemindoDestination.OnboardingPermissions
-                        }
-                        navController.navigate(nextDestination.route) {
-                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
-                            launchSingleTop = true
+                            permissionHost.requestNotificationsThen {
+                                navController.navigate(RemindoDestination.Reminders.route) {
+                                    popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            }
                         }
                     }
                 },
