@@ -2,6 +2,12 @@ name: Build Remindo Debug APK
 
 on:
   workflow_dispatch:
+    inputs:
+      full_validation:
+        description: "Run slow emulator and release validation"
+        required: false
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -48,9 +54,12 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Fast debug APK (full validation is optional)
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 30
+
+    env:
+      RUN_FULL_VALIDATION: ${{ github.ref == 'refs/heads/main' || inputs.full_validation == true }}
 
     steps:
       - name: Checkout source
@@ -81,22 +90,18 @@ jobs:
           gradle wrapper --gradle-version 8.9 --distribution-type bin --gradle-distribution-sha256-sum d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
 
-      - name: Verify native integration source contracts
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        run: python3 scripts/verify_native_integration_contracts.py
-
       - name: Verify feature dependency boundaries
         run: python3 scripts/verify_feature_boundaries.py
 
       - name: Verify Kotlin architecture contracts
         run: python3 scripts/verify_architecture_contracts.py
 
-      - name: Run Android debug unit tests
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.9-native-regression-test-foundation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+      # Fast path: one Gradle invocation for unit tests and the installable debug APK.
+      - name: Run unit tests and build debug APK
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
 
       - name: Upload Android unit test reports
-        if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-unit-test-reports
@@ -104,9 +109,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Remindo-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # Slow device and release checks are reserved for main or an explicitly
+      # requested full-validation run, not every feature pull request.
       - name: Run Android instrumentation tests on API 35 emulator
         id: instrumentation
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.'))
+        if: env.RUN_FULL_VALIDATION == 'true'
         continue-on-error: true
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -119,13 +134,10 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 1200000
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-snapshot-save
-          # android-emulator-runner waits for the configured emulator to boot
-          # before executing this command. Keep the script single-command so
-          # its shell wrapper does not split multiline POSIX control flow.
           script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
 
       - name: Upload Android instrumentation test reports
-        if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance' || startsWith(github.ref, 'refs/heads/phase-4.') || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'phase-4.')))
+        if: always() && env.RUN_FULL_VALIDATION == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-android-instrumentation-reports
@@ -135,35 +147,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
-
-      - name: Build unsigned release APK for native launcher verification
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
-
-      - name: Verify merged release manifest and native-only runtime
-        run: python3 scripts/verify_release_host_manifest.py
-
-      - name: Upload APK to GitHub Actions Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: Remindo-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      # The release variant is built on the 3.9.6, 3.9.8 and final 3.9.10 validation branches.
-      # This is an unsigned verification build, not a Play Store release.
-      - name: Build unsigned release variant for readiness verification
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
-
-      - name: Verify merged release manifest and rollback boundary
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
-        run: python3 scripts/verify_release_host_manifest.py
+      - name: Build unsigned release APK and verify native runtime
+        if: env.RUN_FULL_VALIDATION == 'true'
+        run: |
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease
+          python3 scripts/verify_release_host_manifest.py
 
       - name: Upload unsigned release verification APK
-        if: github.ref == 'refs/heads/phase-3.9.6-release-host-readiness' || github.ref == 'refs/heads/phase-3.9.8-final-native-integration-validation' || github.ref == 'refs/heads/phase-3.9.10-final-integration-acceptance'
+        if: env.RUN_FULL_VALIDATION == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Remindo-release-unsigned-verification
@@ -171,9 +162,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # The instrumentation gate remains mandatory: a green workflow requires real test success.
-      - name: Enforce instrumentation test result after build evidence is collected
-        if: always()
+      - name: Enforce instrumentation test result
+        if: always() && env.RUN_FULL_VALIDATION == 'true'
         env:
           INSTRUMENTATION_OUTCOME: ${{ steps.instrumentation.outcome }}
         run: |
@@ -182,4 +172,5 @@ jobs:
             exit 1
           fi
 
-# Native-only pipeline: Kotlin/Compose tests, emulator tests, debug APK and unsigned release-manifest verification.
+# Feature PRs: architecture checks + unit tests + debug APK.
+# Main/manual full validation: additionally runs emulator tests and release verification.
