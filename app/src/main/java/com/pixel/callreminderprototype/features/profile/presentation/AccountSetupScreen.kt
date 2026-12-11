@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -36,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -54,7 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 
 private val AccountNavy = Color(0xFF111653)
-private val AccountNavyDeep = Color(0xFF0C1248)
 private val AccountCoral = Color(0xFFF04E5A)
 private val AccountText = Color(0xFF141A5E)
 private val AccountFieldBorder = Color(0xFFD9DAE2)
@@ -122,6 +121,7 @@ fun AccountSetupScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(pageHeight * 0.245f)
+                .clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))
                 .background(
                     brush = Brush.linearGradient(
                         colors = listOf(Color(0xFF10164F), Color(0xFF1B246E), Color(0xFF10164F))
