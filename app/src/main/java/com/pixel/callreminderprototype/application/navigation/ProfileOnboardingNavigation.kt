@@ -57,6 +57,14 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
             }
 
             LaunchedEffect(profileState, permissionHost) {
+                // This gate remains composed while Account Setup is on top of it.
+                // Ignore profile updates there: AccountSetupScreen owns the save
+                // transition to permissions. Otherwise both destinations can
+                // navigate from the same save event and race each other.
+                if (navController.currentDestination?.route != RemindoDestination.OnboardingGate.route) {
+                    return@LaunchedEffect
+                }
+
                 val loadedProfile = profileState.profile as? RemindoUiState.Success
                 val profile = loadedProfile?.data
                 val permissionStatus = profile?.let { permissionHost?.readPermissionStatus() }
