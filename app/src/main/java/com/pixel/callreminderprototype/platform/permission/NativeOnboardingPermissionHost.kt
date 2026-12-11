@@ -13,6 +13,7 @@ import com.pixel.callreminderprototype.features.onboarding.domain.model.Onboardi
 internal interface NativeOnboardingPermissionHost {
     fun readPermissionStatus(): OnboardingPermissionStatus
     fun requestNotifications()
+    fun requestNotificationsThen(onResult: () -> Unit)
     fun requestPhoneState()
     fun openExactAlarmSettings()
     fun openCallingAccountSettings()
