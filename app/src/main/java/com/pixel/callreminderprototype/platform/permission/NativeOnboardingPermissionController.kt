@@ -21,6 +21,8 @@ import com.pixel.callreminderprototype.platform.telecom.TelecomAccountCoordinato
 internal class NativeOnboardingPermissionController(
     private val activity: Activity
 ) {
+    private var notificationResult: (() -> Unit)? = null
+
     private val telecom by lazy { activity.getSystemService(TelecomManager::class.java) }
     private val accountHandle by lazy { ReminderTelecomGateway.accountHandle(activity) }
     private val telecomCoordinator by lazy {
@@ -60,6 +62,28 @@ internal class NativeOnboardingPermissionController(
                 REQUEST_NOTIFICATIONS
             )
         }
+    }
+
+    fun requestNotificationsThen(onResult: () -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                activity,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            onResult()
+            return
+        }
+
+        notificationResult = onResult
+        requestNotifications()
+    }
+
+    fun onRequestPermissionsResult(requestCode: Int) {
+        if (requestCode != REQUEST_NOTIFICATIONS) return
+        val callback = notificationResult
+        notificationResult = null
+        callback?.invoke()
     }
 
     fun requestPhoneState() {
