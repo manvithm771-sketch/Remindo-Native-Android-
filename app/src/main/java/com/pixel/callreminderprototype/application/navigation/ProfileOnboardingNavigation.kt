@@ -130,7 +130,17 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                         } catch (_: Exception) {
                             NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
                         }
-                        navController.navigate(RemindoDestination.OnboardingPermissions.route) {
+                        // React Native sends a newly created account straight to
+                        // permissions only when at least one required access is missing.
+                        // If Android already has all four, enter Home immediately.
+                        val permissionStatus = NativeOnboardingPermissionHost.find(context)
+                            ?.readPermissionStatus()
+                        val nextDestination = if (permissionStatus?.isComplete == true) {
+                            RemindoDestination.Reminders
+                        } else {
+                            RemindoDestination.OnboardingPermissions
+                        }
+                        navController.navigate(nextDestination.route) {
                             popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
                             launchSingleTop = true
                         }
@@ -227,7 +237,8 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                             navController.popBackStack()
                         }
                     },
-                    showBack = hasPreviousDestination
+                    showBack = hasPreviousDestination,
+                    autoContinueWhenComplete = !hasPreviousDestination
                 )
             }
         }
