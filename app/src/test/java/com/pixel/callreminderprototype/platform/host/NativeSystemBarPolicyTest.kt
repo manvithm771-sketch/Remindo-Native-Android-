@@ -13,11 +13,23 @@ class NativeSystemBarPolicyTest {
         color = 0xFFFADFB6.toInt(),
         useDarkIcons = true
     )
+    private val accountStyle = NativeSystemBarPolicy.Style(
+        color = 0xFF10164F.toInt(),
+        useDarkIcons = false
+    )
 
     @Test
     fun reminderAndTodoCalendarsUseDarkBarWithLightIcons() {
         assertEquals(calendarStyle, NativeSystemBarPolicy.forDestination(RemindoDestination.ReminderCalendar.route))
         assertEquals(calendarStyle, NativeSystemBarPolicy.forDestination(RemindoDestination.TodoCalendar.route))
+    }
+
+    @Test
+    fun accountCreationUsesNavyStatusBarWithLightIcons() {
+        assertEquals(
+            accountStyle,
+            NativeSystemBarPolicy.forDestination(RemindoDestination.OnboardingAccountSetup.route)
+        )
     }
 
     @Test
@@ -42,6 +54,7 @@ class NativeSystemBarPolicyTest {
             val expected = when (destination) {
                 RemindoDestination.ReminderCalendar,
                 RemindoDestination.TodoCalendar -> calendarStyle
+                RemindoDestination.OnboardingAccountSetup -> accountStyle
                 RemindoDestination.AutomationEditor ->
                     NativeSystemBarPolicy.Style(0xFFD9F0E5.toInt(), useDarkIcons = true)
                 RemindoDestination.Weather ->
