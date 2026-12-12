@@ -3,6 +3,7 @@ package com.pixel.callreminderprototype.application.navigation
 import com.pixel.callreminderprototype.core.navigation.RemindoDestination
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -66,20 +67,23 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                     it.profile !is RemindoUiState.Loading
                 }
                 if (navController.currentDestination?.route != RemindoDestination.OnboardingGate.route) {
+                    Log.w("RemindoOnboarding", "GATE_ABORT route=${navController.currentDestination?.route}")
                     return@LaunchedEffect
                 }
 
                 val loadedProfile = initialProfileState.profile as? RemindoUiState.Success
                 val profile = loadedProfile?.data
                 val permissionStatus = profile?.let { permissionHost?.readPermissionStatus() }
+                val gateDecision = NativeAppEntryPolicy.resolve(
+                    profileLoaded = loadedProfile != null,
+                    profileExists = profile != null,
+                    city = profile?.city,
+                    permissionCheckAvailable = permissionHost != null,
+                    permissionsComplete = permissionStatus?.isComplete == true
+                )
+                Log.i("RemindoOnboarding", "GATE_DECISION decision=$gateDecision profileExists=${profile != null} cityPresent=${!profile?.city.isNullOrBlank()} permissionHost=${permissionHost != null} permissionsComplete=${permissionStatus?.isComplete} route=${navController.currentDestination?.route}")
                 when (
-                    NativeAppEntryPolicy.resolve(
-                        profileLoaded = loadedProfile != null,
-                        profileExists = profile != null,
-                        city = profile?.city,
-                        permissionCheckAvailable = permissionHost != null,
-                        permissionsComplete = permissionStatus?.isComplete == true
-                    )
+                    gateDecision
                 ) {
                     NativeAppEntryPolicy.Decision.WAIT -> Unit
                     NativeAppEntryPolicy.Decision.ACCOUNT_SETUP -> {
@@ -128,6 +132,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                 onRequestCityLocation = cityLocationHost.asCityLocationRequest(),
                 onBack = { navController.popBackStack() },
                 onSaved = {
+                    Log.i("RemindoOnboarding", "ACCOUNT_ON_SAVED routeBefore=${navController.currentDestination?.route} previous=${navController.previousBackStackEntry?.destination?.route}")
                     // Move to permissions synchronously as soon as the save event
                     // arrives. Weather synchronization is secondary work and must
                     // never delay or block the onboarding navigation transition.
@@ -137,6 +142,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                             launchSingleTop = true
                         }
                     }
+                    Log.i("RemindoOnboarding", "ACCOUNT_NAVIGATED routeAfter=${navController.currentDestination?.route} previous=${navController.previousBackStackEntry?.destination?.route}")
                     sessionScope.launch {
                         try {
                             appContainer.appSessionCoordinator.synchronizeWeatherCityFromProfile()
@@ -185,6 +191,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
         }
 
         composable(RemindoDestination.OnboardingPermissions.route) {
+            Log.i("RemindoOnboarding", "PERMISSIONS_COMPOSED previous=${navController.previousBackStackEntry?.destination?.route}")
             val permissionHost = remember(context) {
                 NativeOnboardingPermissionHost.find(context)
             }
