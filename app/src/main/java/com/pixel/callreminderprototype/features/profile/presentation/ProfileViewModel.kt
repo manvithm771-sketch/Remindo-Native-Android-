@@ -52,7 +52,7 @@ class ProfileViewModel(
                     )
                 }
             } catch (error: Exception) {
-                Log.e("RemindoOnboarding", "PROFILE_SAVE_FAILED", error)
+                Log.e("RemindoOnboarding", "PROFILE_LOAD_FAILED", error)
                 updateUiState {
                     it.copy(profile = RemindoUiState.Error("Unable to load your profile."))
                 }
@@ -112,7 +112,8 @@ class ProfileViewModel(
                 }
                 Log.i("RemindoOnboarding", "PROFILE_SAVED_EVENT_EMIT")
                 sendUiEvent(ProfileFeatureEvent.ProfileSaved)
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                Log.e("RemindoOnboarding", "PROFILE_SAVE_FAILED", error)
                 updateUiState { it.copy(isSaving = false) }
                 sendUiEvent(ProfileFeatureEvent.ShowMessage("Unable to save your profile. Please try again."))
             }
