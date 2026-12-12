@@ -93,14 +93,14 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                             launchSingleTop = true
                         }
                     }
-                    NativeAppEntryPolicy.Decision.PERMISSIONS,
-                    NativeAppEntryPolicy.Decision.HOME -> {
-                        val destination = if (permissionStatus?.isComplete == true) {
-                            RemindoDestination.Reminders
-                        } else {
-                            RemindoDestination.OnboardingPermissions
+                    NativeAppEntryPolicy.Decision.PERMISSIONS -> {
+                        navController.navigate(RemindoDestination.OnboardingPermissions.route) {
+                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                            launchSingleTop = true
                         }
-                        navController.navigate(destination.route) {
+                    }
+                    NativeAppEntryPolicy.Decision.HOME -> {
+                        navController.navigate(RemindoDestination.Reminders.route) {
                             popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
                             launchSingleTop = true
                         }
@@ -234,21 +234,19 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                     }
                 }
 
-                val hasPreviousDestination = navController.previousBackStackEntry != null
                 OnboardingPermissionsScreen(
                     viewModel = onboardingViewModel,
                     onBack = { navController.popBackStack() },
                     onContinue = {
-                        if (navController.previousBackStackEntry == null) {
-                            navController.navigate(RemindoDestination.Reminders.route) {
-                                popUpTo(RemindoDestination.OnboardingPermissions.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        } else {
-                            navController.popBackStack()
+                        // Onboarding must always finish at the main Reminders page.
+                        // Do not pop to an arbitrary previous entry: that can return
+                        // the user to Home or another stale destination.
+                        navController.navigate(RemindoDestination.Reminders.route) {
+                            popUpTo(navController.graph.id) { inclusive = false }
+                            launchSingleTop = true
                         }
                     },
-                    showBack = hasPreviousDestination
+                    showBack = false
                 )
             }
         }
