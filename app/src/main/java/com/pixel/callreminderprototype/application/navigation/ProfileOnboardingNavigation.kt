@@ -128,15 +128,20 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                 onRequestCityLocation = cityLocationHost.asCityLocationRequest(),
                 onBack = { navController.popBackStack() },
                 onSaved = {
+                    // Move to permissions synchronously as soon as the save event
+                    // arrives. Weather synchronization is secondary work and must
+                    // never delay or block the onboarding navigation transition.
+                    if (navController.currentDestination?.route != RemindoDestination.OnboardingPermissions.route) {
+                        navController.navigate(RemindoDestination.OnboardingPermissions.route) {
+                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
                     sessionScope.launch {
                         try {
                             appContainer.appSessionCoordinator.synchronizeWeatherCityFromProfile()
                         } catch (_: Exception) {
                             NativeUiEventBus.showMessage("Account saved, but the weather city could not be synchronized.")
-                        }
-                        navController.navigate(RemindoDestination.OnboardingPermissions.route) {
-                            popUpTo(RemindoDestination.OnboardingGate.route) { inclusive = true }
-                            launchSingleTop = true
                         }
                     }
                 },
