@@ -26,6 +26,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import android.util.Log
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -61,6 +63,16 @@ fun RemindoAppShell(
 ) {
     RemindoTheme {
         val navController = rememberNavController()
+        DisposableEffect(navController) {
+            var previousRoute: String? = null
+            val destinationListener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+                val currentRoute = destination.route
+                Log.i("RemindoOnboarding", "DESTINATION_CHANGED from=$previousRoute to=$currentRoute")
+                previousRoute = currentRoute
+            }
+            navController.addOnDestinationChangedListener(destinationListener)
+            onDispose { navController.removeOnDestinationChangedListener(destinationListener) }
+        }
         val snackbarHostState = remember { SnackbarHostState() }
         LaunchedEffect(snackbarHostState) {
             NativeUiEventBus.messages.collect { message ->
