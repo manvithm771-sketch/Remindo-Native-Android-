@@ -1,5 +1,7 @@
 package com.pixel.callreminderprototype.features.profile.presentation
 
+import android.util.Log
+
 import androidx.lifecycle.viewModelScope
 import com.pixel.callreminderprototype.core.presentation.state.RemindoUiState
 import com.pixel.callreminderprototype.core.presentation.state.RemindoViewModel
@@ -49,7 +51,8 @@ class ProfileViewModel(
                         city = profile?.city.orEmpty()
                     )
                 }
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                Log.e("RemindoOnboarding", "PROFILE_SAVE_FAILED", error)
                 updateUiState {
                     it.copy(profile = RemindoUiState.Error("Unable to load your profile."))
                 }
@@ -59,6 +62,7 @@ class ProfileViewModel(
     }
 
     fun saveProfile() {
+        Log.i("RemindoOnboarding", "SAVE_TAPPED")
         val current = uiState.value
         if (current.isSaving) return
 
@@ -94,6 +98,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             try {
                 repository.saveProfile(profile)
+                Log.i("RemindoOnboarding", "PROFILE_REPOSITORY_SAVE_OK")
                 val savedProfile = repository.getProfile() ?: profile
                 updateUiState {
                     it.copy(
@@ -105,6 +110,7 @@ class ProfileViewModel(
                         isSaving = false
                     )
                 }
+                Log.i("RemindoOnboarding", "PROFILE_SAVED_EVENT_EMIT")
                 sendUiEvent(ProfileFeatureEvent.ProfileSaved)
             } catch (_: Exception) {
                 updateUiState { it.copy(isSaving = false) }
