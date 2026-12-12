@@ -98,10 +98,16 @@ class ProfileViewModel(
         updateUiState { it.copy(isSaving = true) }
         viewModelScope.launch {
             try {
-                repository.saveProfile(profile)
+                // Persist once, then publish the saved profile immediately.
+                // A second repository read here delayed the ProfileSaved event
+                // and therefore delayed navigation to the Permissions screen.
+                val savedProfile = profile.copy(
+                    email = profile.email.trim().lowercase(java.util.Locale.ROOT),
+                    createdAt = profile.createdAt.takeIf { it > 0L } ?: System.currentTimeMillis()
+                )
+                repository.saveProfile(savedProfile)
                 Log.i("RemindoOnboarding", "PROFILE_REPOSITORY_SAVE_OK")
                 com.pixel.callreminderprototype.application.navigation.OnboardingNavigationTrace.record("PROFILE repository save OK")
-                val savedProfile = repository.getProfile() ?: profile
                 updateUiState {
                     it.copy(
                         profile = RemindoUiState.Success(savedProfile),
