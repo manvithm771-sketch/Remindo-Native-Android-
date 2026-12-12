@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -63,11 +65,14 @@ fun RemindoAppShell(
 ) {
     RemindoTheme {
         val navController = rememberNavController()
+        val context = LocalContext.current
+        val isDebuggable = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         DisposableEffect(navController) {
             var previousRoute: String? = null
             val destinationListener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
                 val currentRoute = destination.route
                 Log.i("RemindoOnboarding", "DESTINATION_CHANGED from=$previousRoute to=$currentRoute")
+                OnboardingNavigationTrace.record("ROUTE $previousRoute -> $currentRoute")
                 previousRoute = currentRoute
             }
             navController.addOnDestinationChangedListener(destinationListener)
@@ -118,12 +123,30 @@ fun RemindoAppShell(
                 }
             }
         ) { contentPadding ->
-            RemindoNavHost(
-                navController = navController,
-                appContainer = appContainer,
-                modifier = Modifier.padding(contentPadding),
-                startDestination = startDestination
-            )
+            Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
+                RemindoNavHost(
+                    navController = navController,
+                    appContainer = appContainer,
+                    modifier = Modifier.fillMaxSize(),
+                    startDestination = startDestination
+                )
+                if (isDebuggable &&
+                    (route == RemindoDestination.Home.route || route == RemindoDestination.Reminders.route) &&
+                    OnboardingNavigationTrace.events.isNotEmpty()
+                ) {
+                    androidx.compose.material3.Card(
+                        modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)
+                    ) {
+                        Text(
+                            text = "DEBUG — ONBOARDING TRACE\\n" +
+                                OnboardingNavigationTrace.events.joinToString("\\n"),
+                            modifier = Modifier.padding(10.dp),
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp
+                        )
+                    }
+                }
+            }
         }
     }
 }
