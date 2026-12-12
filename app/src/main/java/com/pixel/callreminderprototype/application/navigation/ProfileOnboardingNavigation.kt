@@ -57,6 +57,15 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
             }
 
             LaunchedEffect(profileState, permissionHost) {
+                // The gate and account form share one ProfileViewModel. Form edits
+                // update profileState, so this effect can run while the account
+                // destination is visible. Only the visible gate may make the
+                // initial-entry navigation decision; otherwise it can race the
+                // account screen's save -> permissions navigation.
+                if (navController.currentDestination?.route != RemindoDestination.OnboardingGate.route) {
+                    return@LaunchedEffect
+                }
+
                 val loadedProfile = profileState.profile as? RemindoUiState.Success
                 val profile = loadedProfile?.data
                 val permissionStatus = profile?.let { permissionHost?.readPermissionStatus() }
