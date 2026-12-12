@@ -1,6 +1,7 @@
 package com.pixel.callreminderprototype.features.profile.presentation
 
 import android.widget.Toast
+import android.util.Log
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,10 @@ fun AccountSetupScreen(
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
-                is ProfileFeatureEvent.ProfileSaved -> onSaved()
+                is ProfileFeatureEvent.ProfileSaved -> {
+                    Log.i("RemindoOnboarding", "PROFILE_SAVED_EVENT_RECEIVED")
+                    onSaved()
+                }
                 is ProfileFeatureEvent.ShowMessage -> Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
             }
         }
