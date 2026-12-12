@@ -68,6 +68,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                 }
                 if (navController.currentDestination?.route != RemindoDestination.OnboardingGate.route) {
                     Log.w("RemindoOnboarding", "GATE_ABORT route=${navController.currentDestination?.route}")
+                    OnboardingNavigationTrace.record("GATE ABORT route=${navController.currentDestination?.route}")
                     return@LaunchedEffect
                 }
 
@@ -82,6 +83,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                     permissionsComplete = permissionStatus?.isComplete == true
                 )
                 Log.i("RemindoOnboarding", "GATE_DECISION decision=$gateDecision profileExists=${profile != null} cityPresent=${!profile?.city.isNullOrBlank()} permissionHost=${permissionHost != null} permissionsComplete=${permissionStatus?.isComplete} route=${navController.currentDestination?.route}")
+                OnboardingNavigationTrace.record("GATE $gateDecision profile=${profile != null} city=${!profile?.city.isNullOrBlank()} perms=${permissionStatus?.isComplete}")
                 when (
                     gateDecision
                 ) {
@@ -133,6 +135,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                 onBack = { navController.popBackStack() },
                 onSaved = {
                     Log.i("RemindoOnboarding", "ACCOUNT_ON_SAVED routeBefore=${navController.currentDestination?.route} previous=${navController.previousBackStackEntry?.destination?.route}")
+                    OnboardingNavigationTrace.record("ACCOUNT onSaved route=${navController.currentDestination?.route}")
                     // Move to permissions synchronously as soon as the save event
                     // arrives. Weather synchronization is secondary work and must
                     // never delay or block the onboarding navigation transition.
@@ -143,6 +146,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                         }
                     }
                     Log.i("RemindoOnboarding", "ACCOUNT_NAVIGATED routeAfter=${navController.currentDestination?.route} previous=${navController.previousBackStackEntry?.destination?.route}")
+                    OnboardingNavigationTrace.record("ACCOUNT navigate requested; current=${navController.currentDestination?.route}")
                     sessionScope.launch {
                         try {
                             appContainer.appSessionCoordinator.synchronizeWeatherCityFromProfile()
@@ -192,6 +196,7 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
 
         composable(RemindoDestination.OnboardingPermissions.route) {
             Log.i("RemindoOnboarding", "PERMISSIONS_COMPOSED previous=${navController.previousBackStackEntry?.destination?.route}")
+            OnboardingNavigationTrace.record("PERMISSIONS screen composed")
             val permissionHost = remember(context) {
                 NativeOnboardingPermissionHost.find(context)
             }
