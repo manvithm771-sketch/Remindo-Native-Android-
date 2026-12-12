@@ -1,4 +1,4 @@
-name: Build Remindo Release APK
+name: Build Remindo Debug APK
 
 on:
   workflow_dispatch:
@@ -15,14 +15,6 @@ on:
       - "gradle/**"
       - "app/**"
       - "scripts/**"
-      - "src/**"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.config.ts"
-      - "tsconfig*.json"
-      - "postcss.config.*"
       - "docs/**"
   pull_request:
     branches:
@@ -48,7 +40,7 @@ permissions:
 
 jobs:
   build:
-    name: Build release APK
+    name: Build debug APK
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
@@ -73,47 +65,24 @@ jobs:
       - name: Install Android SDK components
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      # Generate the pinned wrapper only inside the ephemeral runner.
-      # CI must never push generated files back into the user's working branch.
+      # Generate the pinned wrapper only inside the ephemeral runner when absent.
       - name: Generate verified Gradle 8.9 Wrapper locally when missing
         if: ${{ hashFiles('gradle/wrapper/gradle-wrapper.jar') == '' }}
         run: |
           gradle wrapper --gradle-version 8.9 --distribution-type bin --gradle-distribution-sha256-sum d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check -
 
-      - name: Prepare private release keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          for secret_name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!secret_name}" ]; then
-              echo "Missing required GitHub Actions secret: $secret_name" >&2
-              exit 1
-            fi
-          done
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/remindo-release.jks"
-          test -s "$RUNNER_TEMP/remindo-release.jks"
+      # Debug builds use Android's automatically generated debug signing key.
+      # No private release keystore or GitHub signing secrets are required.
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Build signed release APK
-        env:
-          RELEASE_STORE_FILE: ${{ runner.temp }}/remindo-release.jks
-          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
-
-      - name: Verify merged release manifest and native-only runtime
-        run: python3 scripts/verify_release_host_manifest.py
-
-      - name: Upload release APK to GitHub Actions Artifacts
+      - name: Upload debug APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Remindo-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: Remindo-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
-# Release-only pipeline: build, verify and publish one signed release APK.
+# Development pipeline: build and publish one installable debug APK. Release signing is configured separately for the future Play Store release.
