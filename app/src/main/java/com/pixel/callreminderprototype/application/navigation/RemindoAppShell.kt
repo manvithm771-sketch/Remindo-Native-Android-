@@ -138,8 +138,8 @@ fun RemindoAppShell(
                         modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)
                     ) {
                         Text(
-                            text = "DEBUG — ONBOARDING TRACE\\n" +
-                                OnboardingNavigationTrace.events.joinToString("\\n"),
+                            text = "DEBUG — ONBOARDING TRACE\n" +
+                                OnboardingNavigationTrace.events.joinToString("\n"),
                             modifier = Modifier.padding(10.dp),
                             fontSize = 10.sp,
                             lineHeight = 12.sp
