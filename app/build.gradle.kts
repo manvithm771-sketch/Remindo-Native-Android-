@@ -5,6 +5,20 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        create("release") {
+            val storePath = providers.environmentVariable("RELEASE_STORE_FILE").orNull
+                ?: error("RELEASE_STORE_FILE is required for release signing")
+            storeFile = file(storePath)
+            storePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
+                ?: error("RELEASE_STORE_PASSWORD is required for release signing")
+            keyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
+                ?: error("RELEASE_KEY_ALIAS is required for release signing")
+            keyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
+                ?: error("RELEASE_KEY_PASSWORD is required for release signing")
+        }
+    }
+
     namespace = "com.pixel.callreminderprototype"
     compileSdk = 35
 
@@ -29,6 +43,12 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 }
 
