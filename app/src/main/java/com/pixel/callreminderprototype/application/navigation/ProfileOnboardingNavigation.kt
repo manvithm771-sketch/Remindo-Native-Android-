@@ -34,6 +34,7 @@ import com.pixel.callreminderprototype.platform.permission.NativeOnboardingPermi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 private fun CityLocationPermissionHost?.asCityLocationRequest(): CityLocationRequest? =
     this?.let { host ->
@@ -56,17 +57,19 @@ fun NavGraphBuilder.registerProfileAndOnboardingDestinations(
                 NativeOnboardingPermissionHost.find(context)
             }
 
-            LaunchedEffect(profileState, permissionHost) {
-                // The gate and account form share one ProfileViewModel. Form edits
-                // update profileState, so this effect can run while the account
-                // destination is visible. Only the visible gate may make the
-                // initial-entry navigation decision; otherwise it can race the
-                // account screen's save -> permissions navigation.
+            LaunchedEffect(permissionHost) {
+                // Resolve the gate exactly once from the profile's initial load.
+                // The gate and account form share a ProfileViewModel; observing
+                // the whole state here would re-run this decision after account
+                // edits/save and can race Account Setup -> Permissions.
+                val initialProfileState = profileViewModel.uiState.first {
+                    it.profile !is RemindoUiState.Loading
+                }
                 if (navController.currentDestination?.route != RemindoDestination.OnboardingGate.route) {
                     return@LaunchedEffect
                 }
 
-                val loadedProfile = profileState.profile as? RemindoUiState.Success
+                val loadedProfile = initialProfileState.profile as? RemindoUiState.Success
                 val profile = loadedProfile?.data
                 val permissionStatus = profile?.let { permissionHost?.readPermissionStatus() }
                 when (
