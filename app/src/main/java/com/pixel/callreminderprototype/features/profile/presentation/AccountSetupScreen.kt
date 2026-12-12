@@ -54,6 +54,7 @@ fun AccountSetupScreen(
             when (event) {
                 is ProfileFeatureEvent.ProfileSaved -> {
                     Log.i("RemindoOnboarding", "PROFILE_SAVED_EVENT_RECEIVED")
+                    com.pixel.callreminderprototype.application.navigation.OnboardingNavigationTrace.record("PROFILE saved event received")
                     onSaved()
                 }
                 is ProfileFeatureEvent.ShowMessage -> Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
