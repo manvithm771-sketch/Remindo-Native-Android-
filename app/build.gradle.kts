@@ -5,17 +5,28 @@ plugins {
 }
 
 android {
+    // Gradle evaluates this file for utility tasks such as wrapper generation.
+    // Configure signing only when the complete CI signing environment is present;
+    // the release workflow validates all secrets before invoking assembleRelease.
+    val releaseStorePath = providers.environmentVariable("RELEASE_STORE_FILE").orNull
+    val releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
+    val releaseKeyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
+    val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
+    val releaseSigningConfigured = listOf(
+        releaseStorePath,
+        releaseStorePassword,
+        releaseKeyAlias,
+        releaseKeyPassword
+    ).all { !it.isNullOrBlank() }
+
     signingConfigs {
         create("release") {
-            val storePath = providers.environmentVariable("RELEASE_STORE_FILE").orNull
-                ?: error("RELEASE_STORE_FILE is required for release signing")
-            storeFile = file(storePath)
-            storePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
-                ?: error("RELEASE_STORE_PASSWORD is required for release signing")
-            keyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
-                ?: error("RELEASE_KEY_ALIAS is required for release signing")
-            keyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
-                ?: error("RELEASE_KEY_PASSWORD is required for release signing")
+            if (releaseSigningConfigured) {
+                storeFile = file(requireNotNull(releaseStorePath))
+                storePassword = requireNotNull(releaseStorePassword)
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+            }
         }
     }
 
@@ -47,7 +58,9 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }
